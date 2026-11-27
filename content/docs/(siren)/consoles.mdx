@@ -22,14 +22,15 @@ import { Callout } from "fumadocs-ui/components/callout";
 
 **Cloud Access** 页面管理 AIR 访问客户阿里云账号的两种凭据：控制台 Mac 上的浏览器，和客户提供的 [AccessKey](#accesskey)。
 
-控制台浏览器每个浏览器只登录一个客户的阿里云控制台账号（RAM 用户），各自保存登录状态，互不影响。你在 SIREN 中保存凭据、点击登录，不需要登录到那台 Mac；AIR 会话通过 opencli 操作这些浏览器，你也可以在 WebUI 中[直接操作](#直接操作控制台)。
+控制台浏览器每个浏览器只登录一个客户的阿里云控制台账号，各自保存登录状态，互不影响。登录方式有两种：RAM 用户的登录名和密码，或[伏龙 SSO](#伏龙-sso-登录)。你在 SIREN 中保存凭据、点击登录，不需要登录到那台 Mac；AIR 会话通过 opencli 操作这些浏览器，你也可以在 WebUI 中[直接操作](#直接操作控制台)。
 
 一个 Project 可以有多个控制台浏览器，例如同一客户的生产账号和测试账号。每个浏览器只属于一个 Project。
 
 ## 前置条件
 
 - 服务端已接入控制台 Mac，见 [接入控制台 Mac](#接入控制台-mac)。没有接入时，页面提示 `No console Mac is configured`。
-- 要保存凭据，需要该 RAM 用户的登录名和密码。RAM 用户绑定了虚拟 MFA 时，还需要它的密钥。
+- 用 RAM 用户登录时，需要该 RAM 用户的登录名和密码。RAM 用户绑定了虚拟 MFA 时，还需要它的密钥。
+- 用伏龙 SSO 登录时，需要客户账号的 UID 和你自己的伏龙账号。该账号必须已在伏龙应用列表中。
 
 ## 添加浏览器
 
@@ -44,7 +45,9 @@ import { Callout } from "fumadocs-ui/components/callout";
 
 ## 保存凭据
 
-在卡片上点 **Set credentials**（已保存过时显示 **Replace credentials**），填写：
+在卡片上点 **Set credentials**（已保存过时显示 **Replace credentials**），先在 **Sign-in method** 中选择 **RAM user**（默认）或 **Fulong SSO**。
+
+选择 **RAM user** 时填写：
 
 | 字段 | 内容 |
 | --- | --- |
@@ -53,9 +56,11 @@ import { Callout } from "fumadocs-ui/components/callout";
 | **Password** | RAM 用户密码 |
 | **MFA secret (base32)** | 虚拟 MFA 的密钥。为 RAM 用户绑定虚拟 MFA 时，选择无法扫描二维码即可看到这串密钥；登录时 SIREN 用它计算 6 位验证码。账号没有 MFA 或用短信做 MFA 时留空 |
 
-凭据只保存在控制台 Mac 上，SIREN 不保存，也不会再显示。保存新凭据会替换旧凭据，并恢复自动登录。
+选择 **Fulong SSO** 时只填写 **Account UID**，即客户阿里云账号的 UID。站点不用填，首次登录后自动识别。
 
-卡片顶部显示账号域名（登录名 `@` 之后的部分），用来区分同一 Project 的多个账号。
+凭据只保存在控制台 Mac 上，SIREN 不保存，RAM 用户的密码和 MFA 密钥不会再显示。保存新凭据会替换旧凭据，并恢复自动登录。
+
+卡片顶部显示账号域名（登录名 `@` 之后的部分）或 UID，用来区分同一 Project 的多个账号。
 
 ## 登录
 
@@ -72,10 +77,31 @@ import { Callout } from "fumadocs-ui/components/callout";
 
 RAM 用户没有 MFA 时，控制台会在密码之后提示绑定 MFA，SIREN 自动点 **跳过绑定** 后进入控制台。
 
-服务端每 10 分钟检查一次全部浏览器：浏览器与 opencli 断开时重启它，有凭据的浏览器登录状态失效时自动重新登录。浏览器重启后保留登录状态。
+### 伏龙 SSO 登录
+
+伏龙的登录需要手机号、滑块和短信验证码，由你在控制台画面中完成，其余步骤自动进行：
+
+1. 点 **Sign in**。控制台画面在新的浏览器标签页中打开，显示伏龙登录页。
+2. 在画面中输入手机号，拖动滑块，获取并输入验证码，点登录。
+3. SIREN 在伏龙应用列表中找到该 UID 的应用并进入控制台。画面所在的标签页自动关闭，卡片显示 **Signed in**。
+
+这个浏览器的伏龙会话还有效时，第 2 步自动跳过。
+
+| 状态 | 含义与处理 |
+| --- | --- |
+| **Waiting for the Fulong sign-in** | 3 分钟内没有完成伏龙登录。再点 **Sign in** 重新开始 |
+| **Refused** | 伏龙应用列表中没有该 UID，或客户账号拒绝了 SSO，例如客户还没有配置 SSO。卡片显示具体原因 |
+
+<Callout type="info">
+浏览器拦截弹出窗口时，控制台画面不会打开。请允许 SIREN 页面弹出窗口，或点 **Open console** 手动打开画面完成伏龙登录。
+</Callout>
+
+每个浏览器各自保存伏龙会话，所以每个浏览器都要登录一次伏龙。
+
+服务端每 10 分钟检查一次全部浏览器：浏览器与 opencli 断开时重启它，有凭据的浏览器登录状态失效时自动重新登录。浏览器重启后保留登录状态。伏龙 SSO 的浏览器在伏龙会话有效期间自动重新进入控制台；伏龙会话失效后，需要你再点 **Sign in** 登录伏龙。
 
 <Callout type="warn">
-结果为 **Refused**、短信验证、验证码或未知页面时，自动登录暂停，避免反复失败锁定 RAM 用户。替换凭据或手动点 **Sign in** 后恢复。
+结果为 **Refused**、短信验证、验证码、等待伏龙登录或未知页面时，自动登录暂停，避免反复失败锁定 RAM 用户。替换凭据或手动点 **Sign in** 后恢复。
 </Callout>
 
 ## 直接操作控制台
@@ -110,7 +136,7 @@ AIR 会话中的 opencli 用浏览器名称标出当前 Project 的浏览器。`
 
 ## Global 视图
 
-Global 视图列出控制台 Mac 上的全部浏览器，包括所属 Project、账号域名和登录状态，可以登录、修改凭据和删除，不能添加。等待短信验证码的浏览器在行尾显示 **Enter SMS code**。所属 Project 被删除的浏览器显示 **No project**。
+Global 视图列出控制台 Mac 上的全部浏览器，包括所属 Project、账号域名或 UID 和登录状态，可以登录、修改凭据和删除，不能添加。等待短信验证码的浏览器在行尾显示 **Enter SMS code**。所属 Project 被删除的浏览器显示 **No project**。
 
 ## 删除浏览器
 
