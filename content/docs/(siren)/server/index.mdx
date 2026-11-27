@@ -57,7 +57,7 @@ curl -fsSL https://oss-siren.oss-cn-hongkong.aliyuncs.com/get_siren_server.sh | 
 
 - `cert` / `key`：浏览器通过域名访问时，换成覆盖该域名且受信任的证书，见 [更换证书](#更换证书)。
 - `webui.publicURL`：使用 Agentic IR 时必填，见 [webui.publicURL](#webuipublicurl)。
-- `egress.rules`：启用 WebUI 时必填。把 `siren_server_callback` 规则的 `destCidrIp` 和 `portRange` 改成本服务端的公网 IP（`/32`）和客户端连接端口，见 [出站规则](/server/prerequisites#出站规则-egressrules)。
+- `egress.rules`：必填。把 `siren_server_callback` 规则的 `destCidrIp` 和 `portRange` 改成本服务端的公网 IP（`/32`）和客户端连接端口，见 [出站规则](/server/prerequisites#出站规则-egressrules)。
 
 </Step>
 <Step>
@@ -80,7 +80,7 @@ cd /opt/siren
 
 ### 配置 MCP 凭证
 
-默认启用 MCP，`SIREN_MCP_ADMIN_TOKEN` 为空时服务端拒绝启动。写入工作目录下的 `.env`：
+`SIREN_MCP_ADMIN_TOKEN` 为空时服务端拒绝启动。写入工作目录下的 `.env`：
 
 ```bash title="控制主机"
 cd /opt/siren
@@ -142,7 +142,7 @@ journalctl -u siren -f
 
 ## 单一 TLS 端口
 
-客户端、交互式 Shell、Web 控制台、`/dossier/` 和 MCP 共用一个 TLS 端口（顶层 `listen` / `port`，默认 `0.0.0.0:443`），按 TLS 握手中的 ALPN 分流；关闭 WebUI 后 `/mcp` 仍在该端口提供服务。只需对目标主机和操作者开放这一个端口。
+客户端、交互式 Shell、Web 控制台、`/dossier/` 和 MCP 共用一个 TLS 端口（顶层 `listen` / `port`，默认 `0.0.0.0:443`），按 TLS 握手中的 ALPN 分流。只需对目标主机和操作者开放这一个端口。
 
 <Callout title="不要在前面终止 TLS" type="warn">
   服务端前面的负载均衡或反向代理只能做四层 TCP 透传；终止 TLS 后再转发 HTTP 会让客户端无法连接。

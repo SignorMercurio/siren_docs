@@ -43,13 +43,13 @@ import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 
 <Accordion title="启动时报 MCP requires SIREN_MCP_ADMIN_TOKEN">
 
-启用 MCP（默认）时 `SIREN_MCP_ADMIN_TOKEN` 必须非空，写入工作目录下的 `.env`，见 [MCP 凭证](/server/prerequisites#mcp-凭证)。
+`SIREN_MCP_ADMIN_TOKEN` 必须非空，写入工作目录下的 `.env`，见 [MCP 凭证](/server/prerequisites#mcp-凭证)。
 
 </Accordion>
 
 <Accordion title="启动时报 egress.rules 相关错误">
 
-启用 WebUI 时 `egress.rules` 必须有 1–20 条有效规则，见 [出站规则](/server/prerequisites#出站规则-egressrules)。
+`egress.rules` 必须有 1–20 条有效规则，见 [出站规则](/server/prerequisites#出站规则-egressrules)。
 
 </Accordion>
 
@@ -260,12 +260,6 @@ Logs 页面只在内存中保留最近 `logging.bufferSize` 条（默认 5000）
 <Accordion title="如何备份服务端，或迁移到另一台主机？">
 
 停止服务端后打包工作目录和 Project 目录；迁移时解压到相同的绝对路径，并尽量保留原公网 IP。见 [备份](/upgrade#备份) 和 [迁移到另一台主机](/upgrade#迁移到另一台主机)。
-
-</Accordion>
-
-<Accordion title="如何管理插件？">
-
-在客户端本地命令行中安装、卸载、更新和启停，WebUI 没有插件入口，见 [插件](/reference/plugins)。
 
 </Accordion>
 

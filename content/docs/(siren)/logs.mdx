@@ -46,11 +46,11 @@ import { Callout } from "fumadocs-ui/components/callout";
 
 ## 保留范围
 
-日志只保存在服务端内存中，条数由 `logging.bufferSize` 控制（默认 5000）：
+日志只保存在服务端内存中，条数由 `logging.bufferSize` 控制（默认 5000，必须为正整数）：
 
 - 服务重启后清空。
 - 写满后淘汰最早的记录。
-- 设为 `0` 或负数则不保留，页面显示 `Server log retention is off`。修改后需重启服务端。
+- 修改后需重启服务端。
 
 SIREN 不写日志文件；长期留存见 [日志格式与留存](/reference/server-config#日志格式与留存)，`logging.*` 各键见 [服务端配置](/reference/server-config#logging)。
 
@@ -80,5 +80,5 @@ WebUI 只记录失败的请求、成功的修改类操作和慢请求，不记�
 选择 **MCP** 组件后搜索命令片段、Client ID、outcome 或 `audit_id`。日志含完整命令但不含输出。Project 端点的命令输出保存在该 Project 目录的 `runs/<audit_id>.txt` 中，见 [结果文件](/reference/mcp#结果文件)。字段含义见 [命令审计](/reference/mcp#审计日志)。
 
 <Callout title="日志包含敏感信息" type="warn">
-  任何已登录账号都能查看全部日志，包括来访 IP、登录用户名、客户端地址和 MCP `run` 的完整命令。可调低 `logging.bufferSize` 或设为 `0` 关闭该页面，见 [Logs 包含敏感信息](/server/security#logs-包含敏感信息)。
+  任何已登录账号都能查看全部日志，包括来访 IP、登录用户名、客户端地址和 MCP `run` 的完整命令。可调低 `logging.bufferSize` 减少保留的条数，但 Logs 页面不能关闭，见 [Logs 包含敏感信息](/server/security#logs-包含敏感信息)。
 </Callout>

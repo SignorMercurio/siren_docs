@@ -38,7 +38,7 @@ SIREN Server 各入口的鉴权方式不同，部署到公网前请逐条核对�
 | 入口 | 鉴权方式 | 说明 |
 | --- | --- | --- |
 | Web 控制台页面与 `/api/*` | 登录会话 Cookie | 启动时没有任何账号则完全不鉴权，见 [WebUI 账号](#webui-账号) |
-| `/mcp`、`/mcp/project/<id>` | Bearer 凭证 | 与 WebUI 会话无关，关闭 WebUI 后仍然要求，见 [MCP 鉴权](#mcp-鉴权) |
+| `/mcp`、`/mcp/project/<id>` | Bearer 凭证 | 与 WebUI 会话无关，见 [MCP 鉴权](#mcp-鉴权) |
 | 托管客户端连接 | 无 | 依靠网络放行控制来源，见 [客户端与服务端之间](#客户端与服务端之间) |
 | `/dossier/` | 无 | 见 [`/dossier/` 不鉴权](#dossier-不鉴权) |
 | 登录页、前端静态文件、`/api/version` | 无 | 暴露服务端版本号 |
@@ -108,7 +108,7 @@ Reports 页面的 **Blank template** 虽然只读，但在其中粘贴的图片�
 
 ## Logs 包含敏感信息
 
-任何已登录账号都能在 Logs 页面看到全部服务端日志，不按 Project 过滤，包括来访 IP、登录用户名、客户端地址和 MCP `run` 的完整命令。条数由 `logging.bufferSize` 控制，设为 `0` 可完全关闭该页面，见 [日志与审计](/logs)。
+任何已登录账号都能在 Logs 页面看到全部服务端日志，不按 Project 过滤，包括来访 IP、登录用户名、客户端地址和 MCP `run` 的完整命令。条数由 `logging.bufferSize` 控制，该页面不能关闭，见 [日志与审计](/logs)。
 
 ## 公网暴露建议
 

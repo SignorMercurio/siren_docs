@@ -12,9 +12,6 @@
     "client-cli",
     "---集成---",
     "mcp",
-    "---插件---",
-    "plugins",
-    "plugin-dev",
     "---格式与限制---",
     "snapshot",
     "limits"

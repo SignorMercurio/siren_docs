@@ -89,7 +89,6 @@ logging:
   bufferSize: 5000
 
 webui:
-  enabled: true
   publicURL: ""                # 使用 Agentic IR 时必填
   userDBPath: data/users.db
   dossierDir: ""
@@ -105,7 +104,7 @@ consoleBrowser:
   identityFile: ""
 
 egress:
-  rules:                       # 启用 WebUI 时必填，无内置默认值
+  rules:                       # 必填，无内置默认值
     - purpose: siren_server_callback
       ipProtocol: TCP
       destCidrIp: 203.0.113.10/32
@@ -117,7 +116,6 @@ egress:
     logstore: cloudfirewall-logstore
 
 mcp:
-  enabled: true
   cmdBlacklist: []             # 无内置默认值；安装包自带 37 条
   allowHuntRecon: false
 
@@ -162,7 +160,7 @@ air:
 | `logging.level` | string | `info` | 最低日志级别：`debug`、`info`、`warning` 或 `error` |
 | `logging.format` | string | `text` | `text` 或 `json` |
 | `logging.output` | string | `stderr` | `stderr`、`stdout` 或 `none`。`none` 只关闭终端输出，不影响 Logs 页面 |
-| `logging.bufferSize` | int | `5000` | Logs 页面在内存中保留的最近记录条数；`0` 或负数关闭保留 |
+| `logging.bufferSize` | int | `5000` | Logs 页面在内存中保留的最近记录条数，必须为正整数，否则服务端拒绝启动 |
 
 `level`、`format`、`output` 不区分大小写，值无效时服务端拒绝启动。
 
@@ -180,7 +178,6 @@ SIREN 不写日志文件也不轮转，Logs 页面缓冲重启即清空。按 [�
 
 | 键 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `webui.enabled` | bool | `true` | 是否提供 Web 控制台。关闭后 `/mcp` 仍按 `mcp.enabled` 提供；两者都关闭时只接受客户端连接 |
 | `webui.publicURL` | string | `""` | Agentic IR 会话访问 SIREN MCP 用的 HTTPS Origin；使用 Agentic IR 时必填。格式与 DNS 要求见 [webui.publicURL](/server#webuipublicurl) |
 | `webui.userDBPath` | string | `data/users.db` | WebUI 账号库（SQLite），也保存登录会话。账号库不存在或没有账号时 Web 控制台不鉴权 |
 | `webui.dossierDir` | string | `""` | Dossier 静态文件目录，以 `/dossier/` 对外提供且不鉴权，见 [部署 Dossier](/server/dossier) |
@@ -209,7 +206,7 @@ SIREN 不写日志文件也不轮转，Logs 页面缓冲重启即清空。按 [�
 
 ### egress.rules
 
-没有内置默认值：启用 WebUI 时缺失或任一条无效，服务端拒绝启动；未启用 WebUI 时可以启动，但部署会失败。用途和示例见 [出站规则 `egress.rules`](/server/prerequisites#出站规则-egressrules)。
+没有内置默认值：缺失或任一条无效时，服务端拒绝启动。用途和示例见 [出站规则 `egress.rules`](/server/prerequisites#出站规则-egressrules)。
 
 1 到 20 条规则，每条：
 
@@ -237,7 +234,6 @@ SIREN 不写日志文件也不轮转，Logs 页面缓冲重启即清空。按 [�
 
 | 键 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `mcp.enabled` | bool | `true` | 是否提供 `/mcp` 和 `/mcp/project/<id>`。为 `true` 时必须设置 `SIREN_MCP_ADMIN_TOKEN`，否则拒绝启动；关闭后 Agentic IR 无法使用 |
 | `mcp.allowHuntRecon` | bool | `false` | 为 `true` 时 MCP `recon` 才能运行 `hunt` Profile（含客户端默认 Profile 为 `hunt` 的情况）；为 `false` 时只能由运维人员在 WebUI 的 Recon 中运行，见 [MCP](/reference/mcp#recon) |
 | `mcp.cmdBlacklist` | list（正则） | 无 | MCP `run` / `run_batch` 下发前检查的命令黑名单；任一条表达式无法编译时拒绝所有命令。只作用于 MCP，见 [命令黑名单只作用于 MCP](/server/security#命令黑名单只作用于-mcp) |
 
@@ -294,7 +290,7 @@ SIREN 不写日志文件也不轮转，Logs 页面缓冲重启即清空。按 [�
 
 | 变量 | 用途 |
 | --- | --- |
-| `SIREN_MCP_ADMIN_TOKEN` | 运维 MCP 客户端访问 `/mcp` 和任意 `/mcp/project/<id>` 的 Bearer 凭证；`mcp.enabled: true` 时必填 |
+| `SIREN_MCP_ADMIN_TOKEN` | 运维 MCP 客户端访问 `/mcp` 和任意 `/mcp/project/<id>` 的 Bearer 凭证，必填 |
 | `SIREN_MCP_RAVEN_TOKEN` | 可选，Raven 钉钉群会话换取 Project 凭证用，须与 `SIREN_MCP_ADMIN_TOKEN` 不同，见 [MCP 鉴权](/reference/mcp#鉴权) |
 | `SOAR_ACCESS_KEY_ID` / `SOAR_ACCESS_KEY_SECRET` | SOAR 凭证，必须成对设置，用于 **Allow access**、**Configure egress**、**Restore egress**、**Deploy SIREN**、出口发现和 AccessKey 调查，见 [SOAR 凭证](/server/prerequisites#soar-凭证) |
 | `ALIBABA_CLOUD_ACCESS_KEY_ID` / `ALIBABA_CLOUD_ACCESS_KEY_SECRET` | 两个 `SOAR_*` 凭证变量都未设置时，经阿里云 SDK 默认凭证链使用 |

@@ -5,7 +5,7 @@ icon: Gauge
 verifiedAgainst: v2.52.0
 dossierVerifiedAgainst: 9dc0530
 sources:
-  - internal/server/clientnote/note.go
+  - internal/server/webui/webui_clients.go
   - internal/server/project_names.go
   - internal/protocol/fs.go
   - internal/client/files.go
@@ -244,7 +244,7 @@ Shell 没有空闲超时。
 | `run_batch` 主机数 | 64 台 | | [MCP](/reference/mcp) |
 | `run_batch` 并发 | 默认 8，最多 16 | | [MCP](/reference/mcp) |
 | `run_batch` 每台主机预览 | 1 KiB，内联合计 50 KiB | | [MCP](/reference/mcp) |
-| `recon` 返回的 Markdown 正文 | 8 KiB，完整内容见 `reportPath` 或 `snapshotPath` | | [MCP](/reference/mcp) |
+| `recon` 返回的 Markdown 正文 | 8 KiB，完整内容见结果中的报告路径或快照路径 | | [MCP](/reference/mcp) |
 | `case_read` 内联的看板全文 | 16 KiB，更大时只返回概要，全文写入文件 | | [MCP](/reference/mcp#case_read) |
 | `save_evidence` 的 `label` | 48 个字符 | | [MCP](/reference/mcp#save_evidence) |
 | `case_update` | 每次 50 个排查项、50 条事件、50 条报告；每个列表 50 条；文本 2,000 字节 | | [MCP](/reference/mcp#case_update) |
@@ -263,7 +263,7 @@ Shell 没有空闲超时。
 
 | 限制 | 值 | 配置项 | 详见 |
 | --- | --- | --- | --- |
-| 服务端内存中保留的日志 | 5,000 条；`0` 或负数关闭 Logs 页 | `logging.bufferSize` | [Logs](/logs) |
+| 服务端内存中保留的日志 | 5,000 条 | `logging.bufferSize` | [Logs](/logs) |
 | 修改过滤条件后加载 | 最新 500 条 | | [Logs](/logs) |
 | 页面显示 | 最近 2,000 条 | | [Logs](/logs) |
 

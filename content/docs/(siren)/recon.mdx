@@ -16,9 +16,8 @@ sources:
   - internal/recon
   - internal/reconartifact/render.go
   - internal/reconartifact/hunt_summary.go
-  - config/config_linux.yaml
+  - config/config_unix.yaml
   - config/config_windows.yaml
-  - config/config_darwin.yaml
   - config/server_config.yaml
   - cmd/client/cli/recon.go
   - pkg/utils/oss.go
@@ -53,7 +52,7 @@ AIR 会话和外部 Agent 也可以调用 MCP 工具 `recon`（参数 `client_id
 - **同一客户端已有 Recon 在运行**：报 `recon already running`。每个客户端同时只能运行一个 Recon（WebUI 和 MCP 共用此限制），不同客户端可以并行。
 - **服务端等待超时**：超过 `recon.responseTimeout` 报 `recon timed out after ...`。客户端还没停下时立即重发会收到 `recon already in progress on client`，稍后重试即可。
 - **客户端断开**：报 `Recon failed: context canceled`。
-- **客户端报错**：如权限不足、Profile 不存在、引用了被禁用的插件，或生成的快照文件缺失、过大，错误原文显示在结果区。
+- **客户端报错**：如权限不足、Profile 不存在，或生成的快照文件缺失、过大，错误原文显示在结果区。
 
 ## 查看结果
 
@@ -106,7 +105,6 @@ recon:
 ```
 
 - Profile 名须匹配 `^[a-z][a-z0-9_-]{0,63}$`，每个 Profile 1 到 64 个不重复模块，模块名必须是本平台存在的模块。
-- recon 插件写作 `plugin:<name>`（如 `[user, process, plugin:chkrootkit]`），由 `plugins.<name>` 控制启停。安装插件不会自动加入任何 Profile；引用缺失或已禁用的插件时配置校验失败。见 [插件](/reference/plugins)。
 - 改完后重启客户端加载新配置。新配置中的 Profile 无效时客户端会拒绝启动。完整配置项见 [客户端配置](/reference/client-config)。
 
 ## 模块
@@ -145,7 +143,7 @@ Recon 只使用主机上已有的工具，不安装软件。工具缺失或权�
 
 | 配置项 | 位置 | 默认 | 作用 |
 | --- | --- | --- | --- |
-| `recon.commandTimeout` | 客户端 `config.yaml` | `30` 秒 | 每条底层采集命令的超时，超时只影响该命令的 source。也用于插件；本地 OSS 上传不受它限制，单次最多 30 分钟。远程 `run` 见 [执行时限](/reference/mcp#执行时限) |
+| `recon.commandTimeout` | 客户端 `config.yaml` | `30` 秒 | 每条底层采集命令的超时，超时只影响该命令的 source。本地 OSS 上传不受它限制，单次最多 30 分钟。远程 `run` 见 [执行时限](/reference/mcp#执行时限) |
 | `recon.collectionTimeout` | 客户端 `config.yaml` | `270` 秒 | 整个 Profile 的采集预算。用尽后停止，已完成部分照常保存，未执行的模块记录在快照中，快照为 partial |
 | `recon.responseTimeout` | 服务端 `server_config.yaml` | `300` 秒 | WebUI 和 MCP 等待客户端结果的上限。服务端下发的采集预算为 `responseTimeout - 30` 秒，客户端取它与 `collectionTimeout` 中较小的值 |
 

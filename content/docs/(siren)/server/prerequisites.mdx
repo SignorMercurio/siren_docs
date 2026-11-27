@@ -19,14 +19,13 @@ sources:
   - internal/server/aliyun_keys.go
   - internal/server/shell.go
   - pkg/utils/oss.go
-  - config/config_linux.yaml
-  - internal/plugin/marketplace.go
+  - config/config_unix.yaml
 ---
 
 import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 import { Callout } from "fumadocs-ui/components/callout";
 
-只有 TLS 证书、MCP 凭证（默认启用 MCP 时）和 `egress.rules`（启用 WebUI 时）会阻止服务端启动；其他依赖缺失只影响对应功能。
+只有 TLS 证书、MCP 凭证和 `egress.rules` 会阻止服务端启动；其他依赖缺失只影响对应功能。
 
 ## 总览
 
@@ -34,8 +33,8 @@ import { Callout } from "fumadocs-ui/components/callout";
 | --- | --- | --- |
 | [TLS 证书和私钥](#tls-证书和私钥) | 所有连接 | 服务端无法启动 |
 | [WebUI 用户库](#webui-用户库) | Web 控制台登录 | Web 控制台不鉴权，任何人可匿名操作 |
-| [MCP 凭证](#mcp-凭证) | MCP、Agentic IR | 启用 MCP 时服务端拒绝启动 |
-| [出站规则 `egress.rules`](#出站规则-egressrules) | **Configure egress**、客户端部署 | 启用 WebUI 时服务端拒绝启动；未启用 WebUI 时部署失败 |
+| [MCP 凭证](#mcp-凭证) | MCP、Agentic IR | 服务端拒绝启动 |
+| [出站规则 `egress.rules`](#出站规则-egressrules) | **Configure egress**、客户端部署 | 服务端拒绝启动 |
 | [出口发现 `egress.discovery`](#出口发现-egressdiscovery) | 部署时自动识别出口 IP | 查询失败时需手动填写出口 IP |
 | [SOAR 凭证](#soar-凭证) | **Allow access**、**Configure egress**、**Restore egress**、**Deploy SIREN**、出口发现、AccessKey 调查 | 这些操作报错 |
 | [`webui.publicURL`](#webuipublicurl) | Agentic IR | Agentic IR 会话启动失败 |
@@ -44,7 +43,6 @@ import { Callout } from "fumadocs-ui/components/callout";
 | [控制台 Mac](#控制台-mac) | Cloud Access 的控制台浏览器 | 页面提示 `No console Mac is configured` |
 | [aliyun CLI](#aliyun-cli) | AIR 使用 Project 的 AccessKey | AIR 会话无法使用这些 AccessKey |
 | [OSS 凭证](#oss-凭证) | 本地模式上传 Recon 结果和文件 | 上传失败 |
-| [插件市场](#插件市场) | 客户端插件安装与更新 | 无法下载或更新插件 |
 
 ## 设置服务端环境变量
 
@@ -77,7 +75,7 @@ SOAR_ACCESS_KEY_SECRET=<AccessKey Secret>
 ## MCP 凭证
 
 - **配置**：环境变量 `SIREN_MCP_ADMIN_TOKEN`，非空随机字符串，可用 `openssl rand -hex 32` 生成。外部 MCP 客户端凭它访问，见 [MCP 集成](/reference/mcp#端点)；Agentic IR 会话自动获得临时凭证，无需配置。
-- **缺失时**：`mcp.enabled: true`（默认）时拒绝启动，提示 `MCP requires SIREN_MCP_ADMIN_TOKEN`。设置 `mcp.enabled: false` 可不再要求该变量，但 Agentic IR 随之不可用。
+- **缺失时**：拒绝启动，提示 `MCP requires SIREN_MCP_ADMIN_TOKEN`。
 
 ## 出站规则 `egress.rules`
 
@@ -87,7 +85,7 @@ SOAR_ACCESS_KEY_SECRET=<AccessKey Secret>
   - `ipProtocol`：`TCP`、`UDP`、`ICMP`、`GRE` 或 `ALL`
   - `destCidrIp`：IPv4 CIDR，主机位必须为 0
   - `portRange`：如 `443/443`；`ICMP`、`GRE`、`ALL` 必须为 `-1/-1`
-- **缺失时**：启用 WebUI 时，规则缺失或任一条无效都会拒绝启动，没有内置默认规则；未启用 WebUI 时可以启动，但部署会失败。
+- **缺失时**：规则缺失或任一条无效都会拒绝启动，没有内置默认规则。
 
 `siren_server_callback` 必须是单端口 TCP 规则，`destCidrIp` 填本服务端供客户端连接的公网 IP（`/32`），`portRange` 填客户端连接端口：
 
@@ -201,7 +199,3 @@ Bucket 和上传路径由客户端配置 `oss.region`、`oss.bucketName`、`oss.
     ```
   </Accordion>
 </Accordions>
-
-## 插件市场
-
-客户端配置 `plugins.marketplace` 指定插件市场的 HTTP(S) 地址（例如 OSS Bucket 地址），只在安装或更新[插件](/reference/plugins)时需要。

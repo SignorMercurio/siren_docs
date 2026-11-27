@@ -126,8 +126,9 @@ Settings 中服务端的 **Version** 应与 Clients 页每台客户端的 **Vers
 | 位置 | 要求 | 报错 |
 | --- | --- | --- |
 | 服务端 `cert` / `key` | 证书和私钥能加载 | `configure server TLS: ...` |
-| 服务端环境变量 | `mcp.enabled` 为 `true`（默认）时，`SIREN_MCP_ADMIN_TOKEN` 非空 | `MCP requires SIREN_MCP_ADMIN_TOKEN` |
-| 服务端 `egress.rules` | `webui.enabled` 为 `true`（默认）时，1–20 条有效规则 | `egress.rules...` 开头的错误 |
+| 服务端环境变量 | `SIREN_MCP_ADMIN_TOKEN` 非空 | `MCP requires SIREN_MCP_ADMIN_TOKEN` |
+| 服务端 `egress.rules` | 1–20 条有效规则 | `egress.rules...` 开头的错误 |
+| 服务端 `logging.bufferSize` | 正整数 | `configure logging: invalid bufferSize ...` |
 | 客户端 `recon.profiles`、`recon.defaultProfile` | 都已定义，且默认 Profile 在列表中 | `invalid Recon Profile configuration: ...` |
 
 配置方法见 [前置条件与凭证](/server/prerequisites) 和 [客户端配置](/reference/client-config)。从安装包中取出新版本的配置模板对照：

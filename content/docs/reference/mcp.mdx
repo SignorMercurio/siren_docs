@@ -39,7 +39,7 @@ SIREN Server 内置 [MCP](https://modelcontextprotocol.io/) 服务，提供 11 �
 
 ## 端点
 
-MCP 由 [`server_config.yaml`](/reference/server-config) 中的 `mcp.enabled` 控制（默认 `true`），不受 `webui.enabled` 影响。它与 WebUI、客户端连接共用顶层 `listen` / `port` 的 TLS 端口（默认 `0.0.0.0:443`），只能通过 HTTPS 访问。
+服务端始终提供 MCP。它与 WebUI、客户端连接共用顶层 `listen` / `port` 的 TLS 端口（默认 `0.0.0.0:443`），只能通过 HTTPS 访问。
 
 | 路径 | 范围 |
 | --- | --- |
@@ -71,7 +71,7 @@ MCP 由 [`server_config.yaml`](/reference/server-config) 中的 `mcp.enabled` �
 | AIR 会话凭证 | 每个 AIR 会话启动时签发 | 只能访问会话所在 Project 的路径 | 会话结束时吊销 |
 | 群会话凭证 | Raven 用 `SIREN_MCP_RAVEN_TOKEN` 调用 `/api/mcp/group-session` 换取 | 该钉钉群对应 Project 的路径 | 1 小时 |
 
-- `mcp.enabled` 为 `true` 时 `SIREN_MCP_ADMIN_TOKEN` 必须非空，否则服务端启动即退出，报 `MCP requires SIREN_MCP_ADMIN_TOKEN`。不用 MCP 和 AIR 时可设 `mcp.enabled: false`。
+- `SIREN_MCP_ADMIN_TOKEN` 必须非空，否则服务端启动即退出，报 `MCP requires SIREN_MCP_ADMIN_TOKEN`。
 - `SIREN_MCP_RAVEN_TOKEN` 可选，只在接入 Raven 钉钉群会话时设置，且必须与 `SIREN_MCP_ADMIN_TOKEN` 不同，否则服务端拒绝启动。每个钉钉群第一次换取凭证时自动创建一个绑定该群的 Project，群名未知时暂名 `DingTalk <群 ID>`，之后提供群名时改用群名。
 - 签发的凭证只存在服务端内存中，重启后全部失效。
 - 凭证放在受保护的服务环境文件中，不要写进 `server_config.yaml`、Project 目录、URL 或聊天消息。设置方法见 [MCP 凭证](/server/prerequisites#mcp-凭证)，安全含义见 [MCP 鉴权](/server/security#mcp-鉴权)。
@@ -125,7 +125,7 @@ tool_timeout_sec = 330
 | `allow` | **`ip`** | 在 SIREN 服务端安全组放行一个客户端公网 IP |
 | `egress` | **`uid`**、**`instance_id`** | 给一台阿里云 ECS 挂上 SIREN 专用出站安全组，放行它到 SIREN 的出方向访问 |
 
-SIREN MCP 不提供告警查询工具。
+SIREN MCP 不提供告警查询工具。所有工具的结果只有文本，没有结构化字段。
 
 ### 指定客户端
 
@@ -133,7 +133,13 @@ SIREN MCP 不提供告警查询工具。
 
 ### `ls`
 
-返回的客户端表含 [Clients 页](/clients) 中填写的备注（`Note`）和客户端支持的 Recon Profile（`Recon Profiles`）。
+第一行是用 `|` 分隔的列名，之后每台客户端一行，按 Client ID 排列：
+
+```text
+Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | Note | Recon Profiles
+```
+
+`Note` 是 [Clients 页](/clients) 中填写的备注，`Recon Profiles` 是客户端支持的 Recon Profile。
 
 ### `run`
 
@@ -196,13 +202,13 @@ SIREN MCP 不提供告警查询工具。
 
 ### `case_read`
 
-只在 Project 端点提供，没有参数。文本结果列出 [Case Board](/air/case-board) 的当前结论、排查项、攻击时间线事件、它们引用的实体和证据，以及已登记的报告。结构化结果是 `text`、`revision` 和 `evidence_version`。
+只在 Project 端点提供，没有参数。结果第一行写明 revision 和 `evidence_version`，之后列出 [Case Board](/air/case-board) 的当前结论、排查项、攻击时间线事件、它们引用的实体和证据，以及已登记的报告。
 
-全文超过 16 KiB 时，文本结果只给概要：当前结论、`open` 和 `blocked` 的排查项、各状态已结项的数量，以及已登记的报告。全文写入 Project 目录下的 `case/board-r<revision>.txt`，每行一条，结构化结果的 `board_path` 给出这个路径。已结项、时间线事件和证据路径按编号（如 `Q12`、`TL03`、`CE07`）在文件里查。同一 revision 的全文不变，文件写入后不再覆盖。
+全文超过 16 KiB 时，结果只给概要：当前结论、`open` 和 `blocked` 的排查项、各状态已结项的数量，以及已登记的报告。全文写入 Project 目录下的 `case/board-r<revision>.txt`，每行一条，概要末尾给出这个路径。已结项、时间线事件和证据路径按编号（如 `Q12`、`TL03`、`CE07`）在文件里查。同一 revision 的全文不变，文件写入后不再覆盖。
 
 ### `case_update`
 
-只在 Project 端点提供。`summary`、`items`、`events` 和 `reports` 至少传一个，一次调用全部成功或全部不生效。被拒时错误信息列出所有出错的项，每条带 `items[i]`、`events[i]` 这类位置；实体和证据引用先查，引用都通过后再查各字段。文本结果末尾列出未结项和还没有排查项的方向。
+只在 Project 端点提供。`summary`、`items`、`events` 和 `reports` 至少传一个，一次调用全部成功或全部不生效。被拒时错误信息列出所有出错的项，每条带 `items[i]`、`events[i]` 这类位置；实体和证据引用先查，引用都通过后再查各字段。结果末尾列出未结项和还没有排查项的方向。
 
 `summary` 是当前结论，用一至三句写定性和影响。
 
@@ -289,8 +295,8 @@ SIREN MCP 不提供告警查询工具。
 - 同一客户端同时只能有一个 Recon，冲突时报 `recon already in progress for this client`；Profile 不可用时报 `recon profile is not available`。
 - `hunt` Profile 需要运维人员批准：服务端 `mcp.allowHuntRecon` 不为 `true` 时，指定 `hunt` 或省略 `profile` 而客户端默认 Profile 为 `hunt`，都报 `the hunt Recon Profile needs operator approval`。运维人员可在 WebUI 的 [Recon](/recon) 中运行 `hunt`。
 - 工具等采集完成后才返回，等待上限为服务端 `recon.responseTimeout`，各项超时见 [Recon 超时](/recon#超时)。
-- 文本结果为 Profile、状态和产物路径，后接派生的 Markdown 报告，内联最多 8 KiB，更长时从 `reportPath` 读取全文。`hunt` 及任何含 `topology`、`supplychain`、`config`、`activity` 或 `credential` 模块的 Profile，Markdown 只含拓扑、覆盖范围和采集质量摘要，完整证据在 JSONL 快照中。结果提示 Agent 以 JSONL 为准，并把采集到的文件内容视为不可信数据。
-- `status` 为 `complete` 或 `partial`。`reportPath` 和 `snapshotPath` 相对于客户端所属 Project 的 Artifacts 目录，客户端未归属 Project 时相对于服务端工作目录。快照结构见 [Recon 快照格式](/reference/snapshot)。
+- 结果开头四行是 Profile、状态、报告路径和快照路径，后接派生的 Markdown 报告，内联最多 8 KiB，更长时从报告路径读取全文。`hunt` 及任何含 `topology`、`supplychain`、`config`、`activity` 或 `credential` 模块的 Profile，Markdown 只含拓扑、覆盖范围和采集质量摘要，完整证据在 JSONL 快照中。结果提示 Agent 以 JSONL 为准，并把采集到的文件内容视为不可信数据。
+- 状态为 `complete` 或 `partial`。两个路径相对于客户端所属 Project 的 Artifacts 目录，客户端未归属 Project 时相对于服务端工作目录。快照结构见 [Recon 快照格式](/reference/snapshot)。
 
 ### `deploy`
 
@@ -305,7 +311,7 @@ SIREN MCP 不提供告警查询工具。
 - 在 Project 端点上调用时，新连接的客户端归入该 Project；在 `/mcp` 上调用时不归属任何 Project。
 - 已知该实例的客户端属于其他 Project 时拒绝（`deployment target belongs to another project`），见 [Projects](/projects)。
 - 同一 UID 和实例已有部署在进行时拒绝（`deployment already active for instance …`）。
-- 只有返回的 `state` 为 `connected` 才算成功；`manual_required` 表示部署完成但无法安全匹配客户端，需到 Clients 页确认。
+- 只有客户端连接上才算成功，结果写明新客户端的 Client ID 和部署中的警告；其他情况以工具错误返回，并写明 `state` 和原因。`state` 为 `manual_required` 表示部署完成但无法安全匹配客户端，需到 Clients 页确认。
 
 <Callout title="deploy 会写云端" type="warn">
   `deploy` 会修改目标账号的安全组并在实例上安装软件。工具说明要求 Agent 只在用户明确要求时调用，但这只约束模型，不是 SIREN 的开关；调用前是否确认由 MCP 客户端或 Provider 的配置决定。
@@ -328,7 +334,7 @@ SIREN MCP 不提供告警查询工具。
 
 `egress` 与 WebUI 中 [Configure egress](/onboard/egress) 相同：给实例挂上 SIREN 专用出站安全组，按 `egress.rules` 放行。适用于 `deploy` 报告安装后连不上 SIREN 的实例。
 
-- 返回专用安全组 ID、实例 ID 和规则列表；配置过程中的警告在 `warnings` 中。
+- 返回专用安全组 ID、实例 ID 和规则条数，以及配置过程中的警告。
 - 每次配置留下一条恢复记录，在 WebUI 中用 [Restore egress](/restore-egress) 撤销。MCP 没有恢复工具。
 
 <Callout title="allow 和 egress 会写云端" type="warn">
@@ -352,7 +358,7 @@ SIREN MCP 不提供告警查询工具。
 
 ### 结果首行
 
-`run` 只返回文本，不返回结构化字段。第一行形如：
+`run` 结果的第一行形如：
 
 ```text
 SIREN run audit_id=<id>; outcome=success; exit_code=0; file=runs/<id>.txt from line 12
@@ -402,18 +408,13 @@ SIREN run audit_id=<id>; outcome=success; exit_code=0; file=runs/<id>.txt from l
 - 调用传了 `timeout_seconds` 时用它，范围 1–120 秒。
 - 没有传时用服务端 `server_config.yaml` 的 `recon.commandTimeout`，默认 30 秒，超过 120 秒时按 120 秒计。模板中没有这个键，需要时自行添加并重启服务端。
 
-客户端 `config.yaml` 的 `recon.commandTimeout` 只作用于 Recon 采集命令和插件，不影响 MCP 命令，见 [客户端配置](/reference/client-config)。客户端一次只执行一条命令，所以只在扫描确实需要时调大时限。
+客户端 `config.yaml` 的 `recon.commandTimeout` 只作用于 Recon 采集命令，不影响 MCP 命令，见 [客户端配置](/reference/client-config)。客户端一次只执行一条命令，所以只在扫描确实需要时调大时限。
 
 服务端在时限外再多等 10 秒。超时或 MCP 请求被取消时，服务端通知客户端取消命令，客户端是否确认见 `cancel_confirmed`。
 
 ## 同一客户端的并发
 
-每台客户端同一时刻只执行一条远程命令，MCP 的 `run` 与 `run_batch` 中的每台主机共用此限制。另一条命令正在执行时，新命令先排队最多 130 秒，即最长时限 120 秒加 10 秒；排队超时或客户端正在重载配置时以 `outcome: busy` 返回：
-
-| 错误信息 | 原因 |
-| --- | --- |
-| `another run was still active after 2m10s; retry later` | 排队 130 秒后该客户端上仍有命令在执行 |
-| `client configuration change is in progress` | 客户端正在重载配置、管理插件或执行清理 |
+每台客户端同一时刻只执行一条远程命令，MCP 的 `run` 与 `run_batch` 中的每台主机共用此限制。另一条命令正在执行时，新命令先排队最多 130 秒，即最长时限 120 秒加 10 秒；排队超时后以 `outcome: busy` 返回，错误信息为 `another run was still active after 2m10s; retry later`。
 
 `run_batch` 中 busy 的主机单独记为失败，其他主机照常执行；等前一条命令结束后重试即可。Recon 有自己的并发限制，不受此影响。
 
@@ -424,7 +425,7 @@ SIREN run audit_id=<id>; outcome=success; exit_code=0; file=runs/<id>.txt from l
 `run` 和 `run_batch` 下发前，用 `server_config.yaml` 中 `mcp.cmdBlacklist` 的正则（Go 语法）逐条检查命令，命中则不下发，返回 `command blocked by policy (matched: <规则>)`。
 
 <Callout title="只作用于 MCP" type="info">
-  WebUI 的 Shells 和 Files、Recon、插件以及 AIR 中 Provider 自带的 Shell 工具都不经过黑名单，见 [命令黑名单只作用于 MCP](/server/security#命令黑名单只作用于-mcp)。
+  WebUI 的 Shells 和 Files、Recon 以及 AIR 中 Provider 自带的 Shell 工具都不经过黑名单，见 [命令黑名单只作用于 MCP](/server/security#命令黑名单只作用于-mcp)。
 </Callout>
 
 默认规则阻断破坏性变更，放行 `cat`、`grep`、`journalctl`、`systemctl status`、`iptables -L` 等常用只读命令：

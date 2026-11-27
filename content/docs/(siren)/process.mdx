@@ -12,9 +12,8 @@ sources:
   - internal/server/webui/webui_investigations.go
   - internal/server/webui_process_bridge.go
   - internal/server/info_requests.go
-  - internal/client/info_convert_unix.go
+  - internal/client/handler.go
   - internal/info
-  - cmd/client/cli/info.go
 ---
 
 进程分析无需打开 Shell，即可查看 Linux 客户端上某个进程的父进程链、资源占用、命令行、可执行文件、网络连接、容器和 systemd 服务线索，并标出常见可疑特征。仅支持 Linux 客户端；结果只显示在当前浏览器页面，不写入 Artifacts。
@@ -81,15 +80,3 @@ CPU 和内存取自 `ps`，CPU 是进程整个生命周期的平均值，不是�
 **Network 或 Startup source 为空**
 
 网络连接依赖 `ss`（缺失时用 `lsof`），服务信息依赖 `systemctl`。缺少这些工具或不是 systemd 系统时，对应区块不显示。
-
-## 命令行
-
-客户端本地命令提供文本形式的查询结果。
-
-```bash tab="本地模式"
-./siren info <PID>
-./siren info -p <Port>
-./siren info -n <Process Name>
-```
-
-- 本地模式的 `info` 只在 Linux 版客户端中提供，名称匹配的候选数量不设上限。

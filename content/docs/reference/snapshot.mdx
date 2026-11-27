@@ -38,7 +38,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 | `*.recon.jsonl` | 权威快照。UTF-8 JSON Lines，每行一个事件，最大 128 MiB |
 | `*.md` | 从 JSONL 确定性渲染的报告，只用于浏览；`hunt` 类 Profile 只渲染索引，见 [Recon 结果](/recon) |
 
-- 服务端只接受 `snapshot-jsonl-v2`（`schemaVersion` 为 `2`）。格式或版本不符，或任一事件违反下文规则，整份快照被拒绝，不生成报告。
+- 服务端只接受 `snapshot-jsonl-v2`。格式不符，或任一事件违反下文规则，整份快照被拒绝，不生成报告。
 - 单行最长可达 16 MiB，逐行读取时不要沿用 64 KiB 之类的默认行缓冲上限。
 
 ## 事件顺序
@@ -60,7 +60,7 @@ module_end    (user)
 snapshot_end
 ```
 
-- 第一个模块总是 `basic`，其余按 `snapshot_start.modules` 的顺序：内置模块顺序固定，`plugin:<name>` 按名称排序。
+- 第一个模块总是 `basic`，其余按 `snapshot_start.modules` 的顺序，模块顺序固定。
 - 同一 source 的记录连续出现，之后紧跟一条 `source_result`，其 `recordCount`、`byteCount` 与这些记录对应。
 - 时间预算耗尽或快照接近大小上限时，剩余模块不再出现，列在 `snapshot_end.omittedModules` 中。
 
@@ -80,7 +80,7 @@ snapshot_end
 
 | 字段 | 说明 |
 | --- | --- |
-| `format`、`schemaVersion` | 固定为 `snapshot-jsonl-v2`、`2` |
+| `format` | 固定为 `snapshot-jsonl-v2` |
 | `snapshotId` | 本次快照的随机 ID（32 位十六进制） |
 | `collectorVersion` | 客户端版本，例如 `v2.33.11` |
 | `profile` | 实际使用的 Profile |
@@ -105,7 +105,6 @@ snapshot_end
 | `module` | 所属模块 |
 | `source` | 所属 source，格式为 `<模块>:<source ID>`，例如 `network:sockets` |
 | `kind` | 与 `data.recordType` 相同 |
-| `format` | 只有 `plugin_text` 记录为 `text/markdown` |
 | `data` | 记录内容，见 [记录类型](#记录类型) |
 
 ### source_result
@@ -119,7 +118,6 @@ snapshot_end
 | `error` | 未完成的原因，最长 4 KiB |
 | `tool` | 实际使用的工具或采集方式，例如 `ip`、`procfs`、`filesystem` |
 | `durationMs` | 耗时 |
-| `format` | 只有插件 source 为 `text/markdown` |
 | `metadata` | `kind`、`scope`（source 在报告中的标题）、`startedAt`、`finishedAt`，按需包含 `label`、`timeWindow`、`limitType`、`presence` |
 | `coverage` | 覆盖情况，见下表 |
 
@@ -150,7 +148,7 @@ snapshot_end
 
 ## 记录类型
 
-`record.data.recordType` 只有五种取值：
+`record.data.recordType` 只有四种取值：
 
 | recordType | 含义 | 必有字段 |
 | --- | --- | --- |
@@ -158,7 +156,6 @@ snapshot_end
 | `relation` | 两个实体之间可直接观察到的关系 | `relationId`、`relationType`、`fromEntityId`、`toEntityId` |
 | `fact` | 一条观察结果，包括命令输出行和派生事实 | `recordId`、`factType` |
 | `evidence_file` | 采集到的文件及其元数据或原文 | `entityId`、`path`、`sha256`、`contentPolicy`、`hashScope` |
-| `plugin_text` | recon 插件的 Markdown 输出 | `recordId`、`text` |
 
 所有记录还可能带有：
 
@@ -301,7 +298,7 @@ snapshot_end
 | `module_bytes` | 单个模块的字节数 |
 | `text_bytes` | 单个文本字段。超出部分被截掉，记录本身保留 |
 | `snapshot_bytes` | 整份快照 |
-| `source_bytes` | 单条命令或插件的输出字节数 |
+| `source_bytes` | 单条命令的输出字节数 |
 
 **错误码**
 
@@ -309,7 +306,7 @@ snapshot_end
 
 ### 记录分类
 
-`coverage` 的三个计数说明 source 的记录有多少可按字段查询：`entity`、`relation`、`evidence_file` 和 `parsed: true` 的 `fact` 计入 `structuredRecords`；其余 `fact` 和 `plugin_text` 计入 `rawRecords`；`structural` 行计入 `structuralRecords`。
+`coverage` 的三个计数说明 source 的记录有多少可按字段查询：`entity`、`relation`、`evidence_file` 和 `parsed: true` 的 `fact` 计入 `structuredRecords`；其余 `fact` 计入 `rawRecords`；`structural` 行计入 `structuralRecords`。
 
 记录为原文不会使 source 变为 `partial`。
 
@@ -375,7 +372,6 @@ snapshot_end
 | `config`、`credential` | `evidence_file`、`evidence_preview`、`evidence_content`、`content_pattern_match`；`configured_by`、`includes` 关系；`certificate` 实体 |
 | `supplychain` | `executable_digest`、`container_image_reference`；依赖清单写为 `evidence_file` |
 | `activity` | `activity_log_excerpt` |
-| `plugin:<name>` | `plugin_text` |
 
 ## 读取示例
 

@@ -15,8 +15,6 @@ sources:
   - internal/server/air_provider.go
   - internal/client/client.go
   - cmd/client/cli/root.go
-  - cmd/client/cli/info.go
-  - internal/plugin/plugin.go
   - Makefile
   - internal/server/webui/frontend/src/pages/CaseBoardPage.tsx
   - internal/server/webui/frontend/src/pages/ConsolesPage.tsx
@@ -43,7 +41,7 @@ SIREN（**S**wift **I**ncident **R**esponse **E**vidence **N**avigator）是面�
 
 ## 能力地图
 
-分组与 WebUI 侧栏相同。Provisioning 在 Clients 页内，MCP 和插件没有页面入口。
+分组与 WebUI 侧栏相同。Provisioning 在 Clients 页内，MCP 没有页面入口。
 
 ### Respond：接入与响应
 
@@ -81,8 +79,6 @@ SIREN（**S**wift **I**ncident **R**esponse **E**vidence **N**avigator）是面�
 | [Logs](/logs) | 服务端内存中最近的运行日志，可按关键词、级别和组件过滤 |
 | [Settings](/webui#settings) | 账号菜单中设置浏览器偏好和 AIR 全局默认值，查看 MCP 与技能、鉴权、Dossier 和 AIR runtime 等服务端状态 |
 | [MCP](/reference/mcp) | 供 AIR 和外部 MCP 客户端列出客户端、执行命令、运行 Recon |
-| [插件](/reference/plugins) | `command` 和 `recon` 两类客户端插件（如 `jdump`、`chkrootkit`），通过命令行管理 |
-
 ## 架构
 
 ### 远程模式
@@ -99,7 +95,7 @@ SIREN（**S**wift **I**ncident **R**esponse **E**vidence **N**avigator）是面�
 
 ### 本地模式
 
-目标主机网络隔离、或数据不允许离开主机时，可以不部署服务端，直接在目标主机上运行 `siren recon`、`siren info` 等子命令，结果写在本地并上传到配置的 OSS。本地模式没有 Web 控制台、Agentic IR、MCP 和远程 Shell。见 [客户端命令行](/reference/client-cli)。
+目标主机网络隔离、或数据不允许离开主机时，可以不部署服务端，直接在目标主机上运行 `siren recon`、`siren upload` 等子命令，结果写在本地并上传到配置的 OSS。本地模式没有 Web 控制台、Agentic IR、MCP 和远程 Shell。见 [客户端命令行](/reference/client-cli)。
 
 ## 适用边界
 

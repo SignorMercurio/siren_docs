@@ -30,8 +30,9 @@ const config = {
       { source: '/dir', destination: '/reference', permanent: true },
       { source: '/protocol', destination: '/reference', permanent: true },
       { source: '/features', destination: '/overview', permanent: true },
-      { source: '/plugins/development', destination: '/reference/plugin-dev', permanent: true },
-      { source: '/plugins/:path*', destination: '/reference/plugins', permanent: true },
+      { source: '/plugins/:path*', destination: '/reference', permanent: true },
+      { source: '/reference/plugins', destination: '/reference', permanent: true },
+      { source: '/reference/plugin-dev', destination: '/reference', permanent: true },
     ];
   },
 };

@@ -7,13 +7,11 @@ sources:
   - cmd/client/cli/root.go
   - cmd/client/cli/client.go
   - cmd/client/cli/recon.go
-  - cmd/client/cli/info.go
   - cmd/client/cli/upload.go
   - cmd/client/cli/clean.go
   - cmd/client/cli/probe_egress.go
   - internal/egressprobe
   - cmd/client/cli/upgrade.go
-  - cmd/client/cli/plugins.go
   - pkg/utils/oss.go
 ---
 
@@ -32,14 +30,10 @@ sources:
 | --- | --- | --- |
 | `client` | `siren client [-s <host>] [-p <port>]` | 连接服务端，进入常驻客户端模式 |
 | `recon` | `siren recon [--profile <name>]` | 本地执行信息收集，结果上传 OSS |
-| `info` | `siren info <pid> \| -p <port> \| -n <name>` | 查看进程详情（仅 Linux） |
 | `upload` | `siren upload <file path>` | 将本地文件上传到 OSS |
 | `clean` | `siren clean` | 清除 SIREN 管理的客户端文件并退出 |
 | `probe-egress` | `siren probe-egress [--json]` | 观测一次出站 SYN，用于出口发现（仅 Linux、Windows） |
 | `upgrade` | `siren upgrade [-y]` | 检查并升级客户端二进制，`-y` 跳过确认 |
-| `plugins` | `siren plugins [install\|uninstall\|toggle\|update <name>]` | 列出或管理本地插件 |
-
-已安装的 command 类插件还会注册各自的顶层子命令，见 [插件](/reference/plugins)。
 
 ### client
 
@@ -53,10 +47,6 @@ siren client -s 203.0.113.10 -p 443
 
 省略 `--profile` 时使用配置中的 `recon.defaultProfile`。[快照](/reference/snapshot) 和报告都上传到 OSS。
 
-### info
-
-输出进程树、网络连接、容器与 systemd 信息等。`-p` 按监听端口、`-n` 按进程名查找，按名字命中多个进程时打印候选列表。
-
 ### clean
 
 需要交互确认，见 [痕迹清除](/cleanup)。
@@ -67,4 +57,4 @@ siren client -s 203.0.113.10 -p 443
 
 ## 本地模式
 
-目标主机无法回连服务端时，可作为次要方案在该主机上直接运行 `recon`、`info`、`upload`、`clean`，无需连接服务端。`recon` 和 `upload` 把结果写入 OSS，需在运行命令的终端中设置 [OSS 凭证](/server/prerequisites#oss-凭证)，之后从 OSS 下载结果分析。
+目标主机无法回连服务端时，可作为次要方案在该主机上直接运行 `recon`、`upload`、`clean`，无需连接服务端。`recon` 和 `upload` 把结果写入 OSS，需在运行命令的终端中设置 [OSS 凭证](/server/prerequisites#oss-凭证)，之后从 OSS 下载结果分析。
