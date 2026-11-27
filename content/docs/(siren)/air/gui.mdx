@@ -2,7 +2,7 @@
 title: GUI 时间线
 description: 在结构化时间线中跟踪 Agent 的操作、回答审批与提问、检索和导出会话
 icon: MessageSquareText
-verifiedAgainst: v2.52.0
+verifiedAgainst: v2.53.0
 sources:
   - internal/server/webui/frontend/src/components/AIRGUIChatPanel.tsx
   - internal/server/webui/frontend/src/components/AIRForkPanel.tsx
@@ -27,7 +27,6 @@ sources:
   - internal/server/air_history.go
   - internal/server/webui/webui_air.go
   - internal/server/air_gui_claude_permissions.go
-  - internal/server/air_gui_codex_permissions.go
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
@@ -36,7 +35,7 @@ GUI 是 AIR 会话的默认界面：SIREN 把 Provider 的事件按轮次整理�
 
 ## 时间线结构
 
-每一轮（turn）从操作员的请求开始，按发生顺序交错展示 Agent 的 Markdown 回复、操作记录（命令、文件、搜索、MCP 工具等）、**Plan** 进度、审批与提问卡片和 Provider 通知；特定工具的结果下方追加 [结构化结果卡](#结构化结果卡)。连续操作聚合为一行摘要，点击展开可查看完整命令、输入和输出；失败的操作标记 `failed`。点击操作中的文件路径，在该会话所属 Project 的 Artifacts 中打开。
+每一轮（turn）从操作员的请求开始，按发生顺序交错展示 Agent 的 Markdown 回复、操作记录（命令、文件、搜索、MCP 工具等）、审批与提问卡片和 Provider 通知；特定工具的结果下方追加 [结构化结果卡](#结构化结果卡)。连续操作聚合为一行摘要，点击展开可查看完整命令、输入和输出；失败的操作标记 `failed`。点击操作中的文件路径，在该会话所属 Project 的 Artifacts 中打开。
 
 一轮结束后只留下最后的回复，之前的过程折叠成一行 **Worked for 2m 14s**（没有计时的轮次显示 **Work log**），其中有失败的操作时标出数量，点击展开。你看着跑完的最新一轮保持展开，下一轮开始后才折叠。回复之前不足两段过程的轮次、还有未处理审批或提问的轮次不折叠；检索命中折叠的内容时自动展开。
 
@@ -50,7 +49,7 @@ Provider 给出提示建议时（见 [Provider 差异](/air/providers#对比总�
 
 - **空闲时**：开启新的一轮。
 - **运行中**：内容作为方向调整交给当前轮次，带 **Steered** 标签。各 Provider 的处理方式见 [Provider 差异](/air/providers#运行中调整方向)。要等这一轮结束后再发送，改用 [排队](#排队消息)。
-- **停止当前轮次**：点击输入框右侧的停止按钮，只停止这一轮，会话保持连接。Codex 和 Claude 中等待处理的审批与提问随之取消，记录为 `Cancelled`。结束整个会话见 [启动与管理会话](/air/sessions#停止与结束)。
+- **停止当前轮次**：点击输入框右侧的停止按钮，只停止这一轮，会话保持连接。Claude 中等待处理的审批与提问随之取消，记录为 `Cancelled`。结束整个会话见 [启动与管理会话](/air/sessions#停止与结束)。
 
 输入框中的 **Quick prompts** 按钮列出常用请求。选中一项，它的文字追加到输入框末尾，不直接发送。列表在 [Settings](/webui#settings) 中维护，没有常用请求时不显示这个按钮。
 
@@ -82,7 +81,7 @@ Provider 需要操作员决定时，Agent 暂停并在时间线中插入卡片�
 
 **审批卡**（Approval required）显示请求摘要，以及 Provider 提供的路径、命令、写入内容和其他参数。写入内容超过 20 行时只显示前 20 行，复制按钮可得到全文。底部按钮是 Provider 提供的选项，例如 **Allow once**、**Allow for session**、**Decline**，差异见 [Provider 差异](/air/providers#审批)。
 
-**提问卡**显示问题、选项和选项说明，点击选项即作答，或点击 **Answer in your own words** 自由回答。Codex 和 Claude Code 的一次提问可以包含多个问题，每个问题一张卡片，全部回答后 Agent 才继续。
+**提问卡**显示问题、选项和选项说明，点击选项即作答，或点击 **Answer in your own words** 自由回答。Claude Code 的一次提问可以包含多个问题，每个问题一张卡片，全部回答后 Agent 才继续。
 
 处理后，卡片收起为一行决策记录（`Allowed once`、`Allowed for session`、`Declined`、`Cancelled`、`Expired` 或 `Answered`），刷新或在其他浏览器接入后仍可见。
 
@@ -98,8 +97,8 @@ Provider 需要操作员决定时，Agent 暂停并在时间线中插入卡片�
 | --- | --- |
 | **Model** | 当前模型和推理强度。支持切换的 Provider 空闲时可点击切换，见 [Provider 差异](/air/providers#模型与推理强度) |
 | **Context N% used** | 上下文占用百分比，Provider 未报告上限时不显示 |
-| 额度窗口 | 如 `5h 80% (2h13m)`：窗口、剩余百分比和重置倒计时。Provider 不提供可编程额度时显示原因或 **Usage** 外链，不做估算 |
-| **Stale** | 额度数据被 Provider 标记为过期，或超过 10 分钟未更新 |
+| 额度窗口 | 如 `5h 80% (2h13m)`：窗口、剩余百分比和重置倒计时。Provider 不提供可编程额度时显示原因，不做估算 |
+| **Stale** | 额度数据超过 10 分钟未更新 |
 
 状态条右侧还有检索、导出 Markdown 和刷新额度按钮。各 Provider 能显示哪些项见 [Provider 差异](/air/providers#额度与上下文)。
 
@@ -114,7 +113,7 @@ Provider 需要操作员决定时，Agent 暂停并在时间线中插入卡片�
 
 运行中的 Chat 会话标题旁有 **Fork** 按钮，点击后在右侧打开或关闭侧边会话，Agent 运行中也可使用。第一条消息会把主会话当时的上下文复制成一个新会话，主会话不受影响，也看不到侧边的对话。Fork 从主会话当时的模型和推理强度开始，包括会话中用 `/model` 切换后的值。
 
-Fork 是完整的 Chat 会话：可以多轮对话，继承工具和审批策略，用 Stop 按钮停止当前回合。它执行的操作是真实的。点击垃圾桶结束 Fork，下一条消息会重新从主会话复制。每个会话同时只有一个 Fork，结束后可在历史中查看。Fork 运行时不单独列在左栏；主会话先结束时，Fork 继续运行，并作为普通会话出现在 **Running** 中。
+Fork 是完整的 Chat 会话：可以多轮对话，继承工具（[`delegate`](/reference/mcp#delegate) 除外）和审批策略，用 Stop 按钮停止当前回合。它执行的操作是真实的。点击垃圾桶结束 Fork，下一条消息会重新从主会话复制。每个会话同时只有一个 Fork，结束后可在历史中查看。Fork 运行时不单独列在左栏；主会话先结束时，Fork 继续运行，并作为普通会话出现在 **Running** 中。
 
 Fork 等待审批或回答时，侧边面板自动打开，浏览器标签页标题和左栏中主会话的一行显示 [待处理提示](/air/sessions#待处理提示)，并发送标题为 `SIREN · Fork · <会话名>` 的 [系统通知](/air/sessions#系统通知)。
 
@@ -145,7 +144,7 @@ Fork 等待审批或回答时，侧边面板自动打开，浏览器标签页标
 
 ## 导出 Markdown
 
-点击状态条中的导出按钮，把当前时间线下载为 Markdown 文件，运行中的会话和只读历史都可导出。文件包含会话信息和每轮的请求、回复、操作记录（命令原文和输出）、计划、审批与提问及决策记录。单个输出超过 200 行时只保留前 200 行。脚注处理见 [证据与报告](/air/evidence#导出会话)。
+点击状态条中的导出按钮，把当前时间线下载为 Markdown 文件，运行中的会话和只读历史都可导出。文件包含会话信息和每轮的请求、回复、操作记录（命令原文和输出）、审批与提问及决策记录。单个输出超过 200 行时只保留前 200 行。脚注处理见 [证据与报告](/air/evidence#导出会话)。
 
 <Callout title="导出内容以已加载的时间线为准" type="info">
   只读历史初次打开时只加载最近 200 条事件，更早的内容需点击顶部的 **Load earlier activity** 加载后才会导出。运行中会话重新接入后，超出回放缓存的早期内容同样不会导出，见 [重新接入与回放](/air/sessions#重新接入与回放)。

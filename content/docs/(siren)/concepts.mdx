@@ -2,7 +2,7 @@
 title: 核心概念
 description: SIREN 的几个基本名词，以及它们在 WebUI 中的对应关系
 icon: Lightbulb
-verifiedAgainst: v2.52.0
+verifiedAgainst: v2.53.0
 sources:
   - internal/client/identity.go
   - internal/server/client_ids.go
@@ -70,7 +70,7 @@ import conceptsLight from "../../img/concepts-light.webp";
 
 ## Agentic IR 会话
 
-**Agentic IR**（AIR）会话是在服务端运行的 AI 代理，Provider 可选 Codex、Claude 或 Pi。代理通过 SIREN MCP 操作客户端，需要审批或提问时停下等操作员回应，并把排查进度写入 [Case Board](/air/case-board)。AIR 只能在 WebUI 中使用，会话只能在 Project 中启动。
+**Agentic IR**（AIR）会话是在服务端运行的 AI 代理，Provider 可选 Claude 或 Pi。代理通过 SIREN MCP 操作客户端，需要审批或提问时停下等操作员回应，并把排查进度写入 [Case Board](/air/case-board)。AIR 只能在 WebUI 中使用，会话只能在 Project 中启动。
 
 - **界面**：**GUI**（WebUI 中的 **Chat**）是结构化时间线，**Terminal** 是 Provider 原生终端界面。
 - **入口模式**：
@@ -113,7 +113,7 @@ AIR 能通过 MCP 执行 Recon；Process analysis 和 AccessKey 只能在 WebUI 
 SIREN 通过 MCP 把操作客户端的能力（`run`、`recon`、`deploy` 等工具）提供给 AI 代理。`/mcp` 对应 Global，`/mcp/project/<id>` 只能访问一个 Project 的客户端。
 
 - **AIR**：会话自动连接当前范围的 SIREN MCP，无需在 Provider 配置里手动添加。
-- **外部代理**：用 `SIREN_MCP_ADMIN_TOKEN` 访问，WebUI 登录状态不能代替。MCP 默认启用，缺少该凭证时服务端拒绝启动，见 [MCP 凭证](/server/prerequisites#mcp-凭证)。
+- **外部代理**：用 `SIREN_MCP_ADMIN_TOKEN` 访问，WebUI 登录状态不能代替。MCP 始终启用，缺少该凭证时服务端拒绝启动，见 [MCP 凭证](/server/prerequisites#mcp-凭证)。
 
 详见 [MCP](/reference/mcp) 和 [账号与安全边界](/server/security)。
 

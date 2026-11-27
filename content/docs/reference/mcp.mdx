@@ -2,7 +2,7 @@
 title: MCP
 description: SIREN MCP 的端点、鉴权、工具参数、结果文件、命令黑名单与审计
 icon: Plug
-verifiedAgainst: v2.52.0
+verifiedAgainst: v2.53.0
 sources:
   - internal/server/mcp.go
   - internal/server/mcp_provisioning.go
@@ -28,14 +28,13 @@ sources:
   - internal/server/air_mcp.go
   - internal/server/air_mcp_auth.go
   - internal/server/air_terminal_cmd.go
-  - internal/server/air_codex_shared.go
   - internal/client/run.go
   - config/server_config.yaml
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-SIREN Server 内置 [MCP](https://modelcontextprotocol.io/) 服务，提供 11 个工具（`save_evidence`、`case_read`、`case_update` 只在 Project 端点提供，`delegate` 只在开启多 Agent 分工的 AIR GUI 会话中提供）：列出客户端、执行命令、保存证据、维护排查清单、派出 worker、触发 Recon、部署 SIREN、放行客户端 IP 和配置出站规则。[Agentic IR](/air) 自动接入它；本页供外部 MCP 客户端接入和排查时查阅。
+SIREN Server 内置 [MCP](https://modelcontextprotocol.io/) 服务，提供 11 个工具（`save_evidence`、`case_read`、`case_update` 只在 Project 端点提供，`delegate` 只在 AIR Chat 会话中提供）：列出客户端、执行命令、保存证据、维护排查清单、派出 worker、触发 Recon、部署 SIREN、放行客户端 IP 和配置出站规则。[Agentic IR](/air) 自动接入它；本页供外部 MCP 客户端接入和排查时查阅。
 
 ## 端点
 
@@ -119,7 +118,7 @@ tool_timeout_sec = 330
 | `save_evidence` | **`audit_id`**、**`label`**、`stream` | 仅 Project 端点：把 `run` / `run_batch` 的输出从 [结果文件](#结果文件) 原样保存到 Project 的 `evidence/` 目录 |
 | `case_read` | 无 | 仅 Project 端点：读取 [Case Board](/air/case-board) |
 | `case_update` | `summary`、`items`、`events`、`reports` | 仅 Project 端点：更新当前结论、排查清单和攻击时间线，登记报告覆盖的证据版本 |
-| `delegate` | **`item`**、**`prompt`** | 仅开启 [多 Agent 分工](/air/sessions#多-agent-分工) 的 AIR GUI 会话：把一个排查项交给 worker 会话，立即返回 |
+| `delegate` | **`item`**、**`prompt`** | 仅 AIR Chat 会话：把一个排查项交给 worker 会话，立即返回，见 [多 Agent 分工](/air/sessions#多-agent-分工) |
 | `recon` | **`client_id`**、`profile` | 触发一次 Recon 并等待结果 |
 | `deploy` | **`uid`**、**`instance_id`**、`public_ip` | 通过 SOAR 向一台阿里云 ECS 部署 SIREN，等待客户端连接 |
 | `allow` | **`ip`** | 在 SIREN 服务端安全组放行一个客户端公网 IP |
@@ -276,7 +275,7 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 
 ### `delegate`
 
-只在开启 [多 Agent 分工](/air/sessions#多-agent-分工) 的 AIR GUI 会话中提供，外部 MCP 客户端没有这个工具。
+只在 AIR Chat 会话中提供，是否调用由模型按任务判断，见 [多 Agent 分工](/air/sessions#多-agent-分工)。Terminal 会话、Fork 侧边会话、worker 和外部 MCP 客户端没有这个工具。
 
 | 参数 | 说明 |
 | --- | --- |
@@ -472,7 +471,7 @@ MCP 日志写入服务端日志，组件为 `mcp`，可在 [Logs](/logs) 页按�
 | `mcp.run.finished` | 成功为 Info，`send_error` 为 Error，其他为 Warning | 同上，另有 `outcome`、`duration_ms`、`client_id`、`timeout_seconds`、`matched_pattern`、`error`；下发过的命令还有 `result_path` |
 
 - `project` 为 Project ID，Global 端点记为 `global`。
-- AIR 会话发起的调用，每条记录还有 `session_id`（该会话的编号）；开启多 Agent 分工的会话和它的 worker 另有 `role`。用管理员凭据的调用没有这两个字段。
+- AIR 会话发起的调用，每条记录还有 `session_id`（该会话的编号）；Chat 会话（Fork 侧边会话除外）和它的 worker 另有 `role`。用管理员凭据的调用没有这两个字段。
 - 每次 `run` 写同一 `audit_id` 的一对 `mcp.run.requested` / `mcp.run.finished`，被拦截、目标被拒绝、取消和超时的调用也不例外。
 - `run_batch` 每台主机各有一对记录，以 `batch_id` 关联；整批被黑名单拦截时写一条 `mcp.run_batch.blocked`（Warning，含 `command` 和 `matched_pattern`）和 `mcp.tool.finished`；目标解析失败时只有 `mcp.tool.finished`。
 - 日志含完整命令，不含命令输出。Project 端点的输出在 `result_path` 指向的 [结果文件](#结果文件) 中。

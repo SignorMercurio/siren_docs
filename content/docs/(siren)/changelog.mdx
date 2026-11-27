@@ -11,6 +11,34 @@ export const DateTag = ({ children }) => (
   </span>
 );
 
+## v2.53.0 <DateTag>2026-11-27</DateTag>
+
+### Breaking Change
+
+- 客户端和服务端必须一起升级到本版本，新旧版本之间不能连接
+- AIR 移除 Codex，只保留 Claude 和 Pi。旧的 Codex 会话不再出现在 History 和 Usage；升级时删除服务端配置的 `air.providers.codex`，保存过 Codex 默认值的服务端还需从状态目录的 `air_settings.json` 删除 `providers.codex`，见 [Provider 差异](/air/providers)
+- 移除插件系统：`siren plugins` 命令和 Profile 的 `plugin:` 模块不再可用
+- 移除本地命令 `siren info`，以及服务端配置项 `webui.enabled` 和 `mcp.enabled`；`logging.bufferSize` 必须大于 0，见 [服务端配置](/reference/server-config)
+- Linux 和 macOS 客户端共用 `config_unix.yaml`，不再有 `config_linux.yaml` 和 `config_darwin.yaml`
+- MCP 工具只返回文本，`ls` 的结果改为 `|` 分隔的列表，见 [`ls`](/reference/mcp#ls)
+
+### New Features
+
+- 每个 AIR Chat 会话都可以把排查项交给 worker 会话，是否分工由模型判断，新建表单的 **Delegate to workers** 开关已移除，见 [多 Agent 分工](/air/sessions#多-agent-分工)
+- 报告可以显示 SVG 图片，见 [报告](/reports)
+
+### Improvement
+
+- AIR 默认模型和推理强度改为内置：Claude 用模型别名 `opus` 和 `high`，Pi 用 DeepSeek V4.1 Flash 1017 和 `max`。Settings 中留空即使用内置值，不再沿用 CLI 自身的配置，见 [模型与推理强度](/air/providers#模型与推理强度)
+- worker 固定用 Pi 的 DeepSeek V4.1 Flash 1017 和 `high` 启动，Settings 的 **Delegate workers** 已移除
+- worker 启动时带上所负责排查项的完整记录；它的回复和 `run` 的全部输出都标为不可信证据，worker 会话不能调用 `deploy`、`allow` 和 `egress`，见 [`delegate`](/reference/mcp#delegate)
+- MCP 审计日志记录发起调用的 AIR 会话，见 [审计日志](/reference/mcp#审计日志)
+- WebUI 移除 `run_batch` 结果卡片和 Shell 标签页拖动排序
+
+### Bug Fixes
+
+- 主机写入的标题文字和 Recon 预览不再落在证据标记之外
+
 ## v2.52.0 <DateTag>2026-11-25</DateTag>
 
 ### Breaking Change

@@ -1,14 +1,11 @@
 ---
 title: Provider 差异
-description: Codex、Claude Code 和 Pi 在 AIR GUI 中的审批、提问、命令、模型、额度和图片支持差异
+description: Claude Code 和 Pi 在 AIR GUI 中的审批、提问、命令、模型、额度和图片支持差异
 icon: Boxes
-verifiedAgainst: v2.52.0
+verifiedAgainst: v2.53.0
 sources:
   - internal/server/air_provider.go
   - internal/server/air_gui_provider.go
-  - internal/server/air_gui_codex.go
-  - internal/server/air_gui_codex_commands.go
-  - internal/server/air_gui_codex_permissions.go
   - internal/server/air_gui_claude.go
   - internal/server/air_gui_claude_permissions.go
   - internal/server/air_gui_claude_commands.go
@@ -21,24 +18,23 @@ sources:
   - internal/server/webui/frontend/src/components/AIRStatusline.tsx
 ---
 
-三个 Provider 共用同一套 [GUI 时间线](/air/gui)，但审批、提问、命令和额度等能力取决于各自的 CLI。三个 Provider 都支持 GUI 和 Terminal，实际能否使用取决于服务端的 [可用性检查](/server/air-providers#检查可用性)；GUI 不可用而 Terminal 可用时，可以先用 [Terminal 界面](/air/terminal)。
+两个 Provider 共用同一套 [GUI 时间线](/air/gui)，但审批、提问、命令和额度等能力取决于各自的 CLI。两个 Provider 都支持 GUI 和 Terminal，实际能否使用取决于服务端的 [可用性检查](/server/air-providers#检查可用性)；GUI 不可用而 Terminal 可用时，可以先用 [Terminal 界面](/air/terminal)。
 
 ## 对比总览
 
-| 能力 | Codex | Claude Code | Pi |
-| --- | --- | --- | --- |
-| 操作审批 | 由 Codex 配置决定 | 由 Claude Code 配置决定 | 无 |
-| 审批选项 | **Allow once**、**Allow for session**、**Decline**，Codex 提供时还有 **Decline and stop** | **Allow once**、**Allow for session**、**Decline** | — |
-| 提问卡 | 有 | 有 | 有（由 Pi 扩展发起） |
-| 运行中调整方向 | 追加到当前轮次 | 中断当前轮次后作为新消息发送 | 追加到当前轮次 |
-| `/model` | 模型 + 推理强度 | 模型 + 推理强度 | 模型 + 思考等级 |
-| 提示建议 | 无 | 有，由 Claude Code 的 `promptSuggestionEnabled` 设置决定 | 无 |
+| 能力 | Claude Code | Pi |
+| --- | --- | --- |
+| 操作审批 | 由 Claude Code 配置决定 | 无 |
+| 审批选项 | **Allow once**、**Allow for session**、**Decline** | — |
+| 提问卡 | 有 | 有（由 Pi 扩展发起） |
+| 运行中调整方向 | 中断当前轮次后作为新消息发送 | 追加到当前轮次 |
+| `/model` | 模型 + 推理强度 | 模型 + 思考等级 |
+| 提示建议 | 有，由 Claude Code 的 `promptSuggestionEnabled` 设置决定 | 无 |
 
 ## 审批
 
 GUI 只在 Provider 主动请求确认时显示审批卡。是否需要确认由 Provider 自身配置决定，SIREN 不预先放行任何工具，也不替 Provider 跳过确认。
 
-- **Codex**：命令执行、文件修改和 MCP 工具调用按 Codex 审批策略请求确认。**Decline and stop** 表示拒绝并停止当前轮次；**Allow for session** 的范围由 Codex 决定。
 - **Claude Code**：选择 **Allow for session** 后，同名工具在本会话剩余时间内自动放行。
 - **Pi**：文件、Shell 和 MCP 操作直接执行，不产生审批卡。
 
@@ -50,7 +46,7 @@ Claude Code 收到运行中的消息时，SIREN 先中断当前轮次再发送�
 
 ## 模型与推理强度
 
-空闲时点击状态条中的模型名称或输入 `/model` 切换，只作用于当前会话，不写入 Provider 配置。新会话使用 [新建表单](/air/sessions#选择模型和界面) 中选的模型；没有另选时用 [Settings](/webui#settings) 中 AIR 默认值指定的模型。推理强度取 Settings 中的值。没有指定时用 Provider 自己的默认值（Pi 从百炼上的 DeepSeek V4.1 Flash 开始，见 [准备 AIR Provider](/server/air-providers#pi)）。继续历史会话时，Codex 和 Claude Code 同样使用 Settings 中指定的值，Pi 保留会话原来的模型和思考等级。
+空闲时点击状态条中的模型名称或输入 `/model` 切换，只作用于当前会话，不写入 Provider 配置。新会话使用 [新建表单](/air/sessions#选择模型和界面) 中选的模型；没有另选时用 [Settings](/webui#settings) 中 AIR 默认值指定的模型。推理强度取 Settings 中的值。Settings 中留空时用 SIREN 的内置默认值：Claude Code 为模型别名 `opus`，推理强度 `high`；Pi 为百炼上的 DeepSeek V4.1 Flash 1017，思考等级 `max`。继续历史会话时，Claude Code 同样使用 Settings 中指定的值，Pi 保留会话原来的模型和思考等级。
 
 - **Claude Code**：读取模型菜单失败时会话照常可用，只是没有模型选择器。
 - **Pi**：列出服务器上 Pi 已配置的模型；只有当前模型列出可选思考等级，切换模型后先沿用 Pi 自动调整的等级。
@@ -61,9 +57,6 @@ Claude Code 收到运行中的消息时，SIREN 先中断当前轮次再发送�
 
 | Provider | 命令 | 可用时机 |
 | --- | --- | --- |
-| Codex | `/compact`：压缩当前上下文 | 空闲 |
-| Codex | `/review`：内联代码 Review | 空闲 |
-| Codex | `/mcp`：只读列出 MCP Server 的名称、认证状态和工具数量 | 随时 |
 | Claude Code | 当前会话公布的斜杠命令和 Skills | 空闲 |
 | Pi | `/compact`，以及 Pi 公布的扩展命令等 | 空闲 |
 
@@ -75,10 +68,9 @@ Claude Code 收到运行中的消息时，SIREN 先中断当前轮次再发送�
 
 | Provider | 上下文占用 | 订阅额度 |
 | --- | --- | --- |
-| Codex | 显示 | 额度窗口（如 5h、7d）、剩余百分比和重置倒计时 |
 | Claude Code | 不显示（Claude Code 不报告上下文上限） | 显示 |
 | Pi | 显示 | 不显示 |
 
 ## 图片输入
 
-Codex 和 Claude Code 都接受粘贴图片。Pi 以当前模型声明的输入能力为准，未声明图片输入时拒绝粘贴，切换到支持图片的模型即可。模型能否理解图片由 Provider 和模型决定。
+Claude Code 接受粘贴图片。Pi 以当前模型声明的输入能力为准，未声明图片输入时拒绝粘贴，切换到支持图片的模型即可。模型能否理解图片由 Provider 和模型决定。

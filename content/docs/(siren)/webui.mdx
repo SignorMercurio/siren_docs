@@ -2,7 +2,7 @@
 title: WebUI 导览
 description: Web 控制台的导航、范围切换和各页面用途
 icon: LayoutDashboard
-verifiedAgainst: v2.52.0
+verifiedAgainst: v2.53.0
 sources:
   - internal/server/webui/frontend/src/nav.ts
   - internal/server/webui/frontend/src/components/Sidebar.tsx
@@ -78,13 +78,12 @@ Web 控制台是使用 SIREN 的主要方式，浏览器直接访问 `https://<S
 - **Personal**：只保存在当前浏览器，不跟随账号同步。
   - Language：界面语言，见 [界面语言](#界面语言)。
   - 启动时的 Project 范围：沿用上次的范围（刷新时各标签页保持自己的范围），或每次从 Global 开始。
-  - Agentic IR 默认 Provider：沿用上次（还没有选过时跟随服务端的 `air.provider`），或固定 Codex / Claude / Pi，单次会话仍可临时切换。
+  - Agentic IR 默认 Provider：沿用上次（还没有选过时跟随服务端的 `air.provider`），或固定 Claude / Pi，单次会话仍可临时切换。
   - Agentic IR 默认界面：沿用上次，或固定 Chat / Terminal。
   - AIR 系统通知：默认开启，没在看的会话完成或等待时弹出浏览器通知，见 [系统通知](/air/sessions#系统通知)。
   - Clients 列表刷新频率。
 - **AIR**：全部用户共用的 AIR 默认值，任何登录用户都可以修改，点击 **Save** 后对之后新启动的 GUI 和 Terminal 会话生效，已在运行的会话不受影响。
-  - 每个 Provider 的默认模型和 effort。留空时沿用该 Provider 自己的配置，输入框和下拉框中灰色显示当前生效的值。新建会话时可以在模型菜单中为单个会话另选模型，见 [选择模型和界面](/air/sessions#选择模型和界面)。
-  - **Delegate workers**：[多 Agent 分工](/air/sessions#多-agent-分工) 中 **Entry**、**Host**、**Cloud** worker 各用哪个 Provider、模型和 effort。留空时用内置默认值：三个角色都用 Pi 的 DeepSeek V4.1 Flash，effort 为 max。换了 Provider 后，模型和 effort 按新 Provider 重新填写。
+  - 每个 Provider 的默认模型和 effort。留空时用 SIREN 的内置默认值，输入框和下拉框中灰色显示这个值：Claude 为 `opus`，effort `high`；Pi 为 `bailian/deepseek-v4.1-flash-1017`，effort `max`。新建会话时可以在模型菜单中为单个会话另选模型，见 [选择模型和界面](/air/sessions#选择模型和界面)。
   - **Instructions**：追加到每个 AIR 会话系统提示词的文字，排在 Provider 自身配置的指令之后。
   - **Quick prompts**：新建会话表单和 Chat 输入框中的常用请求，每项有名称和文本，点击 **Add quick prompt** 添加。从没保存过时显示内置的五项：排查告警、同步给客户、写阶段简报、写正式报告、审校报告。保存后立即生效，其他已打开的页面刷新后更新；删除全部并保存后，不再显示常用请求。
   - 保存前别人已经改过时，页面提示 **Reload**；重新加载会用对方的版本替换你未保存的修改。

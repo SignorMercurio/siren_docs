@@ -2,7 +2,7 @@
 title: 服务端配置
 description: server_config.yaml 的全部配置项、默认值、命令行覆盖和环境变量
 icon: FileCog
-verifiedAgainst: v2.52.0
+verifiedAgainst: v2.53.0
 sources:
   - config/server_config.yaml
   - cmd/server/cli/root.go
@@ -120,16 +120,13 @@ mcp:
   allowHuntRecon: false
 
 air:
-  provider: pi                 # codex / claude / pi
+  provider: pi                 # claude / pi
   maxSessions: 20
   idleTimeoutHours: 48
   replayBufferBytes: 4194304
   prompt: 启动安全应急响应，UID：%s。请先获取该账号%s的告警，作为排查起点。
   customPromptPrefix: 在 SIREN Client %d 上启动安全应急响应。
   providers:
-    codex:
-      cliPath: codex
-      args: [--no-alt-screen]
     claude:
       cliPath: claude
       args: []
@@ -141,7 +138,6 @@ air:
     currency: CNY
     prices:                    # 内置默认为空，以下为示例值
       - {model: claude-sonnet-5-5, input: 14.2, output: 71, cacheRead: 0.71, cacheWrite: 17.75, cacheWrite1h: 28.4}
-      - {model: gpt-6.1-sol, input: 14.2, output: 71, cacheRead: 0.71, cacheWrite: 17.75}
 ```
 
 ## 监听与证书
@@ -247,25 +243,25 @@ SIREN 不写日志文件也不轮转，Logs 页面缓冲重启即清空。按 [�
 
 | 键 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `air.provider` | string | `pi` | 浏览器还没选过 Provider 时使用的 Provider，所选 Provider 不可用时也先回退到它：`codex`、`claude` 或 `pi` |
+| `air.provider` | string | `pi` | 浏览器还没选过 Provider 时使用的 Provider，所选 Provider 不可用时也先回退到它：`claude` 或 `pi` |
 | `air.maxSessions` | int | `20` | GUI 与 Terminal 合计的并发会话上限，跨所有 Project；`0` 或负数表示不限制 |
 | `air.idleTimeoutHours` | int（小时） | `48` | 会话没有浏览器打开、Provider 也没有新输出达到该时长后自动停止；`0` 或负数表示不自动停止 |
 | `air.replayBufferBytes` | int（字节） | `4194304` | 每个会话的断线重连回放预算；`0` 或负数时使用默认的 4 MiB，不会关闭回放 |
 | `air.prompt` | string | `启动安全应急响应，UID：%s。请先获取该账号%s的告警，作为排查起点。` | Account 入口的种子 prompt，占位符为 UID 和时间范围，见 [Prompt 模板](/server/air-providers#prompt-模板) |
 | `air.customPromptPrefix` | string | `在 SIREN Client %d 上启动安全应急响应。` | Client 入口加在用户 prompt 前的前缀 |
-| `air.providers.<name>.cliPath` | string | `codex`、`claude`、`pi` | CLI 命令名或绝对路径；空字符串使该 Provider 不可用 |
-| `air.providers.<name>.args` | list | `[]`；Codex 为 `[--no-alt-screen]` | 附加 CLI 参数，GUI 与 Terminal 共用；SIREN 接管的参数见 [Provider 参数](/server/air-providers#provider-参数) |
+| `air.providers.<name>.cliPath` | string | `claude`、`pi` | CLI 命令名或绝对路径；空字符串使该 Provider 不可用 |
+| `air.providers.<name>.args` | list | `[]` | 附加 CLI 参数，GUI 与 Terminal 共用；SIREN 接管的参数见 [Provider 参数](/server/air-providers#provider-参数) |
 | `air.providers.pi.agentDir` | string | `/root/.pi/agent` | Pi 的配置、认证（`auth.json`）、Skills 与会话目录 |
 | `air.usage.currency` | string | `CNY` | [Usage](/usage) 页显示费用所用的货币，仅作标注，不做汇率换算 |
 | `air.usage.prices` | list | `[]` | 各模型每百万 token 的单价，单位为 `air.usage.currency`；未列出的模型只计 token，不计费用 |
 
-`<name>` 为 `codex`、`claude` 或 `pi`。修改 Prompt 模板时须保持占位符的数量和顺序，见 [Prompt 模板](/server/air-providers#prompt-模板)。
+`<name>` 为 `claude` 或 `pi`。修改 Prompt 模板时须保持占位符的数量和顺序，见 [Prompt 模板](/server/air-providers#prompt-模板)。
 
 `air.usage.prices` 每项的字段：
 
 | 字段 | 说明 |
 | --- | --- |
-| `model` | 模型 ID，与转录文件中记录的一致，如 `claude-sonnet-5-5`、`gpt-6.1-sol` |
+| `model` | 模型 ID，与转录文件中记录的一致，如 `claude-sonnet-5-5` |
 | `input` | 输入单价，不含缓存读写 |
 | `output` | 输出单价，含推理 token |
 | `cacheRead` | 缓存读取单价 |
@@ -297,8 +293,8 @@ SIREN 不写日志文件也不轮转，Logs 页面缓冲重启即清空。按 [�
 | `SOAR_TRIGGER_QPS` | 触发 SOAR 剧本的速率上限，默认 `10`；持续出现 `Throttling.User` 时调低 |
 | `SOAR_DESCRIBE_QPS` | 查询剧本执行结果的速率上限，默认 `20` |
 | `SOAR_DESCRIBE_ATTEMPTS` | 查询剧本结果的最多尝试次数，默认 `20`，间隔 3 秒 |
-| `CODEX_HOME` | AIR 从 `<CODEX_HOME>/sessions` 读取 Codex 历史会话，未设置时为 `~/.codex/sessions` |
-| `CLAUDE_CONFIG_DIR` | **Settings** 从这里读取 Claude Code 的默认模型和 MCP 配置，未设置时用 `~/.claude` 和 `~/.claude.json` |
+| `CLAUDE_CONFIG_DIR` | **Settings** 从 `<CLAUDE_CONFIG_DIR>/.claude.json` 读取 Claude Code 的 MCP 配置，未设置时用 `~/.claude.json` |
+
 `SOAR_*` 速率与次数变量须为正整数，无效时用默认值。修改启动环境后须重启服务端。
 
 Agentic IR 启动 Provider CLI 时会剔除 MCP 凭证变量，其余环境变量原样传给 CLI，见 [MCP 鉴权](/server/security#mcp-鉴权)。

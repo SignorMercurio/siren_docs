@@ -2,7 +2,7 @@
 title: Project 范围
 description: 按事件隔离客户端、AIR 会话和证据目录
 icon: FolderKanban
-verifiedAgainst: v2.52.0
+verifiedAgainst: v2.53.0
 sources:
   - internal/server/projects.go
   - internal/server/project_names.go
@@ -97,7 +97,7 @@ Projects 页是按状态分列的看板，四列依次是 **Responding**（处�
 
 ### 客户 UID
 
-阿里云百炼按 Project 的客户 UID 为 Pi 会话计费。SIREN 在启动 Pi 会话时读取当前 Project 的客户 UID。Claude Code 和 Codex 会话不使用客户 UID。
+阿里云百炼按 Project 的客户 UID 为 Pi 会话计费。SIREN 在启动 Pi 会话时读取当前 Project 的客户 UID。Claude Code 会话不使用客户 UID。
 
 - **没有客户 UID 时不能启动 Pi**：报 `project <名称> has no order UID; set it on the Projects page before starting Pi`。Raven 为钉钉群自动创建的 Project 没有客户 UID，在卡片上补填后即可启动。
 - **修改只影响新会话**：运行中的 Pi 会话继续按启动时的 UID 计费；要让它改用新 UID，结束后重新开启会话。
