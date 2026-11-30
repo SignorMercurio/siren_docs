@@ -33,6 +33,7 @@ export const DateTag = ({ children }) => (
 
 - 客户端和服务端必须一起升级到本版本，新旧版本之间不能连接
 - AIR 移除 Codex，只保留 Claude 和 Pi。旧的 Codex 会话不再出现在 History 和 Usage；升级时删除服务端配置的 `air.providers.codex`，保存过 Codex 默认值的服务端还需从状态目录的 `air_settings.json` 删除 `providers.codex`，见 [Provider 差异](/air/providers)
+- 之前用 Codex 排查的事件，在原项目新建 Claude 或 Pi 会话继续。Case Board、findings 和报告都还在。需要旧对话时，首条消息这样写：`本项目之前用 Codex 排查过。先列出 ~/.codex/sessions 中 cwd 为当前目录的会话，再读与本事件相关的会话里 user 和 assistant 的消息，总结已有结论和未完成事项，然后继续排查。`
 - 移除插件系统：`siren plugins` 命令和 Profile 的 `plugin:` 模块不再可用
 - 移除本地命令 `siren info`，以及服务端配置项 `webui.enabled` 和 `mcp.enabled`；`logging.bufferSize` 必须大于 0，见 [服务端配置](/reference/server-config)
 - Linux 和 macOS 客户端共用 `config_unix.yaml`，不再有 `config_linux.yaml` 和 `config_darwin.yaml`
