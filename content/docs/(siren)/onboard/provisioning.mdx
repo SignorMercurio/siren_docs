@@ -2,7 +2,7 @@
 title: 一键部署
 description: 通过 WebUI Provisioning 向阿里云 ECS 批量安装并接入 SIREN 客户端
 icon: CloudUpload
-verifiedAgainst: v2.53.0
+verifiedAgainst: v2.54.0
 sources:
   - internal/server/webui/frontend/src/components/Provisioning.tsx
   - internal/server/webui/frontend/src/components/ConnectCommand.tsx
@@ -50,7 +50,7 @@ import { Steps, Step } from "fumadocs-ui/components/steps";
 
 ![Provisioning 面板的 Deploy SIREN 标签，已填写 UID 和两个目标](../../../img/provisioning-deploy.png)
 
-部署按钮下方的 **Or install manually** 给出在主机上手动安装并连接的命令，适用于不能一键部署的主机，见 [手动安装客户端](/onboard/manual)。
+部署按钮下方的 **Or install manually** 适用于不能一键部署的主机，分两步：先用 **Allow access** 放行主机公网 IP，再在主机上运行给出的命令，见 [手动安装客户端](/onboard/manual)。
 
 ### 目标格式
 

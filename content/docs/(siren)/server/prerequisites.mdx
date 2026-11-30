@@ -2,7 +2,7 @@
 title: 前置条件与凭证
 description: 按功能列出 SIREN Server 依赖的证书、账号、凭证和外部服务
 icon: ListChecks
-verifiedAgainst: v2.53.0
+verifiedAgainst: v2.54.0
 sources:
   - config/server_config.yaml
   - cmd/server/cli/root.go
@@ -36,7 +36,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 | [MCP 凭证](#mcp-凭证) | MCP、Agentic IR | 服务端拒绝启动 |
 | [出站规则 `egress.rules`](#出站规则-egressrules) | **Configure egress**、客户端部署 | 服务端拒绝启动 |
 | [出口发现 `egress.discovery`](#出口发现-egressdiscovery) | 部署时自动识别出口 IP | 查询失败时需手动填写出口 IP |
-| [SOAR 凭证](#soar-凭证) | **Allow access**、**Configure egress**、**Restore egress**、**Deploy SIREN**、出口发现、AccessKey 调查 | 这些操作报错 |
+| [SOAR 凭证](#soar-凭证) | **Allow access**、**Configure egress**、清理后的出站恢复、**Deploy SIREN**、出口发现、AccessKey 调查 | 这些操作报错 |
 | [`webui.publicURL`](#webuipublicurl) | Agentic IR | Agentic IR 会话启动失败 |
 | [Dossier 目录](#dossier-目录) | Reports 页面、Dossier 报告编辑 | 报告无法在 Dossier 中打开 |
 | [AIR Provider CLI](#air-provider-cli) | Agentic IR | 对应 Provider 不可用 |

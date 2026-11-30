@@ -17,6 +17,7 @@ const config = {
       { source: '/analysis/info', destination: '/process', permanent: true },
       { source: '/analysis/upload', destination: '/files', permanent: true },
       { source: '/misc/clean', destination: '/cleanup', permanent: true },
+      { source: '/restore-egress', destination: '/cleanup', permanent: true },
       { source: '/dossier', destination: '/reports', permanent: true },
       { source: '/dossier/syntax', destination: '/reports/syntax', permanent: true },
       { source: '/dossier/workflow', destination: '/reports', permanent: true },

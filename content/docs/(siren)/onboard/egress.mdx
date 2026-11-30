@@ -2,7 +2,7 @@
 title: 出站与入站放行
 description: 放行客户端访问服务端，并为出方向默认拒绝的 ECS 配置专用出站安全组
 icon: ArrowRightFromLine
-verifiedAgainst: v2.53.0
+verifiedAgainst: v2.54.0
 sources:
   - internal/server/webui/frontend/src/components/Provisioning.tsx
   - internal/server/cloud_operations.go
@@ -30,6 +30,8 @@ import { Callout } from "fumadocs-ui/components/callout";
 2. 每行填一个客户端公网 IPv4 地址，如 `203.0.113.10`，每批 1–20 个。
 3. 点击 **Allow N IPs**。单项失败不影响其他项。
 
+至少一个 IP 放行成功后，结果下方给出手动安装命令，在已放行的主机上运行即可，见 [手动安装客户端](/onboard/manual)。
+
 Allow access 不产生服务端恢复记录，结果刷新页面后消失。
 
 Allow access 和 Configure egress 由当前浏览器逐个目标执行，执行期间保持页面打开；离开页面时尚未开始的目标不会执行。点击 **Stop after current** 可在当前目标完成后停止。
@@ -54,7 +56,7 @@ Allow access 和 Configure egress 由当前浏览器逐个目标执行，执行�
 
 SOAR 以 `Throttling.User` 限流拒绝某次调用时，SIREN 依次等待约 2、4、8、16 秒（各加最多一半的随机延迟）后重发同一调用；被限流的调用没有执行，重发不会重复修改。四次重试后仍被限流才报错，此时可在 [配置文件](/reference/server-config) 中调低 `SOAR_TRIGGER_QPS`。
 
-同一实例上一次 Configure 中途失败、记录停在 **Needs attention** 时，再次 Configure（包括 **Retry failed**）会先自动恢复那次记录的改动，再重新配置，结果中显示 `Restoring unfinished operation <ID> before configuring again`。自动恢复失败时不会继续配置，错误给出原因，记录保留，按 [恢复出站规则](/restore-egress) 处理。仍有执行结果未确认（**Execution unresolved**）时不会自动恢复。
+同一实例上已有一次未恢复的 Configure 时（中途失败，或出站规则已改），再次 Configure（包括 **Retry failed**）会先自动恢复那次改动，再重新配置，结果中显示 `Restoring earlier operation <ID> before configuring again`。恢复失败时不会继续配置，错误给出原因。上一次配置仍有效且规则相同时，直接返回已有结果。
 
 <Callout title="规则来自 egress.rules" type="info">
   应用的出站规则完全来自服务端必填配置 `egress.rules`，面板展示的就是将要授权的规则。默认三条：服务端回连（`siren_server_callback`，TCP 443）、客户端下载（`siren_client_download`，TCP 443）、阿里云基础服务（`alibaba_cloud_infrastructure`，全流量 `100.100.0.0/16`）；最多 20 条。改了服务端监听端口时，同步调整回连规则的端口。字段见 [配置文件](/reference/server-config)。
@@ -64,4 +66,4 @@ SOAR 以 `Throttling.User` 限流拒绝某次调用时，SIREN 依次等待约 2
 
 ## 持久化与恢复
 
-Configure egress 在服务端保存恢复记录，刷新页面或服务端重启后仍在。调查结束后用 **Restore egress** 撤销，见 [恢复出站规则](/restore-egress)。MCP 的 `egress` 工具执行同样的 Configure egress（Allow access 对应 `allow`），见 [MCP 集成](/reference/mcp)；恢复只能在 WebUI 中操作，没有对应的 MCP 工具。
+Configure egress 在服务端保存恢复记录，服务端重启后仍在。在 WebUI 中清理该实例的客户端后，服务端自动撤销改动，见 [出站恢复](/cleanup#出站恢复)。MCP 的 `egress` 工具执行同样的 Configure egress（Allow access 对应 `allow`），见 [MCP 集成](/reference/mcp)。

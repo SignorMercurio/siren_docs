@@ -2,7 +2,7 @@
 title: Project 范围
 description: 按事件隔离客户端、AIR 会话和证据目录
 icon: FolderKanban
-verifiedAgainst: v2.53.0
+verifiedAgainst: v2.54.0
 sources:
   - internal/server/projects.go
   - internal/server/project_names.go
@@ -16,6 +16,7 @@ sources:
   - internal/server/webui/webui_projects.go
   - internal/server/webui/frontend/src/pages/ProjectsPage.tsx
   - internal/server/webui/frontend/src/projectBoard.ts
+  - internal/server/webui/frontend/src/styles/projects.css
   - internal/server/webui/frontend/src/components/Sidebar.tsx
   - internal/server/webui/frontend/src/projectMenu.ts
   - internal/server/webui/frontend/src/requestScope.ts
@@ -80,7 +81,7 @@ Project 目录都建在 `webui.projectsBaseDir`（或启动参数 `--webui-proje
 
 ![Projects 看板：Responding、Wrapping up、On hold、Done 四列，卡片显示名称、负责人和目录名](../../img/projects-board.png)
 
-Projects 页是按状态分列的看板，四列依次是 **Responding**（处置中）、**Wrapping up**（收尾中）、**On hold**（暂时挂起）、**Done**（已完成）。
+Projects 页是按状态分列的看板，四列依次是 **Responding**（处置中）、**Wrapping up**（收尾中）、**On hold**（暂时挂起）、**Done**（已完成）。宽屏下四列并排，每列单独滚动，列头一直可见；窄屏下各列上下排列，整页滚动。
 
 每张卡片显示 Project 名称、负责人、客户 UID、控制台浏览器和目录名。点击名称即切换到该 Project；点击控制台浏览器（未添加时显示 **No console profiles**）切换到该 Project 并打开 [Cloud Access](/consoles)；点击目录名切换到该 Project 并在 [Artifacts](/artifacts) 中打开它的目录。
 

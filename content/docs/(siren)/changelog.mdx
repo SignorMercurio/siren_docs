@@ -11,6 +11,22 @@ export const DateTag = ({ children }) => (
   </span>
 );
 
+## v2.54.0 <DateTag>2026-11-30</DateTag>
+
+### Breaking Change
+
+- Provisioning 移除 **Restore egress** 标签：在 WebUI 中清理实例的客户端后，服务端自动恢复 Configure egress 的改动，结果显示在 Recent activity 的清理行，见 [出站恢复](/cleanup#出站恢复)
+
+### Improvement
+
+- **Deploy SIREN** 下方的 **Or install manually** 改为两步，先用 **Allow access** 放行主机公网 IP，再运行安装命令；Allow access 成功后也直接给出这条命令，见 [手动安装客户端](/onboard/manual)
+- 出站恢复不再因阿里云 CSAS 自动添加的规则而失败，实例已释放时直接删除 SIREN 专用安全组，见 [出站恢复](/cleanup#出站恢复)
+- 宽屏下 Projects 看板每列单独滚动，列头一直可见，见 [Projects](/projects)
+
+### Bug Fixes
+
+- Reports 页不再把服务端保存的报告历史版本列为报告
+
 ## v2.53.0 <DateTag>2026-11-27</DateTag>
 
 ### Breaking Change

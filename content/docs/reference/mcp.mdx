@@ -2,14 +2,14 @@
 title: MCP
 description: SIREN MCP 的端点、鉴权、工具参数、结果文件、命令黑名单与审计
 icon: Plug
-verifiedAgainst: v2.53.0
+verifiedAgainst: v2.54.0
 sources:
   - internal/server/mcp.go
   - internal/server/mcp_provisioning.go
   - internal/server/mcp_http.go
   - internal/server/mcp_auth.go
   - internal/server/group_projects.go
-  - internal/server/mcp_audit.go
+  - internal/server/mcp_log.go
   - internal/server/mcp_command_policy.go
   - internal/server/mcp_run.go
   - internal/server/mcp_run_batch.go
@@ -334,7 +334,7 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 `egress` 与 WebUI 中 [Configure egress](/onboard/egress) 相同：给实例挂上 SIREN 专用出站安全组，按 `egress.rules` 放行。适用于 `deploy` 报告安装后连不上 SIREN 的实例。
 
 - 返回专用安全组 ID、实例 ID 和规则条数，以及配置过程中的警告。
-- 每次配置留下一条恢复记录，在 WebUI 中用 [Restore egress](/restore-egress) 撤销。MCP 没有恢复工具。
+- 每次配置留下一条恢复记录，在 WebUI 中清理该实例的客户端后自动撤销，见 [出站恢复](/cleanup#出站恢复)。
 
 <Callout title="allow 和 egress 会写云端" type="warn">
   两个工具都修改安全组。工具说明要求 Agent 只在用户明确要求、并给出确切 IP 或实例时调用。这只约束模型，不是 SIREN 的开关；调用前是否确认由 MCP 客户端或 Provider 的配置决定。

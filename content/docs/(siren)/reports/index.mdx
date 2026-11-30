@@ -2,7 +2,7 @@
 title: 报告
 description: 在 SIREN 中创建、查找、编辑和导出 Dossier 应急响应报告
 icon: FileText
-verifiedAgainst: v2.53.0
+verifiedAgainst: v2.54.0
 dossierVerifiedAgainst: 11f7bfa
 sources:
   - internal/server/webui/frontend/src/pages/ReportsPage.tsx
@@ -93,7 +93,7 @@ Global 视图扫描服务端工作目录和所有 Project 目录；Project 视�
 
 每个范围只在首次进入时自动扫描一次，之后新增或修改的报告要点 **Rescan** 才会出现。扫描时跳过：
 
-- 以 `.` 开头的目录和文件、符号链接、`node_modules`、`*.assets` 附件目录，以及 `webui.dossierDir`。
+- 以 `.` 开头的目录和文件、符号链接、`node_modules`、`*.assets` 附件目录、`webui.dossierDir`，以及服务端自己的目录，如保存报告历史版本的状态目录。
 - 超过 5 层子目录的位置。每个根目录最多检查 20000 个条目，达到上限时页面顶部显示 **partial scan**，更深的报告可能缺失。
 - 超过 10 MiB 的 `.md` 文件。
 

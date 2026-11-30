@@ -2,7 +2,7 @@
 title: 升级与数据
 description: 升级服务端和客户端、支持的平台、升级后要核对的配置，以及服务端数据的备份与迁移
 icon: CircleFadingArrowUp
-verifiedAgainst: v2.53.0
+verifiedAgainst: v2.54.0
 sources:
   - internal/server/air_settings.go
   - internal/server/case_store.go
@@ -160,7 +160,7 @@ diff /opt/siren/server_config.yaml /tmp/server_config.new.yaml
 | `data/projects.json` | Project 列表、各 Project 目录的绝对路径、客户端归属 |
 | `data/client_ids.json` | 客户端身份与 Client ID 的对应关系 |
 | `data/client_notes.json` | 客户端 Note |
-| `data/egress.json` | **Configure egress** 的恢复记录。丢失后无法再用 [Restore egress](/restore-egress) 撤销已下发的出站规则 |
+| `data/egress.json` | **Configure egress** 的恢复记录。丢失后清理客户端时无法再自动[恢复出站](/cleanup#出站恢复) |
 | `data/air_settings.json` | [Settings](/webui#settings) 中的 AIR 全局默认值 |
 | `data/case/` | 各 Project 的 [Case Board](/air/case-board) |
 | `data/report_history/` | 各报告最近 100 个 [历史版本](/reports#版本历史)。删除或移动报告后，旧版本仍留在这里 |

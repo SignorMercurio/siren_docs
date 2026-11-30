@@ -30,7 +30,6 @@
     "...reports",
     "---收尾---",
     "cleanup",
-    "restore-egress",
     "---运维---",
     "logs",
     "usage",

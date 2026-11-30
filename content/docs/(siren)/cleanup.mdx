@@ -2,14 +2,14 @@
 title: 清理与结案
 description: 从受害主机移除 SIREN 客户端，并按清单收尾一次应急响应
 icon: ClipboardCheck
-verifiedAgainst: v2.53.0
+verifiedAgainst: v2.54.0
 sources:
   - internal/server/webui/frontend/src/components/ClientsTable.tsx
   - internal/server/webui/frontend/src/pages/ClientsPage.tsx
   - internal/server/webui/frontend/src/recentCleanups.ts
-  - internal/server/webui/frontend/src/components/EgressRecovery.tsx
   - internal/server/cleanup_history.go
   - internal/server/egress_manager.go
+  - internal/server/egress_restore.go
   - internal/server/webui/webui_cleanups.go
   - internal/server/handler.go
   - internal/client/cleanup.go
@@ -63,10 +63,22 @@ Project 视图中只能清理本 Project 的客户端。同一客户端已有清
 | **Deletion scheduled** | 立即删除的目标已删除，程序文件已安排延迟删除，附带 `final deletion unverified`。Windows 客户端成功时总是这个状态 |
 | **Cleanup failed** | 客户端回报了错误，原文显示在行内；客户端仍已退出 |
 | **No result received** | 客户端在回报前断开，或 30 秒内没有回报，附带 `deletion not confirmed`。不能据此认为删除成功 |
+| **Restoring egress** | 客户端已清理，服务端正在恢复该实例的出站规则，见 [出站恢复](#出站恢复) |
+| **Egress restore failed** | 客户端已清理，出站恢复失败，原因显示在行内 |
 
 清理记录只在服务端内存中保留最近 20 条，服务端重启后清空；[Logs](/logs) 中也有对应的 `client.cleanup.result` 事件。
 
 **Cleanup failed** 或 **No result received** 时，客户端多半已退出，但部分文件可能还在，需要登录主机按下表核对并手动删除。
+
+### 出站恢复
+
+实例用过 [Configure egress](/onboard/egress) 时，清理状态为 **Files cleaned** 或 **Deletion scheduled** 后，服务端自动撤销那次改动：把实例移出 `siren-egress-<instanceId>` 专用安全组，再删除该组。实例原有的安全组不受影响。恢复完成后，行内附带 `egress restored`。出站恢复没有手动入口。
+
+- 同一实例上还有其他在线客户端时，服务端跳过恢复，因为恢复会切断这些客户端。最后一个客户端清理后再恢复。
+- 实例已释放时，服务端直接删除专用安全组。
+- 阿里云 CSAS 自动添加的规则随专用组一起删除。专用组里有其他后来添加的规则时，服务端只把实例移出该组，保留该组，行内显示 **Egress restore failed** 和原因。需要时到云端核对后手动删除该组。
+- 专用组是实例唯一的安全组时，服务端不移出，行内显示原因。
+- 对该实例再次 Configure egress 时，服务端会先恢复上一次未恢复的改动，再重新配置。
 
 ## 清理范围
 
@@ -91,7 +103,7 @@ Linux 和 macOS 客户端在退出前删除全部目标。Windows 客户端立�
 
 - `SOAR_ACCESS_KEY_*` 等其他环境变量，以及写进 Shell 配置、systemd、计划任务等位置的持久化凭证（环境变量只从客户端进程中清除）。
 - 服务端上的任何数据：Artifacts、Reports、Project 目录、AIR 会话记录、日志。
-- 云端改动：[Configure egress](/onboard/egress) 写入的安全组规则和 [Allow access](/onboard/egress#allow-access) 的放行规则。
+- 云端改动：[Allow access](/onboard/egress#allow-access) 的放行规则。WebUI 清理后服务端会恢复 [Configure egress](/onboard/egress) 的改动，见 [出站恢复](#出站恢复)；命令行 `siren clean` 不会。
 
 ## 命令行
 
@@ -109,7 +121,7 @@ Linux 和 macOS 客户端在退出前删除全部目标。Windows 客户端立�
 
 1. **完成报告并导出材料**。在 [Reports](/reports) 中完成事件报告；需要保留 AIR 会话过程时在 GUI 中[导出 Markdown](/air/gui#导出-markdown)。还要从受害主机取回的文件用 [Files](/files) 下载，清理后无法再访问。
 2. **清理客户端**。对本次事件的所有客户端执行 [Clean & terminate](#在-webui-中清理)，在 Recent activity 中确认每条都是 **Files cleaned** 或 **Deletion scheduled**，其余状态登录主机核对。
-3. **恢复出站规则**。用过 **Configure egress** 时，清理成功后服务端自动恢复该实例的出站规则；同一实例上还有其他在线客户端时跳过。自动恢复失败时，在 Provisioning 面板的 **Restore egress** 标签中手动恢复，见 [恢复出站规则](/restore-egress)。**Allow access**（包括一键部署自动执行的那一步）添加的入方向放行没有恢复记录，Restore egress 不会撤销，不再需要时到云端手动移除。
+3. **确认出站已恢复**。用过 **Configure egress** 时，清理后服务端自动恢复该实例的出站规则，在 Recent activity 中确认清理行附带 `egress restored`，见 [出站恢复](#出站恢复)。**Allow access**（包括一键部署自动执行的那一步）添加的入方向放行不会撤销，不再需要时到云端手动移除。
 4. **收回云访问**。用过 [Cloud Access](/consoles) 时，删除本次事件的控制台浏览器和 AccessKey，并请客户禁用或删除这些 AccessKey。AccessKey 从 SIREN 删除后，在客户账号中仍然有效。
 5. **处理 Project**。可以在 Projects 看板上把它移到 **Done** 列，保留以便日后查阅；也可以点 **Delete project**：删除 Project 元数据、Case Board 和 AccessKey，解除客户端归属，并停止这个 Project 中运行的 worker。Project 目录和文件保留在服务端；控制台 Mac 上的浏览器也保留，在 Global 视图中显示 **No project**。见 [Project 范围](/projects#管理-project)。
 6. **按需备份**。证据和状态都在服务端，见 [备份](/upgrade#备份)。

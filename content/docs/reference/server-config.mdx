@@ -2,7 +2,7 @@
 title: 服务端配置
 description: server_config.yaml 的全部配置项、默认值、命令行覆盖和环境变量
 icon: FileCog
-verifiedAgainst: v2.53.0
+verifiedAgainst: v2.54.0
 sources:
   - config/server_config.yaml
   - cmd/server/cli/root.go
@@ -288,7 +288,7 @@ SIREN 不写日志文件也不轮转，Logs 页面缓冲重启即清空。按 [�
 | --- | --- |
 | `SIREN_MCP_ADMIN_TOKEN` | 运维 MCP 客户端访问 `/mcp` 和任意 `/mcp/project/<id>` 的 Bearer 凭证，必填 |
 | `SIREN_MCP_RAVEN_TOKEN` | 可选，Raven 钉钉群会话换取 Project 凭证用，须与 `SIREN_MCP_ADMIN_TOKEN` 不同，见 [MCP 鉴权](/reference/mcp#鉴权) |
-| `SOAR_ACCESS_KEY_ID` / `SOAR_ACCESS_KEY_SECRET` | SOAR 凭证，必须成对设置，用于 **Allow access**、**Configure egress**、**Restore egress**、**Deploy SIREN**、出口发现和 AccessKey 调查，见 [SOAR 凭证](/server/prerequisites#soar-凭证) |
+| `SOAR_ACCESS_KEY_ID` / `SOAR_ACCESS_KEY_SECRET` | SOAR 凭证，必须成对设置，用于 **Allow access**、**Configure egress**、清理后的出站恢复、**Deploy SIREN**、出口发现和 AccessKey 调查，见 [SOAR 凭证](/server/prerequisites#soar-凭证) |
 | `ALIBABA_CLOUD_ACCESS_KEY_ID` / `ALIBABA_CLOUD_ACCESS_KEY_SECRET` | 两个 `SOAR_*` 凭证变量都未设置时，经阿里云 SDK 默认凭证链使用 |
 | `SOAR_TRIGGER_QPS` | 触发 SOAR 剧本的速率上限，默认 `10`；持续出现 `Throttling.User` 时调低 |
 | `SOAR_DESCRIBE_QPS` | 查询剧本执行结果的速率上限，默认 `20` |

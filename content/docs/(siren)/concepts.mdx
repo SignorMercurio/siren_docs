@@ -2,7 +2,7 @@
 title: 核心概念
 description: SIREN 的几个基本名词，以及它们在 WebUI 中的对应关系
 icon: Lightbulb
-verifiedAgainst: v2.53.0
+verifiedAgainst: v2.54.0
 sources:
   - internal/client/identity.go
   - internal/server/client_ids.go
@@ -104,9 +104,9 @@ AIR 能通过 MCP 执行 Recon；Process analysis 和 AccessKey 只能在 WebUI 
 
 **Provisioning** 是 Clients 页下方的面板，通过 SOAR 剧本操作阿里云 ECS，每次最多 20 个目标：**Allow access** 按公网 IPv4 放行客户端访问服务端；**Configure egress** 按 `egress.rules` 为出方向默认拒绝的实例放行 SIREN 所需的出站流量；**Deploy SIREN** 在实例上安装并启动客户端。
 
-**Restore egress**（出站恢复）只回滚 Configure egress 记录的变更。恢复可能切断客户端回连，所以先 Clean 客户端再恢复。
+出站恢复只回滚 Configure egress 记录的变更。它没有手动入口：Clean 该实例的客户端后，服务端自动恢复。
 
-详见 [一键部署](/onboard/provisioning)、[出站放行](/onboard/egress) 和 [恢复出站规则](/restore-egress)。
+详见 [一键部署](/onboard/provisioning)、[出站放行](/onboard/egress) 和 [出站恢复](/cleanup#出站恢复)。
 
 ## MCP
 

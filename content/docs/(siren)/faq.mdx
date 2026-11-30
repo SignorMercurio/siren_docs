@@ -2,7 +2,7 @@
 title: 常见问题
 description: 按使用流程整理的常见问题，每条指向负责说明的页面
 icon: BadgeQuestionMark
-verifiedAgainst: v2.53.0
+verifiedAgainst: v2.54.0
 sources:
   - cmd/server/cli/root.go
   - cmd/server/cli/upgrade.go
@@ -233,9 +233,9 @@ GUI 显示 **Session did not start** 和原因，最常见的是 `webui.publicUR
 
 </Accordion>
 
-<Accordion title="先清理客户端，还是先恢复出站规则？">
+<Accordion title="出站规则需要手动恢复吗？">
 
-先清理再恢复，恢复出站会切断客户端回连。见 [结案清单](/cleanup#结案清单)。
+不需要。在 WebUI 中清理实例的客户端后，服务端自动恢复 Configure egress 的改动，结果显示在清理行。见 [出站恢复](/cleanup#出站恢复)。
 
 </Accordion>
 

@@ -2,7 +2,7 @@
 title: 限制速查
 description: SIREN 的大小、数量和超时上限一览
 icon: Gauge
-verifiedAgainst: v2.53.0
+verifiedAgainst: v2.54.0
 dossierVerifiedAgainst: 9dc0530
 sources:
   - internal/server/webui/webui_clients.go
@@ -44,7 +44,6 @@ sources:
   - internal/server/deployment_discovery.go
   - internal/server/deployment_manager.go
   - internal/server/egress.go
-  - internal/server/webui/frontend/src/components/EgressRecovery.tsx
   - internal/server/egress_store.go
   - internal/client/cleanup.go
   - internal/server/cleanup_history.go
@@ -194,8 +193,6 @@ Shell 没有空闲超时。
 | 等待客户端连接 | 30 秒 | | [一键部署](/onboard/provisioning) |
 | 近期部署记录 | 20 条，终态记录保留 30 分钟 | | [一键部署](/onboard/provisioning) |
 | 出站放行规则 | 1–20 条 | 服务端 `egress.rules` | [出站放行](/onboard/egress) |
-| 每次恢复的出站记录 | 20 个实例 | | [恢复出站规则](/restore-egress) |
-| 保留的已恢复记录 | 最近 20 条 | | [恢复出站规则](/restore-egress) |
 
 ## 清理
 
