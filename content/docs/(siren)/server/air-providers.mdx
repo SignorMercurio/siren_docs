@@ -116,7 +116,7 @@ Pi 复用服务端用户的全局 Pi 安装、插件、Skills 和配置，新会
 
 3. SIREN 通过 Pi 内置的 MCP 支持为每个会话注册 SIREN MCP：
 
-   - 不要在 `<agentDir>/mcp.json` 中手工添加名为 `siren` 的 MCP Server。Pi 中 `mcp.json` 的同名条目优先于 SIREN 为每个会话注册的 MCP，会话会连到错误的地址或使用错误的凭证。
+   - 不要在 `<agentDir>/mcp.json` 中手工添加名为 `siren` 的 MCP Server。Pi 中 `mcp.json` 的同名条目优先于 SIREN 为每个会话注册的 MCP，会话会连到错误的地址或使用错误的凭证。存在这个条目时，SIREN 拒绝启动 Pi 会话，并提示删除它。
    - 不要安装 `pi-mcp-adapter` 等 MCP 适配插件，它会取代 Pi 内置的 MCP 支持，使 SIREN MCP 无法接入。安装脚本不会删除 `<agentDir>/settings.json` 的 `packages` 中已有的插件，需要手工移除。
 
 <Callout title="不要只改 agentDir" type="warn">
