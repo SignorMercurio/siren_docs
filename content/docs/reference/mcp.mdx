@@ -207,7 +207,7 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 
 ### `case_update`
 
-只在 Project 端点提供。`summary`、`items`、`events` 和 `reports` 至少传一个，一次调用全部成功或全部不生效。被拒时错误信息列出所有出错的项，每条带 `items[i]`、`events[i]` 这类位置；实体和证据引用先查，引用都通过后再查各字段。结果末尾列出未结项和还没有排查项的方向。
+只在 Project 端点提供。`summary`、`items`、`events` 和 `reports` 至少传一个。每一项单独生效：出错的项不保存，其余照常保存。结果开头列出没有保存的项和原因，每条带 `items[i]`、`events[i]` 这类位置，改好后只重新提交这些项；全部出错时以工具错误返回，看板不变。新建排查项按顺序编号，同一次调用中有新建项出错时，它之后新建项的编号前移，提到这些编号的项也不保存。结果末尾列出未结项和还没有排查项的方向。
 
 `summary` 是当前结论，用一至三句写定性和影响。
 
@@ -220,7 +220,7 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 | `dimension` | `lead`、`entry`、`credentials`、`execution_persistence`、`lateral_assets`、`impact_data`、`response_status`；新建时必填 |
 | `owner` | 负责这一项的角色：`lead`、`entry`、`host`、`cloud`，不传表示 `lead`。[`delegate`](#delegate) 按它决定 worker 的角色。worker 只能改分给自己的那一项，它新建的项归 `lead`；worker 不能写 `summary` |
 | `state` | `open`、`confirmed`、`refuted`、`gap`、`blocked`，默认 `open` |
-| `entities` | 已有实体的 `id`，或新实体的 `kind` 和 `value`。`kind` 为 `host`、`ip`、`domain`、`identity`、`file`、`resource`；`host` 的 `value` 是本 Project 的在线客户端，写法同 `run` 的 `client_id`（Client ID、Instance ID、主机名或内网 IP）。文件路径、本机账号、本机资源可以加 `host`，值是它所在主机，写法相同：同一路径或账号在两台主机上是两个实体，Case Board 显示为 `主机名:路径`。文件哈希、IP 和域名不能加 `host` |
+| `entities` | 已有实体的 `id`，或新实体的 `kind` 和 `value`。`kind` 为 `host`、`ip`、`domain`、`identity`、`file`、`resource`；`host` 的 `value` 是一台主机：本 Project 的在线客户端，写法同 `run` 的 `client_id`（Client ID、Instance ID、主机名或内网 IP）；没有接入 SIREN 的主机写一个实例 ID、IP 或主机名。文件路径、本机账号、本机资源可以加 `host`，值是它所在主机，写法相同：同一路径或账号在两台主机上是两个实体，Case Board 显示为 `主机名:路径`。文件哈希、IP 和域名不能加 `host` |
 | `evidence` | 证据列表，见下文 |
 | `remove_entities`、`remove_evidence` | 先从列表移除的实体、证据编号 |
 | `answer` | 证据查实的内容，Case Board 显示为发现。`confirmed`、`refuted`、`gap` 必填 |
@@ -271,7 +271,7 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 | `evidence_version` | 写报告前 `case_read` 返回的 `evidence_version` |
 | `items` | 可选，报告覆盖的排查项编号，最多 50 个；不传时覆盖整个看板 |
 
-版本不能高于当前版本，同一份报告的版本不能回退。排查项的证据或状态变化、不在 `open` 状态的排查项回答变化，或事件内容变化时，证据版本加 1。报告覆盖的排查项，或关联这些排查项的事件，在登记的版本之后有变化时，报告显示为需要复核；不传 `items` 的报告看整个看板。编号不存在时整批拒绝。修改事件的 `items` 不影响证据版本。
+版本不能高于当前版本，同一份报告的版本不能回退。排查项的证据或状态变化、不在 `open` 状态的排查项回答变化，或事件内容变化时，证据版本加 1。报告覆盖的排查项，或关联这些排查项的事件，在登记的版本之后有变化时，报告显示为需要复核；不传 `items` 的报告看整个看板。编号不存在时这条报告不保存。修改事件的 `items` 不影响证据版本。
 
 ### `delegate`
 
