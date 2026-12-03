@@ -2,7 +2,7 @@
 title: 前置条件与凭证
 description: 按功能列出 SIREN Server 依赖的证书、账号、凭证和外部服务
 icon: ListChecks
-verifiedAgainst: v2.54.0
+verifiedAgainst: v2.57.0
 sources:
   - config/server_config.yaml
   - cmd/server/root.go
@@ -69,7 +69,7 @@ SOAR_ACCESS_KEY_SECRET=<AccessKey Secret>
 
 ## WebUI 用户库
 
-- **配置**：`siren_server user add <username>` 创建账号，存入 SQLite 账号库（默认 `data/users.db`，可用 `webui.userDBPath` 改为绝对路径）。
+- **配置**：`siren_server user add <username> <display-name>` 创建账号，存入 SQLite 账号库（默认 `data/users.db`，可用 `webui.userDBPath` 改为绝对路径）。
 - **缺失时**：启动时账号库不存在或没有账号，本次运行期间 Web 控制台完全不鉴权，创建第一个账号后需要重启，见 [WebUI 账号](/server/security#webui-账号)。
 
 ## MCP 凭证

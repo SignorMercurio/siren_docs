@@ -2,7 +2,7 @@
 title: 常见问题
 description: 按使用流程整理的常见问题，每条指向负责说明的页面
 icon: BadgeQuestionMark
-verifiedAgainst: v2.54.0
+verifiedAgainst: v2.57.0
 sources:
   - cmd/server/root.go
   - cmd/server/upgrade.go
@@ -73,7 +73,7 @@ import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 
 <Accordion title="忘记密码，或登录一直提示 Invalid username or password">
 
-没有改密命令，先 `user delete` 再 `user add`，并在服务端工作目录中执行，确保操作同一个账号库。同一来源 IP 15 分钟内失败 5 次会被锁定，锁定期间密码正确也显示这条提示。见 [WebUI 账号](/server/security#webui-账号)。
+在服务端工作目录中执行 `siren_server user reset-password <username>`，把打印的新密码交给对方，登录后在 **Settings** → **Account** 中自己修改。在工作目录中执行才能操作同一个账号库。同一来源 IP 15 分钟内失败 5 次会被锁定，锁定期间密码正确也显示这条提示。见 [WebUI 账号](/server/security#webui-账号)。
 
 </Accordion>
 

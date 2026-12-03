@@ -2,7 +2,7 @@
 title: 启动与管理会话
 description: 选择模型和入口模式启动 AIR 会话，在左栏中重新接入或停止，并从 History 继续以前的会话
 icon: Workflow
-verifiedAgainst: v2.54.0
+verifiedAgainst: v2.57.0
 sources:
   - internal/server/webui/frontend/src/features/air/AIRPage.tsx
   - internal/server/webui/frontend/src/features/settings/SettingsPage.tsx
@@ -90,14 +90,14 @@ GUI 会话的一轮运行中，行尾显示 **Working**。你没在看的会话�
 
 ## 会话标题栏
 
-右侧顶部显示 Project 和会话标题，以及 Provider 和入口模式。点击标题打开会话菜单：
+右侧顶部显示会话所属的 Project 和会话标题，以及 Provider 和入口模式。在 Global 中打开其他 Project 的会话时，这里也显示该会话的 Project；没有打开会话时显示 **Global**。点击标题打开会话菜单，上面是当前会话的操作，下面是 **Running** 列表：
 
-- **Running**：列出全部运行中的会话，需要你处理的排在前面，点击即切换。它不受左栏筛选和搜索影响，左栏收起或在手机上也能一步切换。
 - **Rename**：重命名运行中的会话，见 [重命名会话](#重命名会话)。
 - **Copy link**：复制当前会话的链接。链接带有会话所在的 Project 范围，在另一个浏览器中打开时自动切换到该范围，并打开同一个运行中的会话或历史记录。也可以直接分享或收藏地址栏中的地址。
 - **Copy session ID**：复制 Provider 自己的会话 ID，即该会话记录文件的 ID，可交给另一个 Agent 会话查找和读取这份记录。运行中的会话和 worker 在 Provider 启动之前没有这个 ID，此项不可点击。
 - **Close view**：只关闭视图，不停止会话。刷新浏览器后已打开的视图自动恢复。
 - **Stop session**：结束会话，见 [停止与结束](#停止与结束)。
+- **Running**：列出全部运行中的会话，需要你处理的排在前面，点击即切换。一次显示 5 个，其余滚动查看。它不受左栏筛选和搜索影响，左栏收起或在手机上也能一步切换。
 
 标题栏右端的 **Chat** / **Terminal** 切换会话界面。运行中的会话不能原地切换：确认 **Reopen in …** 对话框后，SIREN 停止该会话，再以原会话 ID 在另一种界面中继续，进行中的一轮会被中断。历史会话直接在所选界面中继续。
 

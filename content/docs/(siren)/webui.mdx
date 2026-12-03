@@ -2,7 +2,7 @@
 title: WebUI 导览
 description: Web 控制台的导航、范围切换和各页面用途
 icon: LayoutDashboard
-verifiedAgainst: v2.54.0
+verifiedAgainst: v2.57.0
 sources:
   - internal/server/webui/frontend/src/app/nav.ts
   - internal/server/webui/frontend/src/app/Sidebar.tsx
@@ -39,7 +39,7 @@ Web 控制台是使用 SIREN 的主要方式，浏览器直接访问 `https://<S
 导航之外还有两个入口：
 
 - **范围菜单**：侧栏顶部的 **Project scope**，在 Global 和各 Project 视图之间切换，见 [范围菜单](#范围菜单)。
-- **账号菜单**：侧栏左下角，提供 [Settings](#settings)、本文档（**Docs**）、问题反馈（**Feedback**）和退出登录。
+- **账号菜单**：侧栏左下角，显示当前账号的显示名称（没有时显示用户名），提供 [Settings](#settings)、本文档（**Docs**）、问题反馈（**Feedback**）和退出登录。
 
 每个页面、工具标签、AIR 会话和选中文件都有自己的 URL，可以刷新或分享。
 
@@ -73,7 +73,7 @@ Web 控制台是使用 SIREN 的主要方式，浏览器直接访问 `https://<S
 
 ## Settings
 
-从左下角的账号菜单打开，分四个标签：
+从左下角的账号菜单打开，分五个标签：
 
 - **Personal**：只保存在当前浏览器，不跟随账号同步。
   - Language：界面语言，见 [界面语言](#界面语言)。
@@ -82,6 +82,7 @@ Web 控制台是使用 SIREN 的主要方式，浏览器直接访问 `https://<S
   - Agentic IR 默认界面：沿用上次，或固定 Chat / Terminal。
   - AIR 系统通知：默认开启，没在看的会话完成或等待时弹出浏览器通知，见 [系统通知](/air/sessions#系统通知)。
   - Clients 列表刷新频率。
+- **Account**：显示当前账号的显示名称和用户名，可以修改自己的用户名和密码，见 [WebUI 账号](/server/security#webui-账号)。服务端未启用鉴权时没有这个标签。
 - **AIR**：全部用户共用的 AIR 默认值，任何登录用户都可以修改，点击 **Save** 后对之后新启动的 GUI 和 Terminal 会话生效，已在运行的会话不受影响。
   - 每个 Provider 的默认模型和 effort。留空时用 SIREN 的内置默认值，输入框和下拉框中灰色显示这个值：Claude 为 `opus`，effort `high`；Pi 为 `bailian/deepseek-v4.1-flash-1017`，effort `max`。新建会话时可以在模型菜单中为单个会话另选模型，见 [选择模型和界面](/air/sessions#选择模型和界面)。
   - **Instructions**：追加到每个 AIR 会话系统提示词的文字，排在 Provider 自身配置的指令之后。

@@ -2,7 +2,7 @@
 title: Project 范围
 description: 按事件隔离客户端、AIR 会话和证据目录
 icon: FolderKanban
-verifiedAgainst: v2.54.0
+verifiedAgainst: v2.57.0
 sources:
   - internal/server/projects.go
   - internal/server/project_names.go
@@ -47,7 +47,7 @@ Projects 页（`#/projects`）在侧栏 **System** 分组，也可以从侧栏�
 </Step>
 <Step>
 
-填写 **Project name**（必填，最多 128 个字符）。**Folder name (optional)** 可留空，由服务端按名称生成；**Owner (optional)** 填负责人，最多 64 个字符，之后也能在看板上改。
+填写 **Project name**（必填，最多 128 个字符）。**Folder name (optional)** 可留空，由服务端按名称生成；**Owner (optional)** 填负责人，默认是你的显示名称，下拉列出所有账号的显示名称，也可以填其他名字，最多 64 个字符，之后也能在看板上改。
 
 填写 **Customer UID**（必填）：客户下单所用阿里云账号的 UID，只能是数字，最多 32 位。该 Project 中的 Pi 会话按这个 UID 计费，见 [客户 UID](#客户-uid)。
 
@@ -86,7 +86,7 @@ Projects 页是按状态分列的看板，四列依次是 **Responding**（处�
 每张卡片显示 Project 名称、负责人、客户 UID、控制台浏览器和目录名。点击名称即切换到该 Project；点击控制台浏览器（未添加时显示 **No console profiles**）切换到该 Project 并打开 [Cloud Access](/consoles)；点击目录名切换到该 Project 并在 [Artifacts](/artifacts) 中打开它的目录。
 
 - **改状态**：把卡片拖到另一列。鼠标悬停或用键盘聚焦到卡片时还会出现状态下拉框，可直接选择；触屏设备上下拉框一直显示。
-- **负责人**：点击卡片上的负责人（未设置时显示 **No owner**）填写名字，最多 64 个字符；清空即取消负责人。负责人是自由文本，不关联 WebUI 账号。
+- **负责人**：点击卡片上的负责人（未设置时显示 **No owner**）填写名字，最多 64 个字符，可从账号显示名称中选择；清空即取消负责人。负责人是自由文本，不关联 WebUI 账号，账号改名后不会跟着变。
 - **客户 UID**：点击卡片上的客户 UID（未设置时显示 **No customer UID**）修改，不能清空。
 - 状态、负责人和客户 UID 存在服务端，所有操作员看到的是同一块看板。
 

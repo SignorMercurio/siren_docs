@@ -2,7 +2,7 @@
 title: 快速开始
 description: 从部署服务端到完成第一次排查
 icon: Rocket
-verifiedAgainst: v2.54.0
+verifiedAgainst: v2.57.0
 sources:
   - scripts/install/get_siren_server.sh
   - scripts/install/get_siren.sh
@@ -41,7 +41,7 @@ import { Server, Workflow } from 'lucide-react';
 ```bash title="控制主机"
 curl -fsSL https://oss-siren.oss-cn-hongkong.aliyuncs.com/get_siren_server.sh | sh
 cd /opt/siren
-./siren_server user add admin
+./siren_server user add admin 管理员   # 打印初始密码
 umask 077
 cat > .env <<EOF
 SIREN_MCP_ADMIN_TOKEN=$(openssl rand -hex 32)
