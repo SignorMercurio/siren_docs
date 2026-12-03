@@ -16,7 +16,7 @@ export const DateTag = ({ children }) => (
 ### Breaking Change
 
 - `siren_server user add` 改为 `user add <username> <display-name>`，不再交互输入密码，而是打印一次随机初始密码，见 [WebUI 账号](/server/security#webui-账号)
-- 账号库新增显示名称列。v2.57.0 之前创建的 `data/users.db` 要先在工作目录中执行 `sqlite3 data/users.db "ALTER TABLE users ADD COLUMN display_name TEXT NOT NULL DEFAULT ''"`，否则 `user add` 和 `user list` 报错，负责人输入框也没有候选。再用 `user set-name` 为已有账号设置显示名称
+- 账号库新增显示名称列。v2.57.0 之前创建的 `data/users.db` 要先在工作目录中执行 `python3 -c "import sqlite3; sqlite3.connect('data/users.db').execute(\"ALTER TABLE users ADD COLUMN display_name TEXT NOT NULL DEFAULT ''\")"`，否则 `user add` 和 `user list` 报错，负责人输入框也没有候选。再用 `user set-name` 为已有账号设置显示名称
 
 ### Improvement
 
