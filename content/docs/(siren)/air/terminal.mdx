@@ -4,10 +4,10 @@ description: 在浏览器中使用 Provider 原生 TUI：适用场景、复制�
 icon: SquareTerminal
 verifiedAgainst: v2.54.0
 sources:
-  - internal/server/webui/frontend/src/components/AgentTerminalPanel.tsx
-  - internal/server/webui/frontend/src/components/TerminalPanel.tsx
-  - internal/server/webui/frontend/src/clipboard.ts
-  - internal/server/webui/frontend/src/imagePaste.ts
+  - internal/server/webui/frontend/src/features/air/AgentTerminalPanel.tsx
+  - internal/server/webui/frontend/src/ui/TerminalPanel.tsx
+  - internal/server/webui/frontend/src/lib/clipboard.ts
+  - internal/server/webui/frontend/src/lib/imagePaste.ts
   - internal/server/agent_session_attachment.go
   - internal/server/agent_session_registry.go
   - internal/server/agent_session_lifecycle.go
@@ -17,7 +17,7 @@ sources:
   - internal/server/air_settings.go
   - internal/server/air_mcp.go
   - internal/server/webui/webui_agent_terminal.go
-  - cmd/server/cli/root.go
+  - cmd/server/root.go
 ---
 
 Terminal 界面在服务端的伪终端（PTY）中运行 Claude Code 或 Pi 的原生 TUI，并在浏览器中原样显示，Provider 自己的斜杠命令、Skills、插件、自定义 statusline 和交互菜单都照常可用。

@@ -4,14 +4,14 @@ description: 在 Logs 页面查看服务端运行日志，按关键词、级别�
 icon: ScrollText
 verifiedAgainst: v2.54.0
 sources:
-  - internal/server/webui/frontend/src/pages/LogsPage.tsx
-  - internal/server/webui/frontend/src/logs/logQuery.ts
-  - internal/server/webui/frontend/src/logs/useServerLogs.ts
-  - internal/server/webui/frontend/src/nav.ts
+  - internal/server/webui/frontend/src/features/logs/LogsPage.tsx
+  - internal/server/webui/frontend/src/features/logs/logQuery.ts
+  - internal/server/webui/frontend/src/features/logs/useServerLogs.ts
+  - internal/server/webui/frontend/src/app/nav.ts
   - internal/server/webui/webui_logs.go
   - internal/logstore/logstore.go
   - internal/server/logging.go
-  - cmd/server/cli/root.go
+  - cmd/server/root.go
   - config/server_config.yaml
   - internal/server/webui/request_log.go
   - internal/server/air_settings.go

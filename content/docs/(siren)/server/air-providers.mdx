@@ -5,7 +5,7 @@ icon: Bot
 verifiedAgainst: v2.54.0
 sources:
   - config/server_config.yaml
-  - cmd/server/cli/root.go
+  - cmd/server/root.go
   - internal/server/air.go
   - internal/server/air_runtime.go
   - internal/server/air_gui_probe.go
@@ -16,12 +16,12 @@ sources:
   - internal/server/air_history.go
   - internal/server/air_mcp.go
   - internal/server/mcp_auth.go
-  - scripts/install_pi_provider.sh
-  - scripts/merge_pi_provider_config.mjs
+  - scripts/pi/install_pi_provider.sh
+  - scripts/pi/merge_pi_provider_config.mjs
   - config/pi-agent/
-  - internal/server/webui/frontend/src/pages/SettingsPage.tsx
-  - internal/server/webui/frontend/src/pages/AIRPage.tsx
-  - internal/server/webui/frontend/src/air/airPreference.ts
+  - internal/server/webui/frontend/src/features/settings/SettingsPage.tsx
+  - internal/server/webui/frontend/src/features/air/AIRPage.tsx
+  - internal/server/webui/frontend/src/features/air/airPreference.ts
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
@@ -97,7 +97,7 @@ Pi 复用服务端用户的全局 Pi 安装、插件、Skills 和配置，新会
 1. 在 SIREN 源码仓库中以 root 运行安装脚本（需要 Node.js 24）。脚本全局安装 Pi CLI 及其插件，并把 SIREN 的 Pi 配置合并进 Agent 目录：
 
    ```bash title="SIREN 源码仓库（root）"
-   BAILIAN_API_KEY=<百炼 API Key> bash scripts/install_pi_provider.sh
+   BAILIAN_API_KEY=<百炼 API Key> bash scripts/pi/install_pi_provider.sh
    ```
 
    Agent 目录默认 `/root/.pi/agent`，可用 `SIREN_PI_AGENT_DIR` 指定。设置了 `BAILIAN_API_KEY` 时脚本把密钥写入 `auth.json`，否则只提示百炼暂不可用。要同时使用 Qwen Aegis，再加上 `QWEN_AEGIS_API_KEY=<Qwen Aegis API Key>`。

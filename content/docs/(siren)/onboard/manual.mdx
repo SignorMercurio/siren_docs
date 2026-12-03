@@ -4,16 +4,16 @@ description: 在能访问服务端的主机上安装并启动 SIREN 客户端
 icon: SquareTerminal
 verifiedAgainst: v2.54.0
 sources:
-  - scripts/get_siren.sh
-  - scripts/get_siren.ps1
-  - cmd/client/cli/client.go
+  - scripts/install/get_siren.sh
+  - scripts/install/get_siren.ps1
+  - cmd/client/client.go
   - internal/client/client.go
   - config/config_unix.yaml
   - config/config_windows.yaml
   - internal/recon/file_darwin.go
   - internal/recon/application_darwin.go
-  - internal/server/webui/frontend/src/components/ConnectCommand.tsx
-  - internal/server/webui/frontend/src/components/Provisioning.tsx
+  - internal/server/webui/frontend/src/features/clients/ConnectCommand.tsx
+  - internal/server/webui/frontend/src/features/clients/Provisioning.tsx
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";

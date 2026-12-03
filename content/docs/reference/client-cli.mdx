@@ -4,15 +4,15 @@ description: siren 客户端二进制的子命令、参数与本地模式
 icon: SquareTerminal
 verifiedAgainst: v2.54.0
 sources:
-  - cmd/client/cli/root.go
-  - cmd/client/cli/client.go
-  - cmd/client/cli/recon.go
-  - cmd/client/cli/upload.go
-  - cmd/client/cli/clean.go
-  - cmd/client/cli/probe_egress.go
+  - cmd/client/root.go
+  - cmd/client/client.go
+  - cmd/client/recon.go
+  - cmd/client/upload.go
+  - cmd/client/clean.go
+  - cmd/client/probe_egress.go
   - internal/egressprobe
-  - cmd/client/cli/upgrade.go
-  - pkg/utils/oss.go
+  - cmd/client/upgrade.go
+  - internal/utils/oss.go
 ---
 
 客户端二进制 `siren` 通常由 [一键部署](/onboard/provisioning) 或 [手动安装](/onboard/manual) 以连接模式拉起，下列子命令主要用于本地模式或排查。

@@ -4,22 +4,22 @@ description: 选择模型和入口模式启动 AIR 会话，在左栏中重新�
 icon: Workflow
 verifiedAgainst: v2.54.0
 sources:
-  - internal/server/webui/frontend/src/pages/AIRPage.tsx
-  - internal/server/webui/frontend/src/pages/SettingsPage.tsx
-  - internal/server/webui/frontend/src/air/startGuard.ts
-  - internal/server/webui/frontend/src/air/airPreference.ts
-  - internal/server/webui/frontend/src/air/useAgentSessions.ts
-  - internal/server/webui/frontend/src/air/endReason.ts
-  - internal/server/webui/frontend/src/air/notifications.ts
-  - internal/server/webui/frontend/src/air/panelPersistence.ts
-  - internal/server/webui/frontend/src/reconnectBudget.ts
-  - internal/server/webui/frontend/src/router.ts
-  - internal/server/webui/frontend/src/components/AIRSessionListItem.tsx
-  - internal/server/webui/frontend/src/components/AIRLaunchModelSelect.tsx
-  - internal/server/webui/frontend/src/components/AIRQuickPrompts.tsx
-  - internal/server/webui/frontend/src/components/AIRHistoryTable.tsx
-  - internal/server/webui/frontend/src/components/AIRGUIChatPanel.tsx
-  - internal/server/webui/frontend/src/components/ClientsTable.tsx
+  - internal/server/webui/frontend/src/features/air/AIRPage.tsx
+  - internal/server/webui/frontend/src/features/settings/SettingsPage.tsx
+  - internal/server/webui/frontend/src/features/air/startGuard.ts
+  - internal/server/webui/frontend/src/features/air/airPreference.ts
+  - internal/server/webui/frontend/src/features/air/useAgentSessions.ts
+  - internal/server/webui/frontend/src/lib/endReason.ts
+  - internal/server/webui/frontend/src/features/air/notifications.ts
+  - internal/server/webui/frontend/src/features/air/panelPersistence.ts
+  - internal/server/webui/frontend/src/lib/reconnectBudget.ts
+  - internal/server/webui/frontend/src/lib/router.ts
+  - internal/server/webui/frontend/src/features/air/AIRSessionListItem.tsx
+  - internal/server/webui/frontend/src/features/air/AIRLaunchModelSelect.tsx
+  - internal/server/webui/frontend/src/features/air/AIRQuickPrompts.tsx
+  - internal/server/webui/frontend/src/features/air/AIRHistoryTable.tsx
+  - internal/server/webui/frontend/src/features/air/AIRGUIChatPanel.tsx
+  - internal/server/webui/frontend/src/features/clients/ClientsTable.tsx
   - internal/server/webui/types_air.go
   - internal/server/air.go
   - internal/server/air_runtime.go
@@ -31,7 +31,7 @@ sources:
   - internal/server/agent_session_registry.go
   - internal/server/agent_session_lifecycle.go
   - internal/server/projects.go
-  - cmd/server/cli/root.go
+  - cmd/server/root.go
 ---
 
 **Agentic IR** 页面左栏只列会话，右侧显示当前会话或新建会话表单。点击左栏顶部的 **＋** 打开新建表单；没有打开任何会话时，右侧也显示这个表单。窗口宽度不超过 768px 时左栏移到右侧内容上方，选中会话或点击 **＋** 后左栏自动收起，点击标题栏左端的按钮可重新展开。Provider 的服务端准备见 [准备 AIR Provider](/server/air-providers)。
