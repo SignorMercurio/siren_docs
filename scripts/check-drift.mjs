@@ -9,7 +9,10 @@
 //     - internal/server/webui/frontend/src/pages/AIRPage.tsx
 //     - dossier:src/source.js
 //
-// Sources are git pathspecs relative to the SIREN checkout. A `<repo>:` prefix
+// Sources are git pathspecs relative to the SIREN checkout. Commits made at
+// a file's old path still count after the file is renamed, but not commits
+// at a middle path when it was renamed twice since the baseline, or when git
+// does not detect the rename. A `<repo>:` prefix
 // selects a sibling checkout instead (dossier). Pages that describe no
 // code, such as the changelog, declare `sources: []`.
 //
@@ -102,6 +105,17 @@ function baseline(repo, version, siblingVersions) {
   return git(repo, ['rev-list', '-1', `--before=${date}`, 'HEAD']);
 }
 
+// Lists [old, new] paths of the files renamed between from and HEAD.
+const renameLists = new Map();
+function renames(repo, from) {
+  const key = `${repo}@${from}`;
+  if (!renameLists.has(key)) {
+    const out = git(repo, ['diff', '-M', '--name-status', '--diff-filter=R', from, 'HEAD']);
+    renameLists.set(key, out ? out.split('\n').map((line) => line.split('\t').slice(1)) : []);
+  }
+  return renameLists.get(key);
+}
+
 function minor(version) {
   const match = version?.match(/^v(\d+)\.(\d+)\./);
   return match ? Number(match[1]) * 1000 + Number(match[2]) : undefined;
@@ -136,16 +150,22 @@ for (const file of mdxFiles(docsDir).sort()) {
   const changes = [];
   for (const [repo, specs] of byRepo) {
     const paths = specs.map((spec) => spec.replace(new RegExp(`^${repo}:`), ''));
+    const files = new Set();
     for (const path of paths) {
+      const matched = git(repo, ['ls-files', '--', path]);
       // A pathspec that matches nothing would hide every future change.
-      if (!git(repo, ['ls-files', '--', path])) missing.push(`${page}: ${repo === 'siren' ? '' : `${repo}:`}${path}`);
+      if (!matched) missing.push(`${page}: ${repo === 'siren' ? '' : `${repo}:`}${path}`);
+      else for (const file of matched.split('\n')) files.add(file);
     }
     const from = baseline(repo, verifiedAgainst, siblingVersions);
     if (!from) {
       unmapped.push(`${page} (unknown ${repo} version ${siblingVersions[repo]})`);
       continue;
     }
-    const log = git(repo, ['log', '--format=%h %s', `${from}..HEAD`, '--', ...paths]);
+    const oldPaths = renames(repo, from)
+      .filter(([, to]) => files.has(to))
+      .map(([old]) => old);
+    const log = git(repo, ['log', '--format=%h %s', `${from}..HEAD`, '--', ...paths, ...oldPaths]);
     if (log) changes.push(...log.split('\n').map((line) => (repo === 'siren' ? line : `${repo} ${line}`)));
   }
   if (changes.length > 0) stale.push({ page, verifiedAgainst, changes });
