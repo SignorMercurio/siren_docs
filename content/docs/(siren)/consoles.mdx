@@ -70,7 +70,8 @@ import { Callout } from "fumadocs-ui/components/callout";
 | --- | --- |
 | **Signed in** | 已进入控制台 |
 | **Refused** | 控制台拒绝了登录，通常是密码错误。替换凭据后重新登录 |
-| **Waiting for an SMS code** | 控制台要求短信验证，SIREN 已让控制台发出验证码。在 5 分钟内点 **Enter SMS code**，输入账号手机收到的验证码 |
+| **Waiting for an SMS code** | 控制台要求短信验证，SIREN 已让控制台发出验证码。在 10 分钟内点 **Enter SMS code**，输入账号手机收到的验证码。没收到时点 **Send a new code** |
+| **Session ended; needs an SMS code** | 自动登录停在短信验证页，没有发送验证码，或上次的验证码已超过 10 分钟。点 **Send SMS code** 发送新验证码，再输入 |
 | **Stopped at a captcha on the console Mac** | 出现了验证码页面。需要有人在控制台 Mac 上处理 |
 | **Stopped at an unknown page** | 登录停在无法识别的页面 |
 | **No credentials** / **Not signed in yet** | 还没有保存凭据，或还没有登录过 |

@@ -11,6 +11,17 @@ export const DateTag = ({ children }) => (
   </span>
 );
 
+## v2.56.0 <DateTag>2026-12-03</DateTag>
+
+### Improvement
+
+- MCP `case_update` 逐条保存：一条被拒时，同一次调用中的其他条目照常写入，结果先列出被拒的条目，见 [`case_update`](/reference/mcp#case_update)
+- WebUI 的位置变化改为连续动画：列表行和选中标记移到新位置；菜单、弹窗从触发按钮展开，关闭时收回；展开详情时下方的行随之移动；关闭的通知淡出，其余通知补位。系统开启“减弱动态效果”时只保留短暂淡入淡出
+
+### Bug Fixes
+
+- 用短信做 MFA 的 RAM 用户，自动登录停在短信验证页，不再发送无人填写的验证码。卡片显示 **Session ended; needs an SMS code**，点 **Send SMS code** 后输入验证码，见 [登录](/consoles#登录)
+
 ## v2.55.0 <DateTag>2026-12-02</DateTag>
 
 ### Breaking Change
