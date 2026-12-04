@@ -9,7 +9,9 @@
     "types:check": "fumadocs-mdx && tsc --noEmit",
     "postinstall": "fumadocs-mdx",
     "lint": "eslint",
-    "drift:check": "node scripts/check-drift.mjs"
+    "drift:check": "node scripts/check-drift.mjs",
+    "changelog:check": "node scripts/check-changelog.mjs",
+    "links:check": "node scripts/check-links.mjs"
   },
   "dependencies": {
     "@orama/stopwords": "^3.1.16",

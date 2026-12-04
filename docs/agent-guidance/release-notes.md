@@ -10,8 +10,18 @@
   changes from SIREN commits since the last minor release.
 - List what users notice; leave out internal details.
 - Write each entry as one sentence with at most one link. Merge related changes
-  into one entry, and leave out small visual tweaks. Details belong on the
-  linked page.
+  into one entry, and leave out small visual tweaks. Details, including
+  migration commands, prompts, and multi-step procedures, belong on the linked
+  page; add them there first if no page has them.
+- Use these categories, in this order, and only the ones a release needs:
+  - `Breaking Change`: an upgrade that needs action, or a removed feature,
+    command, or setting.
+  - `New Features`: a capability that did not exist before.
+  - `Improvement`: a change to existing behavior, a default, a name, or a
+    limit.
+  - `Bug Fixes`: behavior that did not work as documented.
+- Use the fixed terms in `BANNED_TERMS` of `scripts/check-changelog.mjs`, for
+  example 推理强度 instead of effort.
 - Update only the active release section unless the task explicitly includes
   older entries.
 - Preserve historical release notes and changelog entries unless the task
