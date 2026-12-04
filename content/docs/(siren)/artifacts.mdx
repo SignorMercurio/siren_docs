@@ -6,6 +6,7 @@ verifiedAgainst: v2.57.0
 sources:
   - internal/server/webui/frontend/src/features/artifacts/ArtifactsPage.tsx
   - internal/server/webui/frontend/src/features/files/FileBrowser.tsx
+  - internal/server/webui/frontend/src/hooks/useRefreshOnReturn.ts
   - internal/server/webui/frontend/src/features/files/FileTree.tsx
   - internal/server/webui/frontend/src/features/files/fileTreeModel.ts
   - internal/server/webui/frontend/src/features/files/FilePreview.tsx
@@ -63,7 +64,7 @@ Artifacts 页管理服务端上的证据目录：Recon 快照、AccessKey 报告
 
 ## 浏览与预览
 
-点击文件树中的文件在右侧预览：
+从其他页面切回 Artifacts、或把浏览器标签页切回前台时，文件树自动刷新，正在预览的文件也重新读取。点击文件树中的文件在右侧预览：
 
 - **文本**：5 MiB 以内直接显示，超过时提示 `file too large for preview (max 5 MiB)`。终端颜色等转义码只在显示时去掉，文件内容和行号不变。二进制文件显示 `Preview not supported for binary files`，下载后查看。
 - **Markdown**：`.md`、`.markdown` 渲染显示。报告中的相对链接在 Artifacts 中打开目标文件，见 [链接如何打开](/air/evidence#链接如何打开)。
@@ -135,7 +136,7 @@ Global 范围的文件没有 `?project=`。其他操作员登录后打开链接�
 
 <Accordions>
 <Accordion title="找不到刚生成的文件">
-点击文件树上方的刷新按钮，并确认页面顶部的范围：Recon 结果跟随客户端的 Project 归属，AccessKey 报告始终在 Global。
+切回 Artifacts 页时文件树会自动刷新；一直停在本页时点文件树上方的刷新按钮。还要确认页面顶部的范围：Recon 结果跟随客户端的 Project 归属，AccessKey 报告始终在 Global。
 </Accordion>
 <Accordion title="下载失败，提示 file too large 或 directory too large">
 下载期间页面显示 `Downloading <名称>…`，失败时提示 `Download of <名称> failed` 和原因。原因含 `too large` 时，文件超过 100 MiB，或目录内普通文件合计超过 100 MiB。改为分别下载子目录或单个文件，或直接在控制主机上打包。

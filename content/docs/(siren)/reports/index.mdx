@@ -7,6 +7,7 @@ dossierVerifiedAgainst: 064b580
 sources:
   - internal/server/webui/frontend/src/features/reports/ReportsPage.tsx
   - internal/server/webui/frontend/src/features/reports/reports.ts
+  - internal/server/webui/frontend/src/hooks/useRefreshOnReturn.ts
   - internal/server/webui/frontend/src/hooks/useDossierStatus.ts
   - internal/server/webui/webui_reports.go
   - internal/server/webui/webui_dossier.go
@@ -91,7 +92,7 @@ WebUI 不能新建文件。报告通过以下途径进入 Artifacts：
 
 Global 视图扫描服务端工作目录和所有 Project 目录；Project 视图只扫描该 Project 的目录。每行可以 **Open in Artifacts** 或 **Open in Dossier**（在新标签页编辑）。
 
-每个范围只在首次进入时自动扫描一次，之后新增或修改的报告要点 **Rescan** 才会出现。扫描时跳过：
+进入 Reports 页、从其他页面切回来、或把浏览器标签页切回前台时，页面自动重新扫描当前范围；也可以随时点 **Rescan**。扫描时跳过：
 
 - 以 `.` 开头的目录和文件、符号链接、`node_modules`、`*.assets` 附件目录、`webui.dossierDir`，以及服务端自己的目录，如保存报告历史版本的状态目录。
 - 超过 5 层子目录的位置。每个根目录最多检查 20000 个条目，达到上限时页面顶部显示 **partial scan**，更深的报告可能缺失。
