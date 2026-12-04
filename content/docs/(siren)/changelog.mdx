@@ -11,6 +11,37 @@ export const DateTag = ({ children }) => (
   </span>
 );
 
+## v2.58.0 <DateTag>2026-12-04</DateTag>
+
+### Breaking Change
+
+- 服务端和客户端之间的文件下载和 Recon 快照改为分块传输，两端必须一起升级，见 [版本一致](/upgrade#版本一致)
+
+### Improvement
+
+- 客户端在 Recon 采集中途断开时，采集在主机上继续，重连后照常送回结果，见 [查看进度](/recon#查看进度)
+- Recon 中单个慢模块或慢扫描不再耗尽整个采集预算，partial 报告开头列出未完整采集的模块和原因，见 [查看结果](/recon#查看结果)
+- 下载大文件时同一客户端的其他操作不再等待，持续传输的下载不再因 2 分钟时限失败，见 [Host Files](/files)
+- 覆盖上传先写临时文件再替换，写入失败时原文件不变，见 [上传](/files#上传)
+- Artifacts 预览超过 5 MiB 的文本文件时显示开头和结尾，不再报错，见 [浏览与预览](/artifacts#浏览与预览)
+- MCP `run_batch` 中没有连上的客户端单独记为 `not_connected`，其他主机照常执行，见 [`run_batch`](/reference/mcp#run_batch)
+- WebUI 在连不上服务端时提示正在重连，服务端升级后提示重新加载
+- WebUI 刷新失败时保留已显示的数据并自动重试，切回最近的 Project 时立即显示上次的数据
+- 控制台画面断开后自动重连，见 [直接操作控制台](/consoles#直接操作控制台)
+- 页面和按钮改为按打开的内容命名，例如 Host Files（主机文件）、项目文件、采集与分析、部署与放行，见 [WebUI](/webui)
+- 回到 Artifacts 和 Reports 页面或切回浏览器标签页时自动刷新，见 [浏览与预览](/artifacts#浏览与预览)
+- `upgrade` 替换程序前先试运行新程序，试运行失败时保留原程序，见 [升级](/upgrade#升级)
+- 从 v2.57.0 之前的版本升级时，服务端自动为账号库补上显示名称列，见 [升级并重启服务端](/upgrade#升级并重启服务端)
+
+### Bug Fixes
+
+- 没有 bash 的 Linux 主机（如 Alpine）上，远程命令改用 `/bin/sh` 执行
+- AIR 模型菜单读取失败后，服务端会再次读取，不必重启服务端才能恢复
+- Claude 重试失败的 API 请求时，会话中显示重试状态
+- 从列表打开运行中的 AIR 会话时替换已打开的会话面板，不再叠加新面板
+- 文件树靠近窗口底部时，右键菜单不再被遮住
+- Pi 的长上下文外部摘要不再超时，失败时换一个目标重试，重新运行 Pi 安装脚本生效，见 [Pi](/server/air-providers#pi)
+
 ## v2.57.0 <DateTag>2026-12-03</DateTag>
 
 ### Breaking Change

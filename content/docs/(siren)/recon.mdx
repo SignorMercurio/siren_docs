@@ -2,7 +2,7 @@
 title: 自动化信息收集
 description: 用 Recon 在客户端上采集一份有范围、有上限的主机快照，保存到 Artifacts
 icon: ScanSearch
-verifiedAgainst: v2.57.0
+verifiedAgainst: v2.58.0
 sources:
   - internal/server/webui/frontend/src/features/investigations/InvestigationsPage.tsx
   - internal/server/webui/frontend/src/features/investigations/InvestigationResults.tsx
@@ -13,6 +13,7 @@ sources:
   - internal/server/handler_recon.go
   - internal/server/mcp_recon.go
   - internal/client/handler.go
+  - internal/client/recon.go
   - internal/recon
   - internal/reconartifact/render.go
   - internal/reconartifact/hunt_summary.go
@@ -47,11 +48,12 @@ AIR 会话和外部 Agent 也可以调用 MCP 工具 `recon`（参数 `client_id
 
 结果区逐项显示各模块的进度，完成后显示 **Recon report ready**。有模块被截断、超时或缺少权限和工具时，显示 **Recon report ready (partial snapshot)**：已完成部分照常保存，缺失和截断位置记录在快照中。
 
+客户端在采集中途断开时，采集在主机上继续，结果区显示 `Client #<ID> disconnected. Waiting for it to reconnect…`。客户端在 `recon.responseTimeout` 内重连并送回快照时，操作照常完成；超时后才送回的快照仍保存到原定位置，可在 Artifacts 中查看。
+
 以下情况会结束当前操作并显示错误：
 
 - **同一客户端已有 Recon 在运行**：报 `recon already running`。每个客户端同时只能运行一个 Recon（WebUI 和 MCP 共用此限制），不同客户端可以并行。
 - **服务端等待超时**：超过 `recon.responseTimeout` 报 `recon timed out after ...`。客户端还没停下时立即重发会收到 `recon already in progress on client`，稍后重试即可。
-- **客户端断开**：报 `Recon failed: context canceled`。
 - **客户端报错**：如权限不足、Profile 不存在，或生成的快照文件缺失、过大，错误原文显示在结果区。
 
 ## 查看结果
@@ -65,6 +67,7 @@ AIR 会话和外部 Agent 也可以调用 MCP 工具 `recon`（参数 `client_id
 
 服务端保存好快照后，客户端删除主机上的本地副本；发送失败或服务端拒收时，副本保留在主机上。
 
+- 快照为 partial 时，Markdown 开头的 **Collection status** 列出未完整采集的模块和 source、状态及原因。
 - `default`、`quick` 的 Markdown 保留各模块的采集正文。
 - `hunt` 及任何包含 `topology`、`supplychain`、`config`、`activity` 或 `credential` 的 Profile，Markdown 只是索引：采集覆盖情况，以及应用、中间件、容器和监听等摘要。配置、环境变量和日志正文只在 JSONL 中；凭据文件在 JSONL 中也只有元数据。
 
@@ -144,7 +147,7 @@ Recon 只使用主机上已有的工具，不安装软件。工具缺失或权�
 | 配置项 | 位置 | 默认 | 作用 |
 | --- | --- | --- | --- |
 | `recon.commandTimeout` | 客户端 `config.yaml` | `30` 秒 | 每条底层采集命令的超时，超时只影响该命令的 source。本地 OSS 上传不受它限制，单次最多 30 分钟。远程 `run` 见 [执行时限](/reference/mcp#执行时限) |
-| `recon.collectionTimeout` | 客户端 `config.yaml` | `270` 秒 | 整个 Profile 的采集预算。用尽后停止，已完成部分照常保存，未执行的模块记录在快照中，快照为 partial |
+| `recon.collectionTimeout` | 客户端 `config.yaml` | `270` 秒 | 整个 Profile 的采集预算。单个模块最多用剩余预算按剩余模块数均分后的两倍，一个慢模块不会耗尽全部预算。用尽后停止，已完成部分照常保存，未执行的模块记录在快照中，快照为 partial |
 | `recon.responseTimeout` | 服务端 `server_config.yaml` | `300` 秒 | WebUI 和 MCP 等待客户端结果的上限。服务端下发的采集预算为 `responseTimeout - 30` 秒，客户端取它与 `collectionTimeout` 中较小的值 |
 
 调大 `recon.collectionTimeout` 时要同时调大服务端的 `recon.responseTimeout`，否则采集预算仍被压到 `responseTimeout - 30` 秒。

@@ -2,7 +2,7 @@
 title: 升级与数据
 description: 升级服务端和客户端、支持的平台、升级后要核对的配置，以及服务端数据的备份与迁移
 icon: CircleFadingArrowUp
-verifiedAgainst: v2.57.0
+verifiedAgainst: v2.58.0
 sources:
   - internal/server/air_settings.go
   - internal/server/case_store.go
@@ -10,6 +10,7 @@ sources:
   - internal/server/aliyun_keys.go
   - internal/server/console_browser.go
   - internal/auth/sessions.go
+  - internal/auth/store.go
   - internal/upgrade/
   - cmd/server/upgrade.go
   - cmd/client/upgrade.go
@@ -46,7 +47,7 @@ import { Step, Steps } from "fumadocs-ui/components/steps";
 
 ## 升级
 
-`upgrade` 子命令有新版本时询问是否升级（`-y` 跳过确认），只替换可执行文件，配置、证书、`data/` 和客户端身份不变。运行中的进程不会切换到新文件，必须重启。
+`upgrade` 子命令有新版本时询问是否升级（`-y` 跳过确认），只替换可执行文件，配置、证书、`data/` 和客户端身份不变。替换前先用 `--version` 试运行新程序，15 秒内没有正常退出时报 `new binary failed its test run, current binary kept`，原程序不变。运行中的进程不会切换到新文件，必须重启。
 
 按以下顺序升级，让客户端在服务端重启前就拿到新程序：
 
@@ -91,14 +92,7 @@ cd /opt/siren
 
 Dossier 运行时不随服务端升级。从 v2.40.0 之前的版本升级时，同时 [重新发布 Dossier](/server/dossier#使用-make-deploy-发布)，否则无法保存报告。
 
-从 v2.57.0 之前的版本升级时，重启服务端前在服务端工作目录中为账号库补上显示名称列，否则 `user add` 和 `user list` 报错，负责人输入框也没有候选：
-
-```bash title="控制主机"
-cd /opt/siren
-python3 -c "import sqlite3; sqlite3.connect('data/users.db').execute(\"ALTER TABLE users ADD COLUMN display_name TEXT NOT NULL DEFAULT ''\")"
-```
-
-账号库不在默认路径时，把 `data/users.db` 换成 `webui.userDBPath` 的值。之后用 `user set-name` 为已有账号设置 [显示名称](/server/security#webui-账号)。
+从 v2.57.0 之前的版本升级时，服务端打开账号库时自动补上显示名称列。之后用 `user set-name` 为已有账号设置 [显示名称](/server/security#webui-账号)。
 
 </Step>
 <Step>

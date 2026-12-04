@@ -2,7 +2,7 @@
 title: 云访问
 description: 在 Cloud Access 页面为 Project 管理客户云控制台的独立浏览器和阿里云 AccessKey，以及 AIR 如何使用它们
 icon: AppWindow
-verifiedAgainst: v2.57.0
+verifiedAgainst: v2.58.0
 sources:
   - internal/server/webui/frontend/src/features/consoles/ConsolesPage.tsx
   - internal/server/webui/frontend/src/features/consoles/ConsoleViewer.tsx
@@ -113,7 +113,7 @@ RAM 用户没有 MFA 时，控制台会在密码之后提示绑定 MFA，SIREN �
 - `Cmd+C`（Windows 上为 `Ctrl+C`）把页面中选中的文字复制到你本机的剪贴板，`Cmd+V`（Windows 上为 `Ctrl+V`）粘贴你本机剪贴板的文字。
 - 页面弹出的确认框显示在工具栏下方，用 **OK** 或 **Cancel** 回应。
 - 切到其他标签页后画面暂停。没有操作时帧率自动降低。
-- 连接断开时页面显示 **Disconnected**。点 **Open Cloud Access** 回到 Cloud Access 页面。
+- 连接意外断开时页面显示 `Reconnecting…` 并自动重连。多次重连失败后显示 **Disconnected**，点 **Reconnect** 重试，或点 **Open Cloud Access** 回到 Cloud Access 页面。
 
 暂不支持上传和下载文件、页面原生下拉框，以及页面上的“复制”按钮。这些按钮写入的是控制台 Mac 的剪贴板，不是你本机的。
 

@@ -2,7 +2,7 @@
 title: 限制速查
 description: SIREN 的大小、数量和超时上限一览
 icon: Gauge
-verifiedAgainst: v2.57.0
+verifiedAgainst: v2.58.0
 dossierVerifiedAgainst: 521bf0f
 sources:
   - internal/server/webui/webui_clients.go
@@ -111,13 +111,13 @@ SIREN 的大小、数量和超时上限，按功能分组。**配置项**为空�
 | 下载单个文件 | 100 MiB | | [客户端文件](/files) |
 | 下载目录 | 普通文件合计 100 MiB，压缩包 100 MiB | | [客户端文件](/files) |
 | 上传单个文件 | 100 MiB | | [客户端文件](/files) |
-| 读取、下载、上传等待客户端 | 2 分钟 | | [客户端文件](/files) |
+| 读取、下载、上传等待客户端 | 2 分钟；下载从最后一次收到数据起算 | | [客户端文件](/files) |
 
 ## Artifacts
 
 | 限制 | 值 | 配置项 | 详见 |
 | --- | --- | --- | --- |
-| 文本预览 | 5 MiB | | [Artifacts](/artifacts) |
+| 文本预览 | 5 MiB；更大的文件显示首尾各约 256 KiB | | [Artifacts](/artifacts) |
 | 图片预览 | 100 MiB | | [Artifacts](/artifacts) |
 | 下载单个文件 | 100 MiB | | [Artifacts](/artifacts) |
 | 下载目录（`.tar.gz`） | 普通文件合计 100 MiB | | [Artifacts](/artifacts) |
