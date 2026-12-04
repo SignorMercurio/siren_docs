@@ -29,7 +29,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 调查结束后，用 **Clean & terminate** 让客户端删除主机上的 SIREN 文件并退出，再按[结案清单](#结案清单)收尾。
 
 <Callout title="不可逆操作" type="error">
-  清理会终止客户端，并删除本地 Recon 文件、配置和程序本身。执行前确认调查已完成，需要的文件已通过 [Files](/files) 下载或保存到 Artifacts。
+  清理会终止客户端，并删除本地 Recon 文件、配置和程序本身。执行前确认调查已完成，需要的文件已通过 [Host Files](/files) 下载或保存到 Artifacts。
 </Callout>
 
 ## 在 WebUI 中清理
@@ -119,7 +119,7 @@ Linux 和 macOS 客户端在退出前删除全部目标。Windows 客户端立�
 
 按顺序完成：
 
-1. **完成报告并导出材料**。在 [Reports](/reports) 中完成事件报告；需要保留 AIR 会话过程时在 GUI 中[导出 Markdown](/air/gui#导出-markdown)。还要从受害主机取回的文件用 [Files](/files) 下载，清理后无法再访问。
+1. **完成报告并导出材料**。在 [Reports](/reports) 中完成事件报告；需要保留 AIR 会话过程时在 GUI 中[导出 Markdown](/air/gui#导出-markdown)。还要从受害主机取回的文件用 [Host Files](/files) 下载，清理后无法再访问。
 2. **清理客户端**。对本次事件的所有客户端执行 [Clean & terminate](#在-webui-中清理)，在 Recent activity 中确认每条都是 **Files cleaned** 或 **Deletion scheduled**，其余状态登录主机核对。
 3. **确认出站已恢复**。用过 **Configure egress** 时，清理后服务端自动恢复该实例的出站规则，在 Recent activity 中确认清理行附带 `egress restored`，见 [出站恢复](#出站恢复)。**Allow access**（包括一键部署自动执行的那一步）添加的入方向放行不会撤销，不再需要时到云端手动移除。
 4. **收回云访问**。用过 [Cloud Access](/consoles) 时，删除本次事件的控制台浏览器和 AccessKey，并请客户禁用或删除这些 AccessKey。AccessKey 从 SIREN 删除后，在客户账号中仍然有效。

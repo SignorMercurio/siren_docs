@@ -60,7 +60,7 @@ SIREN（**S**wift **I**ncident **R**esponse **E**vidence **N**avigator）是面�
 | [Process analysis](/process) | 按 PID、监听端口或进程名查看 Linux 客户端的进程链、容器和 systemd 线索 |
 | [AccessKey](/ak) | 经 SOAR 查询泄露 AccessKey 的云上调用记录，生成 `AK_*.md` 报告 |
 | [Shells](/shells) | 多标签交互式终端，切换页面不断开 |
-| [Files](/files) | 浏览、预览、下载和上传客户端主机上的文件 |
+| [Host Files](/files) | 浏览、预览、下载和上传客户端主机上的文件 |
 | [Cloud Access](/consoles) | 管理 AIR 访问客户阿里云账号的控制台浏览器和 AccessKey，也可以在 WebUI 中直接操作控制台 |
 
 ### Evidence：证据与报告
@@ -91,7 +91,7 @@ SIREN（**S**wift **I**ncident **R**esponse **E**vidence **N**avigator）是面�
 
 - **服务端**把所有产出写在工作目录或 Project 目录中，不需要 OSS；AIR 的 Provider CLI 也在服务端运行。见 [安装服务端](/server)。
 - **客户端**是单个可执行文件，支持 Linux、Windows 和 macOS（见 [客户端平台](/onboard#客户端平台)），断线自动重连；Recon 只使用主机上已有的系统工具。
-- **外部依赖按功能启用**：只用客户端接入、Shell、Files、Recon 和 Artifacts 时不依赖外部服务；SOAR、Dossier、AIR Provider 和控制台 Mac 只影响各自的功能。见 [前置条件与凭证](/server/prerequisites)。
+- **外部依赖按功能启用**：只用客户端接入、Shell、Host Files、Recon 和 Artifacts 时不依赖外部服务；SOAR、Dossier、AIR Provider 和控制台 Mac 只影响各自的功能。见 [前置条件与凭证](/server/prerequisites)。
 
 ### 本地模式
 

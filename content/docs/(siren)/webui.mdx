@@ -32,7 +32,7 @@ Web 控制台是使用 SIREN 的主要方式，浏览器直接访问 `https://<S
 | 分组 | 页面 | 用途 |
 | --- | --- | --- |
 | **Respond** | [Clients](/clients)、[Agentic IR](/air)、[Case Board](/air/case-board) | 在线客户端列表与 **Provisioning**（部署、放行、出站恢复）；AI 辅助排查；排查进度 |
-| **Tools** | [Shells](/shells)、[Files](/files)、[Investigations](#investigations)、[Cloud Access](/consoles) | 交互式终端；客户端文件浏览和上传下载；Recon / 进程分析 / AccessKey 调查；客户云控制台的独立浏览器和 Project AccessKey |
+| **Tools** | [Shells](/shells)、[Host Files](/files)、[Investigations](#investigations)、[Cloud Access](/consoles) | 交互式终端；客户端文件浏览和上传下载；Recon / 进程分析 / AccessKey 调查；客户云控制台的独立浏览器和 Project AccessKey |
 | **Evidence** | [Artifacts](/artifacts)、[Reports](/reports) | 服务端证据目录；当前范围内的 Dossier 应急报告 |
 | **System** | [Projects](/projects)、[Usage](/usage)、[Logs](/logs) | 新建和管理 Project；AI 用量与费用统计；服务端运行日志与 MCP 命令审计 |
 
@@ -107,9 +107,10 @@ WebUI 提供简体中文和英文两种界面语言。首次打开时界面跟�
 | 位置 | 英文界面 → 中文界面 |
 | --- | --- |
 | **Respond**（响应） | Clients → 客户端、Case Board → 案件看板 |
-| **Tools**（工具） | Shells → 命令行、Files → 文件、Investigations → 调查、Cloud Access → 云访问 |
-| **Evidence**（证据） | Artifacts → 产物、Reports → 报告 |
+| **Tools**（工具） | Shells → 命令行、Host Files → 主机文件、Investigations → 采集与分析、Cloud Access → 云访问 |
+| **Evidence**（证据） | Artifacts → 项目文件、Reports → 报告 |
 | **System**（系统） | Projects → 项目、Usage → 用量、Logs → 日志 |
+| Clients 页 | Provisioning → 部署与放行 |
 | 范围菜单 | Project scope → 项目范围、Search projects → 搜索项目、Global → 全局、Recent → 最近、In progress → 进行中、No matching projects → 没有匹配的项目、Manage projects → 管理项目 |
 | 账号菜单 | Settings → 设置、Docs → 文档、Feedback → 反馈 |
 | Settings 标签 | Personal → 个人、MCP & Skills → MCP 与技能、Server → 服务器 |

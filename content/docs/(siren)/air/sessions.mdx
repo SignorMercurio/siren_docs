@@ -86,7 +86,7 @@ AIR 会话只能在 Project 视图中启动。会话的工作目录是该 Projec
 
 GUI 会话的一轮运行中，行尾显示 **Working**。你没在看的会话跑完一轮后，行尾显示 **Completed** 或 **Failed**，打开该会话后消失；这个标记只记在当前浏览器中，不受 [系统通知](#系统通知) 开关影响。
 
-点击一行即打开该会话。SIREN 根据会话的第一条消息自动生成一个简短的中文标题，费用记在 Project 的客户 UID 上。生成之前、Project 没有客户 UID 或生成失败时，Ask 会话以首条消息为标题，Account 会话以 UID 为标题。Terminal 会话的标题从 Provider 会话记录中读取，读到之前显示入口模式和短会话 ID。列表刷新失败时显示 `List may be stale: ...`，其中可能包含已不存在的会话。
+点击一行即打开该会话。同一时间只保留一个运行中会话的视图：打开另一个运行中的会话时，之前的视图自动关闭，会话继续运行。SIREN 根据会话的第一条消息自动生成一个简短的中文标题，费用记在 Project 的客户 UID 上。生成之前、Project 没有客户 UID 或生成失败时，Ask 会话以首条消息为标题，Account 会话以 UID 为标题。Terminal 会话的标题从 Provider 会话记录中读取，读到之前显示入口模式和短会话 ID。列表刷新失败时显示 `List may be stale: ...`，其中可能包含已不存在的会话。
 
 ## 会话标题栏
 
@@ -115,13 +115,15 @@ GUI 会话等待审批或回答时移到左栏的 **Needs you** 分组；浏览�
 
 | 会话 | 触发时机 | 通知内容 |
 | --- | --- | --- |
-| GUI | 一轮完成 | `Turn finished.` |
-| GUI | 一轮失败 | `Turn failed.` |
-| GUI | 等待审批或回答 | `Waiting for your approval.` 或 `Waiting for your answer.` |
+| GUI | 一轮完成 | `Finished: <最后一条回复的第一行>` |
+| GUI | 一轮失败 | `Failed: <失败原因>` |
+| GUI | 等待审批 | `Approve: <要执行的命令或路径>` |
+| GUI | 等待回答 | `Question: <Agent 的问题>` |
 | Terminal | 持续输出 3 秒以上后静默 5 秒 | `Terminal output went quiet.` |
 
 - **没在看**：浏览器窗口不在前台、标签页被隐藏、不在 Agentic IR 页面，或该会话不是当前显示的会话。
-- **不通知**：被手动停止的一轮；刷新或重连时回放的已有内容。
+- 引用的内容超过 120 个字符时截断。没有可引用的内容时，通知显示 `Turn finished.`、`Turn failed.`、`Waiting for your approval.` 或 `Waiting for your answer.`。
+- **不通知**：被手动停止的一轮；刷新或重连时回放的已有内容；视图已关闭的会话。
 - **Terminal**：没有轮次信息，只按输出是否静默判断，所以 Agent 在 TUI 内停下等待审批时也会通知。
 - 点击通知回到对应会话。设置只存于当前浏览器，且需要 SIREN 页面保持打开。浏览器尚未授权时，该行显示 **Allow notifications**，点击后重新弹出授权询问；已阻止时，需要到浏览器的站点设置里重新允许。
 

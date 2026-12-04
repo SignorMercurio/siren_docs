@@ -1,6 +1,6 @@
 ---
 title: 客户端文件
-description: 在 Files 页面浏览在线客户端的文件系统，预览、下载文件或目录，并向客户端上传文件
+description: 在 Host Files 页面浏览在线客户端的文件系统，预览、下载文件或目录，并向客户端上传文件
 icon: FolderOpen
 verifiedAgainst: v2.57.0
 sources:
@@ -26,11 +26,11 @@ sources:
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-**Files** 页面直接读写在线客户端主机的文件系统：浏览目录、预览文本、下载文件或目录、上传文件。服务端上的报告和取证文件在 [Artifacts](/artifacts) 中管理。
+**Host Files** 页面直接读写在线客户端主机的文件系统：浏览目录、预览文本、下载文件或目录、上传文件。服务端上的报告和取证文件在 [Artifacts](/artifacts) 中管理。
 
 ## 打开方式
 
-- 侧栏 **Files**，在左上角下拉框中选择客户端。下拉框只列出当前范围内的在线客户端。
+- 侧栏 **Host Files**，在左上角下拉框中选择客户端。下拉框只列出当前范围内的在线客户端。
 - [Clients](/clients#行内操作) 页客户端行的 **More actions** → **Files**，预选这台客户端。
 
 ## 浏览目录
@@ -52,7 +52,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 | 二进制文件（含图片） | 显示 `Preview not supported for binary files`，请下载查看 |
 | 超过 5 MiB 的文本 | 报错 `file too large for preview`，请下载查看 |
 
-![Files 页：左侧为目标主机的目录树，右侧预览选中的脚本](../../img/files-preview.png)
+![Host Files 页：左侧为目标主机的目录树，右侧预览选中的脚本](../../img/files-preview.png)
 
 ## 下载
 
@@ -84,9 +84,9 @@ import { Callout } from "fumadocs-ui/components/callout";
   上传和覆盖会立即改写客户端主机上的文件，无法从 WebUI 撤销。操作前确认客户端、范围和 **Upload to** 目录。
 </Callout>
 
-## Files 不能做的事
+## Host Files 不能做的事
 
-Files 不提供删除、重命名、移动、新建目录或修改权限，请在 [Shell](/shells) 中执行。
+Host Files 不提供删除、重命名、移动、新建目录或修改权限，请在 [Shell](/shells) 中执行。
 
 ## 命令行
 

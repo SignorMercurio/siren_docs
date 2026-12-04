@@ -424,7 +424,7 @@ SIREN run audit_id=<id>; outcome=success; exit_code=0; file=runs/<id>.txt from l
 `run` 和 `run_batch` 下发前，用 `server_config.yaml` 中 `mcp.cmdBlacklist` 的正则（Go 语法）逐条检查命令，命中则不下发，返回 `command blocked by policy (matched: <规则>)`。
 
 <Callout title="只作用于 MCP" type="info">
-  WebUI 的 Shells 和 Files、Recon 以及 AIR 中 Provider 自带的 Shell 工具都不经过黑名单，见 [命令黑名单只作用于 MCP](/server/security#命令黑名单只作用于-mcp)。
+  WebUI 的 Shells 和 Host Files、Recon 以及 AIR 中 Provider 自带的 Shell 工具都不经过黑名单，见 [命令黑名单只作用于 MCP](/server/security#命令黑名单只作用于-mcp)。
 </Callout>
 
 默认规则阻断破坏性变更，放行 `cat`、`grep`、`journalctl`、`systemctl status`、`iptables -L` 等常用只读命令：

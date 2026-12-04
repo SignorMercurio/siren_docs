@@ -128,7 +128,7 @@ Projects 页是按状态分列的看板，四列依次是 **Responding**（处�
 | Shells | 只能对本 Project 的客户端开 Shell；有打开的 Shell 时，切换范围前先确认，确认后这些 Shell 关闭 |
 | Agentic IR | 只有 Project 视图能启动会话，Global 中不能启动。新会话的工作目录是 Project 目录，MCP 端点是 `/mcp/project/<id>`；**Running** 和 **History** 只列本范围会话。切换范围后其他范围的 AIR 会话视图被关闭，会话仍在运行，切回后可从 **Running** 重新接入。会话链接带 `?project=<id>`，打开时自动切换到该 Project |
 | Case Board | 显示本 Project 的排查进度；Global 中没有看板，提示先选择 Project |
-| Files、Investigations | 只能选本 Project 的客户端；AccessKey 见下文例外 |
+| Host Files、Investigations | 只能选本 Project 的客户端；AccessKey 见下文例外 |
 | Artifacts | 根目录是 Project 目录，链接形如 `#/artifacts/<路径>?project=<id>`，打开时自动切换到该 Project |
 | Reports | 只扫描 Project 目录；Global 下汇总服务端工作目录和所有 Project |
 | Cloud Access | 只列本 Project 的控制台浏览器和 AccessKey，可以添加；Global 下列出全部，不能添加，见 [云访问](/consoles) |
