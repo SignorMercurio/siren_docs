@@ -213,3 +213,11 @@ SIREN 服务端正常关闭时结束所有运行中的会话，让 Provider 保�
 - 新建表单下方的 **Recent** 一行列出最近 3 个历史会话，按钮上带 Provider 图标和会话标题，点击即用原 Provider 在 Chat 中继续。
 
 会话以原 ID 重新启动，工作目录和 MCP 范围取当前范围。在 Chat 中继续时，之前的轮次显示在新轮次之前；历史较长时先显示最近的部分，点击顶部的 **Load earlier activity** 查看更早的内容。
+
+### 继续 Codex 排查过的事件
+
+v2.53.0 起 AIR 不再提供 Codex，旧的 Codex 会话不再出现在 History 和 Usage。Case Board、findings 和报告不受影响。在原 Project 新建 Claude Code 或 Pi 会话继续排查；需要旧对话时，首条消息这样写：
+
+```text
+本项目之前用 Codex 排查过。先列出 ~/.codex/sessions 中 cwd 为当前目录的会话，再读与本事件相关的会话里 user 和 assistant 的消息，总结已有结论和未完成事项，然后继续排查。
+```

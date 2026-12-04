@@ -15,60 +15,57 @@ export const DateTag = ({ children }) => (
 
 ### Breaking Change
 
-- `siren_server user add` 改为 `user add <username> <display-name>`，不再交互输入密码，而是打印一次随机初始密码，见 [WebUI 账号](/server/security#webui-账号)
-- 账号库新增显示名称列。v2.57.0 之前创建的 `data/users.db` 要先在工作目录中执行 `python3 -c "import sqlite3; sqlite3.connect('data/users.db').execute(\"ALTER TABLE users ADD COLUMN display_name TEXT NOT NULL DEFAULT ''\")"`，否则 `user add` 和 `user list` 报错，负责人输入框也没有候选。再用 `user set-name` 为已有账号设置显示名称
+- `siren_server user add` 改为 `user add <username> <display-name>`，不再交互输入密码，改为打印一次随机初始密码，见 [WebUI 账号](/server/security#webui-账号)
+- 账号库新增显示名称列，从旧版本升级时要先迁移 `data/users.db`，见 [升级并重启服务端](/upgrade#升级并重启服务端)
 
 ### Improvement
 
-- 每个账号有显示名称，账号菜单显示它，新建 Project 时默认作为负责人，负责人输入框列出所有账号的显示名称。管理员用 `user set-name` 修改显示名称，用 `user reset-password` 重置密码，见 [WebUI 账号](/server/security#webui-账号)
-- 在 **Settings** → **Account** 中修改自己的用户名和密码。改密码后，其他浏览器中的登录会退出
-- AIR 会话菜单先列出当前会话的操作，再列出运行中的会话；运行中的会话一次显示 5 个，其余滚动查看，见 [会话标题栏](/air/sessions#会话标题栏)
-- 在 Global 中打开某个 Project 的 AIR 会话时，标题栏显示该会话所属的 Project，不再显示 Global
-- 筛选、时间范围和模式等选项统一为分段控件。侧栏和 AIR 左栏收起展开时平滑过渡。运行中的状态统一为同一种闪烁效果
+- 每个账号新增显示名称，用作账号菜单中的名称和 Project 负责人的候选，管理员用 `user set-name` 修改，见 [WebUI 账号](/server/security#webui-账号)
+- 可以在 **Settings** → **Account** 中修改自己的用户名和密码，改密码后其他浏览器中的登录会退出
+- AIR 会话菜单先列出当前会话的操作，再列出运行中的会话，见 [会话标题栏](/air/sessions#会话标题栏)
+- 在 Global 中打开某个 Project 的 AIR 会话时，标题栏显示该会话所属的 Project
 
 ### Bug Fixes
 
-- Pi 会话压缩上下文时，摘要改由单独的模型调用写成，不再编造对话内容；也不再频繁自动压缩，避免反复失去提示词缓存。重新运行 Pi 安装脚本生效，见 [Pi](/server/air-providers#pi)
+- Pi 压缩上下文时不再编造对话内容，也不再频繁自动压缩，重新运行 Pi 安装脚本生效，见 [Pi](/server/air-providers#pi)
 - 自动登录停在短信验证页后，SIREN 关闭这个登录标签页，之后的 AIR 会话不会拿到卡住的页面
-- Reports 表格最后一行的操作提示不再被截断
 
 ## v2.56.0 <DateTag>2026-12-03</DateTag>
 
 ### Improvement
 
-- MCP `case_update` 逐条保存：一条被拒时，同一次调用中的其他条目照常写入，结果先列出被拒的条目，见 [`case_update`](/reference/mcp#case_update)
-- WebUI 的位置变化改为连续动画：列表行和选中标记移到新位置；菜单、弹窗从触发按钮展开，关闭时收回；展开详情时下方的行随之移动；关闭的通知淡出，其余通知补位。系统开启“减弱动态效果”时只保留短暂淡入淡出
+- MCP `case_update` 逐条保存，一条被拒时同一次调用中的其他条目照常写入，见 [`case_update`](/reference/mcp#case_update)
+- WebUI 的列表、菜单、弹窗和通知改为连续动画，系统开启“减弱动态效果”时只保留淡入淡出
 
 ### Bug Fixes
 
-- 用短信做 MFA 的 RAM 用户，自动登录停在短信验证页，不再发送无人填写的验证码。卡片显示 **Session ended; needs an SMS code**，点 **Send SMS code** 后输入验证码，见 [登录](/consoles#登录)
+- 用短信做 MFA 的 RAM 用户自动登录时停在短信验证页，不再发送无人填写的验证码，见 [登录](/consoles#登录)
 
 ## v2.55.0 <DateTag>2026-12-02</DateTag>
 
 ### Breaking Change
 
-- Case Board 的主机改用新的识别方式。升级前记录的主机实体保留，进行中的案件再次记录同一台主机时，会出现一个新实体
+- Case Board 改用新的主机识别方式，进行中的案件再次记录升级前的主机时会生成一个新实体
 - Pi 的 `mcp.json` 中有名为 `siren` 的 MCP Server 时，SIREN 拒绝启动 Pi 会话，删除这个条目后恢复，见 [Pi](/server/air-providers#pi)
 
 ### Improvement
 
-- Case Board 可以记录没有接入 SIREN 的主机，按实例 ID、IP 或主机名识别，只用云日志排查的案件也能记下主机，见 [Case Board](/air/case-board)
+- Case Board 可以记录没有接入 SIREN 的主机，按实例 ID、IP 或主机名识别，见 [Case Board](/air/case-board)
 - AIR 会话标题菜单列出全部运行中的会话，需要你处理的排在前面，见 [会话标题栏](/air/sessions#会话标题栏)
-- 登录页的标志随鼠标、输入和登录结果变化
 
 ### Bug Fixes
 
-- 一个 Pi 会话遇到百炼限流后，其他 Pi 会话不再一起报错。重新运行 Pi 安装脚本生效，见 [Pi](/server/air-providers#pi)
+- 一个 Pi 会话遇到百炼限流后，其他 Pi 会话不再一起报错，重新运行 Pi 安装脚本生效，见 [Pi](/server/air-providers#pi)
 
 ## v2.54.0 <DateTag>2026-11-30</DateTag>
 
 ### Breaking Change
 
-- Provisioning 移除 **Restore egress** 标签：在 WebUI 中清理实例的客户端后，服务端自动恢复 Configure egress 的改动，结果显示在 Recent activity 的清理行，见 [出站恢复](/cleanup#出站恢复)
+- Provisioning 移除 **Restore egress** 标签，在 WebUI 中清理实例的客户端后，服务端自动恢复 Configure egress 的改动，见 [出站恢复](/cleanup#出站恢复)
 
 ### Improvement
 
-- **Deploy SIREN** 下方的 **Or install manually** 改为两步，先用 **Allow access** 放行主机公网 IP，再运行安装命令；Allow access 成功后也直接给出这条命令，见 [手动安装客户端](/onboard/manual)
+- **Or install manually** 改为两步：先用 **Allow access** 放行主机公网 IP，再运行安装命令，见 [手动安装客户端](/onboard/manual)
 - 出站恢复不再因阿里云 CSAS 自动添加的规则而失败，实例已释放时直接删除 SIREN 专用安全组，见 [出站恢复](/cleanup#出站恢复)
 - 宽屏下 Projects 看板每列单独滚动，列头一直可见，见 [Projects](/projects)
 
@@ -80,25 +77,25 @@ export const DateTag = ({ children }) => (
 
 ### Breaking Change
 
-- 客户端和服务端必须一起升级到本版本，新旧版本之间不能连接
-- AIR 移除 Codex，只保留 Claude 和 Pi。旧的 Codex 会话不再出现在 History 和 Usage；升级时删除服务端配置的 `air.providers.codex`，保存过 Codex 默认值的服务端还需从状态目录的 `air_settings.json` 删除 `providers.codex`，见 [Provider 差异](/air/providers)
-- 之前用 Codex 排查的事件，在原项目新建 Claude 或 Pi 会话继续。Case Board、findings 和报告都还在。需要旧对话时，首条消息这样写：`本项目之前用 Codex 排查过。先列出 ~/.codex/sessions 中 cwd 为当前目录的会话，再读与本事件相关的会话里 user 和 assistant 的消息，总结已有结论和未完成事项，然后继续排查。`
-- 移除插件系统：`siren plugins` 命令和 Profile 的 `plugin:` 模块不再可用
-- 移除本地命令 `siren info`，以及服务端配置项 `webui.enabled` 和 `mcp.enabled`；`logging.bufferSize` 必须大于 0，见 [服务端配置](/reference/server-config)
+- 服务端和客户端必须一起升级，新旧版本之间不能连接，见 [版本一致](/upgrade#版本一致)
+- AIR 移除 Codex，升级时删除服务端配置的 `air.providers.codex`，保存过 Codex 默认值的服务端还要删除 `air_settings.json` 中的 `providers.codex`
+- 用 Codex 排查过的事件，在原 Project 新建 Claude Code 或 Pi 会话继续，见 [继续 Codex 排查过的事件](/air/sessions#继续-codex-排查过的事件)
+- 移除插件系统和本地命令 `siren info`，`siren plugins` 和 Profile 的 `plugin:` 模块不再可用
+- 服务端配置移除 `webui.enabled` 和 `mcp.enabled`，`logging.bufferSize` 必须大于 0，见 [服务端配置](/reference/server-config)
 - Linux 和 macOS 客户端共用 `config_unix.yaml`，不再有 `config_linux.yaml` 和 `config_darwin.yaml`
 - MCP 工具只返回文本，`ls` 的结果改为 `|` 分隔的列表，见 [`ls`](/reference/mcp#ls)
 
 ### New Features
 
-- 每个 AIR Chat 会话都可以把排查项交给 worker 会话，是否分工由模型判断，新建表单的 **Delegate to workers** 开关已移除，见 [多 Agent 分工](/air/sessions#多-agent-分工)
 - 报告可以显示 SVG 图片，见 [报告](/reports)
-- 控制台浏览器支持伏龙 SSO 登录：只填客户账号 UID，点 **Sign in** 后在自动打开的控制台画面中登录伏龙，SIREN 随后自动进入控制台，见 [伏龙 SSO 登录](/consoles#伏龙-sso-登录)
+- 控制台浏览器支持伏龙 SSO 登录，只需填写客户账号 UID，见 [伏龙 SSO 登录](/consoles#伏龙-sso-登录)
 
 ### Improvement
 
-- AIR 默认模型和推理强度改为内置：Claude 用模型别名 `opus` 和 `high`，Pi 用 DeepSeek V4.1 Flash 1017 和 `max`。Settings 中留空即使用内置值，不再沿用 CLI 自身的配置，见 [模型与推理强度](/air/providers#模型与推理强度)
-- worker 固定用 Pi 的 DeepSeek V4.1 Flash 1017 和 `high` 启动，Settings 的 **Delegate workers** 已移除
-- worker 启动时带上所负责排查项的完整记录；它的回复和 `run` 的全部输出都标为不可信证据，worker 会话不能调用 `deploy`、`allow` 和 `egress`，见 [`delegate`](/reference/mcp#delegate)
+- AIR Chat 会话是否把排查项交给 worker 改由模型判断，新建表单不再有 **Delegate to workers** 开关，见 [多 Agent 分工](/air/sessions#多-agent-分工)
+- AIR 默认模型和推理强度改为内置值，不再沿用 CLI 自身的配置，见 [模型与推理强度](/air/providers#模型与推理强度)
+- worker 固定用 Pi 的 DeepSeek V4.1 Flash 1017 和 `high` 启动，Settings 不再有 **Delegate workers**
+- worker 的回复和 `run` 输出都标为不可信证据，worker 会话不能调用 `deploy`、`allow` 和 `egress`，见 [`delegate`](/reference/mcp#delegate)
 - MCP 审计日志记录发起调用的 AIR 会话，见 [审计日志](/reference/mcp#审计日志)
 - WebUI 移除 `run_batch` 结果卡片和 Shell 标签页拖动排序
 
@@ -114,20 +111,21 @@ export const DateTag = ({ children }) => (
 
 ### New Features
 
-- AIR 新增常用请求：新建表单和 Chat 的 **Quick prompts** 菜单一键填入，内置项包括写成对客钉钉消息的「同步给客户」，列表在 Settings 的 **AIR** 标签中维护，见 [Settings](/webui#settings)
+- AIR 新增 **Quick prompts** 菜单，在新建表单和 Chat 中一键填入常用请求，见 [Settings](/webui#settings)
 - 会话菜单新增 **Copy session ID**，复制 Provider 的会话 ID，见 [会话标题栏](/air/sessions#会话标题栏)
-- 一个 Case Board 有多份报告时，每份报告只和自己覆盖的排查项比对是否过期，见 [Case Board](/air/case-board)
-- Dossier 新增版本历史、交付检查、简报、日志证据块和截图占位；别处改写正在编辑的报告时，自动载入或提示合并。这些功能需要重新发布 Dossier 运行时，见 [报告](/reports) 和 [部署 Dossier](/server/dossier)
+- Dossier 新增版本历史、交付检查、简报、日志证据块和截图占位，需要重新发布 Dossier 运行时，见 [报告](/reports)
 
 ### Improvement
 
-- AIR Chat 队列暂停时显示 **Resume queue**，回到 Chat 时用 **New since you left** 标出新内容，见 [排队消息](/air/gui#排队消息)
+- 别处改写正在编辑的报告时，Dossier 自动载入或提示合并，见 [报告被别处修改](/reports#报告被别处修改)
+- 一个 Case Board 有多份报告时，每份报告只和自己覆盖的排查项比对是否过期，见 [Case Board](/air/case-board)
+- AIR Chat 队列暂停时可以点 **Resume queue** 恢复，回到 Chat 时标出离开后的新内容，见 [排队消息](/air/gui#排队消息)
 - AIR 会话空闲自动停止的默认时长改为 48 小时，已有服务端需手动修改 `air.idleTimeoutHours`，见 [服务端配置](/reference/server-config#air)
-- Pi 的 Kimi 模型换成 Kimi K3.1 Pro Prime，重新运行 Pi 安装脚本后生效，Usage 单价需从安装包模板复制，见 [准备 AIR Provider](/server/air-providers#pi)
+- Pi 的 Kimi 模型换成 Kimi K3.1 Pro Prime，重新运行 Pi 安装脚本生效，Usage 单价需从安装包模板复制，见 [Pi](/server/air-providers#pi)
 - MCP `recon` 和 `case_read` 的结果过长时只返回概要，全文写入文件，见 [MCP 参考](/reference/mcp)
 - MCP `case_update` 被拒时一次列出全部错误，`host` 实体也接受实例 ID、内网 IP 和主机名，见 [`case_update`](/reference/mcp#case_update)
 - MCP `run` 超时时，结果第二行给出处理办法，见 [结果首行](/reference/mcp#结果首行)
-- Dossier 中超过一页高的图片缩到一页内，加载失败的图片显示路径
+- Dossier 把超过一页高的图片缩到一页内，加载失败的图片显示路径
 
 ### Bug Fixes
 
@@ -142,20 +140,20 @@ export const DateTag = ({ children }) => (
 
 ### New Features
 
-- AIR Chat 支持排队消息：运行中按 Cmd+Enter（Windows 和 Linux 上为 Ctrl+Enter）把消息排到下一轮，见 [排队消息](/air/gui#排队消息)
-- AIR Chat 把结束的轮次折叠为最后的回复；输入框为空时按 ↑ 取回发过的请求，选中文字后点击 **Quote** 引用，见 [AIR GUI](/air/gui)
-- Agentic IR 左栏显示会话的 **Working**、**Completed** 或 **Failed** 状态，并按第一条消息自动生成中文标题，见 [左栏](/air/sessions#左栏)
-- 新建 Chat 会话默认打开 **Delegate to workers**，见 [多 Agent 分工](/air/sessions#多-agent-分工)
-- Clean 成功后自动恢复实例的出站规则，**Restore egress** 的记录按 UID 分组，见 [恢复出站规则](/restore-egress)
-- Case Board 只对照最新一份报告，各维度默认显示最新 3 条发现，见 [Case Board](/air/case-board)
+- AIR Chat 支持排队消息，运行中按 Cmd+Enter（Windows 和 Linux 上为 Ctrl+Enter）把消息排到下一轮，见 [排队消息](/air/gui#排队消息)
+- AIR Chat 折叠已结束的轮次，并支持按 ↑ 取回发过的请求、选中文字后点 **Quote** 引用，见 [AIR GUI](/air/gui)
+- AIR 左栏显示会话状态，并按第一条消息自动生成中文标题，见 [左栏](/air/sessions#左栏)
 - Artifacts 的文件预览显示大小、修改时间和 SHA-256，见 [浏览与预览](/artifacts#浏览与预览)
-- Pi 新增百炼上的 Qwen4 Max 模型
 
 ### Improvement
 
-- WebUI 改用暖色深色配色和单一紫色强调色
-- 从 Global 视图启动 AIR 时自动切到客户端所属的 Project，Project 的 Clients 页可以加入未分配的客户端
-- Clients 页滚动时工具栏和表头保持固定，实例 ID 或主机名列改名为 **Host**，见 [表格列](/clients#表格列)
+- Clean 成功后自动恢复实例的出站规则，见 [出站恢复](/cleanup#出站恢复)
+- Case Board 只对照最新一份报告，各维度默认显示最新 3 条发现，见 [Case Board](/air/case-board)
+- 新建 Chat 会话默认打开 **Delegate to workers**，见 [多 Agent 分工](/air/sessions#多-agent-分工)
+- Pi 新增百炼上的 Qwen4 Max 模型
+- 从 Global 视图启动 AIR 时自动切到客户端所属的 Project
+- Project 的 Clients 页可以加入未分配的客户端，见 [分配客户端](/projects#分配客户端)
+- Clients 页的实例 ID 或主机名列改名为 **Host**，见 [表格列](/clients#表格列)
 - Usage 价格表新增 GPT-6.2 Astra、Claude Fable 5.2 等模型，已有服务端需从安装包模板复制，见 [费用估算](/usage#费用估算)
 - `case_update` 关闭排查项时自动清空残留的 `next_action`，不再拒绝整次更新
 - **Customer order UID** 改名为 **Customer UID**
@@ -164,14 +162,15 @@ export const DateTag = ({ children }) => (
 
 - 从 History 继续的 Chat 会话显示之前的轮次
 - macOS 服务端上 Pi 的 Terminal 会话不再启动超时
-- 手机上 Agentic IR 左栏自动收起，Usage 和 Files 的控件不再被截断
+- 手机上 AIR 左栏自动收起，Usage 和 Files 的控件不再被截断
 
 ## v2.50.0 <DateTag>2026-11-13</DateTag>
 
 ### Breaking Change
 
 - MCP 移除 `read_run_result` 和 `search_run_result`，`run` 的输出保存到 Project 目录的 `runs/<audit_id>.txt`，Agent 用文件工具读取，见 [结果文件](/reference/mcp#结果文件)
-- 移除 `mcp.runOutputMode`；MCP 命令时限最多 120 秒，不再参考客户端的 `recon.commandTimeout`，见 [执行时限](/reference/mcp#执行时限)
+- 移除 `mcp.runOutputMode`
+- MCP 命令时限最多 120 秒，不再参考客户端的 `recon.commandTimeout`，见 [执行时限](/reference/mcp#执行时限)
 - 客户端日志改为分帧发送，服务端和客户端必须一起升级，见 [版本一致](/upgrade#版本一致)
 
 ### New Features
@@ -189,7 +188,6 @@ export const DateTag = ({ children }) => (
 
 ### Bug Fixes
 
-- 中文界面的分段按钮和表头文字不再换行
 - 切换 Project 后，Files 页不再请求上一个 Project 的客户端
 
 ## v2.49.0 <DateTag>2026-11-11</DateTag>
@@ -200,7 +198,8 @@ export const DateTag = ({ children }) => (
 
 ### Improvement
 
-- Windows 安装脚本在客户端启动失败时显示客户端的输出；`siren.exe` 安装后被安全软件删除时，提示把安装目录加入该软件的信任列表
+- Windows 安装脚本在客户端启动失败时显示客户端的输出
+- Windows 上 `siren.exe` 安装后被安全软件删除时，提示把安装目录加入该软件的信任列表
 
 ### Bug Fixes
 
@@ -248,14 +247,14 @@ export const DateTag = ({ children }) => (
 
 ### Improvement
 
-- worker 和 Pi 新会话默认使用 DeepSeek V4.1 Flash，effort 为 max
+- worker 和 Pi 新会话默认使用 DeepSeek V4.1 Flash，推理强度为 `max`
 - Usage 支持 Kimi K3.1 Pro 计价
 
 ## v2.46.0 <DateTag>2026-11-08</DateTag>
 
 ### New Features
 
-- AIR 新增 **Case** 入口（beta）：SIREN 按阶段启动 Lead、Entry、Host、Cloud 角色会话，一起推进同一个 Case Board。v2.47.0 已移除
+- AIR 新增 **Case** 入口（beta）：SIREN 按阶段启动 Lead、Entry、Host、Cloud 角色会话，一起推进同一个 Case Board，v2.47.0 已移除
 
 ### Improvement
 
@@ -279,8 +278,11 @@ export const DateTag = ({ children }) => (
 ### New Features
 
 - 新增 **Case Board** 页面，显示 AIR 记录的排查清单、覆盖矩阵和实体关联图，证据变化后标出需要复核的报告，见 [Case Board](/air/case-board)
+- AIR 可以搜索当前 Project 最近的命令结果，不必重跑，v2.50.0 起改为 [结果文件](/reference/mcp#结果文件)
+
+### Improvement
+
 - 排查项标为 Confirmed 或 Refuted 时必须引用证据
-- AIR 可以搜索当前 Project 最近的命令结果，不必重跑。v2.50.0 起改为 [结果文件](/reference/mcp#结果文件)
 
 ### Bug Fixes
 
@@ -296,13 +298,16 @@ export const DateTag = ({ children }) => (
 ### New Features
 
 - Project 可以配置客户提供的阿里云 AccessKey，一个 Project 可以有多对，见 [AccessKey](/consoles#accesskey)
+
+### Improvement
+
 - **Consoles** 页面改名为 **Cloud Access**
 
 ## v2.42.0 <DateTag>2026-11-03</DateTag>
 
 ### Breaking Change
 
-- AIR 的 Event 入口改为 **Account**，按账号 UID 和告警时间范围启动，见 [入口模式](/air/sessions#入口模式)
+- AIR 入口模式改名为 **Ask**、**Client**、**Account**，原 Event 入口改为按账号 UID 和告警时间范围启动的 **Account**，见 [入口模式](/air/sessions#入口模式)
 - `air.prompt` 改为 UID 和时间范围两个占位符，旧模板须改写或删除，见 [Prompt 模板](/server/air-providers#prompt-模板)
 
 ### New Features
@@ -310,8 +315,10 @@ export const DateTag = ({ children }) => (
 - AIR 左栏按 **Needs you**、**Running**、**Open**、**Today**、**Earlier** 分组，合并全部 Provider 的历史，见 [左栏](/air/sessions#左栏)
 - 会话上方的标题栏取代标签栏，可以重命名、复制链接、停止会话和切换 Chat 与 Terminal，见 [会话标题栏](/air/sessions#会话标题栏)
 - 新会话启动页直接选择模型，选中模型即选定 Provider，见 [选择模型和界面](/air/sessions#选择模型和界面)
-- 入口模式改名为 **Ask**、**Client**、**Account**
 - 控制台账号用短信做 MFA 时也能登录，见 [登录](/consoles#登录)
+
+### Improvement
+
 - 服务端每 10 分钟检查控制台浏览器，断开的浏览器自动重启并保留登录状态
 
 ### Bug Fixes
@@ -324,7 +331,7 @@ export const DateTag = ({ children }) => (
 
 ### Breaking Change
 
-- 新建 Project 必须填写客户下单 UID，没有 UID 的 Project 不能启动 Pi，见 [客户 UID](/projects#客户-uid)
+- 新建 Project 必须填写客户 UID，没有 UID 的 Project 不能启动 Pi，见 [客户 UID](/projects#客户-uid)
 - AIR 会话只能在 Project 视图中启动，见 [会话](/air/sessions)
 - Pi 新会话默认使用百炼上的 Kimi K3，见 [Pi](/server/air-providers#pi)
 
@@ -333,10 +340,6 @@ export const DateTag = ({ children }) => (
 - 新增 **Consoles** 页面：在控制台 Mac 上为每个客户云控制台账号运行独立浏览器，保存凭据并自动登录，见 [云控制台浏览器](/consoles)
 - AIR 会话没有人查看、也没有新输出达到 `air.idleTimeoutHours` 后自动停止，见 [停止与结束](/air/sessions#停止与结束)
 - **Or install manually** 的命令一步完成安装、写入服务端地址和后台启动，见 [安装并在后台启动](/onboard/manual#安装并在后台启动)
-
-### Bug Fixes
-
-- 中文 Windows 上的 Chrome 不再把代码和终端显示为新宋体
 
 ## v2.40.0 <DateTag>2026-10-30</DateTag>
 
@@ -347,9 +350,12 @@ export const DateTag = ({ children }) => (
 
 ### New Features
 
-- AIR 按排查清单持续推进，一个方向受阻不停止整个调查，调查底稿每轮更新进展
-- WebUI 登录会话在服务端重启后保留，见 [账号与安全边界](/server/security)
 - **Artifacts** 的搜索框可以查找尚未展开目录中的文件，见 [浏览与预览](/artifacts#浏览与预览)
+
+### Improvement
+
+- AIR 按排查清单持续推进，一个方向受阻不停止整个调查，调查底稿每轮更新进展
+- WebUI 登录会话在服务端重启后保留，见 [WebUI 账号](/server/security#webui-账号)
 
 ### Bug Fixes
 
@@ -364,15 +370,16 @@ export const DateTag = ({ children }) => (
 
 ### New Features
 
-- Settings 新增 **AIR** 标签，统一设置默认模型、effort 和追加指令；**MCP & Skills** 标签列出可用的 MCP 和 Skills，见 [Settings](/webui#settings)
+- Settings 新增 **AIR** 标签设置默认模型、推理强度和追加指令，新增 **MCP & Skills** 标签列出可用的 MCP 和 Skills，见 [Settings](/webui#settings)
 - **Usage** 新增汇总指标、按小时热力图和 **Top sessions**，并可导出 CSV，见 [AI 用量](/usage)
-- Agentic IR 没有打开会话时列出历史会话及其 token 和费用，见 [历史表](/air/sessions#历史表)
+- AIR 没有打开会话时列出历史会话及其 token 和费用，见 [历史表](/air/sessions#历史表)
 - **Provisioning** 新增 **Or install manually**，给出已填好服务端地址的安装命令，见 [手动安装客户端](/onboard/manual#安装并在后台启动)
 - 登录过期时在当前页弹出登录框，已打开的会话保持不变
 
 ### Bug Fixes
 
-- Recon 的凭据文件只记录元数据，不再保存内容；Windows 命令输出中的密码被遮蔽，见 [模块](/recon#模块)
+- Recon 的凭据文件只记录元数据，不再保存内容，见 [模块](/recon#模块)
+- Windows 命令输出中的密码被遮蔽
 - 服务端保存 Recon 快照后，客户端删除本地副本
 - 命令结束或终端关闭时结束全部子进程
 - 客户端安装脚本重新安装过期的客户端，下载或 DNS 解析失败时重试
@@ -397,7 +404,7 @@ export const DateTag = ({ children }) => (
 
 ### Breaking Change
 
-- Pi 固定为 1.0.0 并改用内置 MCP 支持，不再提供子 Agent 和跨会话记忆；已安装的服务端需重新运行安装脚本并删除旧扩展包，见 [Pi](/server/air-providers#pi)
+- Pi 固定为 1.0.0 并改用内置 MCP 支持，不再提供子 Agent 和跨会话记忆，已安装的服务端需重新运行安装脚本并删除旧扩展包，见 [Pi](/server/air-providers#pi)
 
 ### New Features
 
@@ -420,22 +427,28 @@ export const DateTag = ({ children }) => (
 - AIR 适配手机，手机查看终端不再改变共享终端的行列数，见 [尺寸与滚动](/air/terminal#尺寸与滚动)
 - AIR 会话在你没在看时完成一轮或等待输入，浏览器弹出系统通知，见 [系统通知](/air/sessions#系统通知)
 - Artifacts 和 Files 文件树支持拖动移动，见 [文件操作](/artifacts#文件操作)
+
+### Improvement
+
 - SOAR 限流时，出站规则的配置和恢复自动退避重试，见 [Configure egress](/onboard/egress#configure-egress)
 
 ### Bug Fixes
 
 - 某个采集项达到 2,000 条上限时，Recon 不再整次失败
 - 多个浏览器标签页的 Project 范围不再互相覆盖
-- SIREN 自建的专用安全组在规则回读失败后可以恢复，见 [记录状态](/restore-egress#记录状态)
+- SIREN 自建的专用安全组在规则回读失败后可以恢复，见 [出站恢复](/cleanup#出站恢复)
 
 ## v2.35.0 <DateTag>2026-10-19</DateTag>
 
 ### New Features
 
 - Projects 页改为看板，拖动卡片修改状态，见 [管理 Project](/projects#管理-project)
-- Project 可以设置负责人
-- 新建 Project 的目录名统一为 `<编号>-<创建日期>-<名称>`，见 [目录名规则](/projects#目录名规则)
+- Project 可以设置负责人，见 [新建 Project](/projects#新建-project)
 - AIR 运行中的会话可以重命名，见 [重命名会话](/air/sessions#重命名会话)
+
+### Improvement
+
+- 新建 Project 的目录名统一为 `<编号>-<创建日期>-<名称>`，见 [目录名规则](/projects#目录名规则)
 
 ### Bug Fixes
 
@@ -448,19 +461,19 @@ export const DateTag = ({ children }) => (
 
 - 移除服务端 REPL 和端口转发，插件改在客户端本地用 `./siren plugins` 管理
 - 服务端改为以 systemd 服务运行，日志写入 journald，见 [用 systemd 启动](/server#用-systemd-启动)
-- 客户端和服务端必须同时升级；`egress.rules` 改为必填，`mcp.reconTimeout` 由 `recon.responseTimeout` 取代
+- 服务端和客户端必须一起升级，见 [版本一致](/upgrade#版本一致)
+- `egress.rules` 改为必填，`mcp.reconTimeout` 由 `recon.responseTimeout` 取代，见 [升级后核对配置](/upgrade#升级后核对配置)
 
 ### New Features
 
-- Claude Code GUI 会话可以在状态栏切换模型和推理强度
-- Reports 每行新增 **Open in Artifacts**
-- 一键部署的客户端连接 `siren_server_callback` 规则中配置的服务端地址
+- Claude Code 会话可以在 GUI 状态栏切换模型和推理强度，见 [模型与推理强度](/air/providers#模型与推理强度)
+- Reports 每行新增 **Open in Artifacts**，见 [Reports 页](/reports#reports-页)
 - 侧栏可以用 `Cmd+B`（Windows 和 Linux 上为 `Ctrl+B`）展开或折叠
 
 ### Improvement
 
+- 一键部署的客户端连接 `siren_server_callback` 规则中配置的服务端地址
 - Codex 调用 SIREN MCP 工具是否需要确认，改由操作者的 Codex 配置决定
-- 数据页面在宽屏上使用全部可用宽度
 
 ### Bug Fixes
 
@@ -473,16 +486,15 @@ export const DateTag = ({ children }) => (
 
 ### New Features
 
-- 新增 **Reports** 页面，列出当前范围内的 Dossier 报告，可以直接在 Dossier 中打开
-- AIR GUI 支持编号证据脚注，点击编号查看来源并打开原文
+- 新增 **Reports** 页面，列出当前范围内的 Dossier 报告，可以直接在 Dossier 中打开，见 [Reports 页](/reports#reports-页)
+- AIR GUI 支持编号证据脚注，点击编号查看来源并打开原文，见 [在时间线中查看来源](/air/evidence#在时间线中查看来源)
 - AIR GUI 空闲时可以在状态栏切换模型
 
 ### Improvement
 
 - Markdown 报告预览支持脚注和相对文件链接
-- 桌面侧栏默认折叠为图标
 - 客户端启动后 60 秒内每 2 秒重试首次连接，部署后上线更快
-- Restore egress 直接删除本次新建的专用安全组，恢复失败时指出阻塞的实例和步骤
+- Restore egress 直接删除本次新建的专用安全组，恢复失败时指出阻塞的实例和步骤，见 [出站恢复](/cleanup#出站恢复)
 
 ### Bug Fixes
 
@@ -493,8 +505,8 @@ export const DateTag = ({ children }) => (
 
 ### New Features
 
-- Clients 新增 **Restore egress**，恢复 Configure egress 改动的出站规则，记录在服务端重启后仍可用
-- Linux、Windows 自动部署通过连接探测和云防火墙日志确认公网出口，不再依赖公共 IP 查询服务
+- Clients 新增 **Restore egress**，恢复 Configure egress 改动的出站规则，记录在服务端重启后仍可用，见 [出站恢复](/cleanup#出站恢复)
+- Linux、Windows 自动部署通过连接探测和云防火墙日志确认公网出口，不再依赖公共 IP 查询服务，见 [出口发现](/server/prerequisites#出口发现-egressdiscovery)
 
 ### Improvement
 
@@ -510,18 +522,18 @@ export const DateTag = ({ children }) => (
 
 ### Breaking Change
 
-- 交互式 Shell 改走服务端主 TLS 端口（默认 TCP 443），服务端和客户端必须一起升级
+- 交互式 Shell 改走服务端主 TLS 端口（默认 TCP 443），服务端和客户端必须一起升级，见 [版本一致](/upgrade#版本一致)
 
 ### New Features
 
-- 交互式 Shell 支持终端尺寸同步、Tab 补全和全屏终端程序
-- Clients 新增 **Recent activity**，展示近期部署和清理结果
+- 交互式 Shell 支持终端尺寸同步、Tab 补全和全屏终端程序，见 [Shell](/shells)
+- Clients 新增 **Recent activity**，展示近期部署和清理结果，见 [Recent activity](/clients#recent-activity)
 - Clients 主机详情显示客户端版本
 
 ### Improvement
 
-- **Provisioning** 统一提供 **Allow access**、**Configure egress** 和 **Deploy SIREN**，一次输入 1–20 个目标，可以只重试失败目标
-- Configure egress 执行前列出将下发的规则，默认回连规则收窄为 TCP 443
+- **Provisioning** 统一提供 **Allow access**、**Configure egress** 和 **Deploy SIREN**，一次输入 1–20 个目标，可以只重试失败目标，见 [一键部署](/onboard/provisioning)
+- Configure egress 执行前列出将下发的规则，默认回连规则收窄为 TCP 443，见 [Configure egress](/onboard/egress#configure-egress)
 - Clean 先停止当前任务和交互会话再删除文件，并回报清理结果
 - 升级先准备好新程序再替换，失败时保留原有文件
 
@@ -536,20 +548,15 @@ export const DateTag = ({ children }) => (
 ### New Features
 
 - `Client ID` 按客户端稳定身份持久保存，重连和服务端重启后不变
-- 客户端上线时上报主机名、内网 IP 和 ECS 实例 ID，Clients 页新增 Instance ID 和 Private IP 列
+- 客户端上线时上报主机名、内网 IP 和 ECS 实例 ID，Clients 页新增 Instance ID 和 Private IP 列，见 [表格列](/clients#表格列)
 - MCP 按客户端操作的工具可以用实例 ID、内网 IP 或主机名指定目标
-- MCP 新增 `run_batch`，在多台客户端上并发执行同一命令
-
-### Bug Fixes
-
-- Clients 行操作菜单在点击空白处或按 Esc 后关闭
-- 收起 History 后，Running 列表填满侧栏
+- MCP 新增 `run_batch`，在多台客户端上并发执行同一命令，见 [`run_batch`](/reference/mcp#run_batch)
 
 ## v2.29.0 <DateTag>2026-09-09</DateTag>
 
 ### Breaking Change
 
-- MCP 统一使用 Bearer 认证，拒绝跨 Project 访问；升级需配置服务端 MCP 凭证，并迁移运维客户端的 Header
+- MCP 统一使用 Bearer 认证并拒绝跨 Project 访问，升级需配置服务端 MCP 凭证并迁移运维客户端的 Header，见 [MCP 鉴权](/reference/mcp#鉴权)
 
 ### New Features
 
@@ -560,10 +567,10 @@ export const DateTag = ({ children }) => (
 ### New Features
 
 - WebUI 每个页面都有独立 URL，刷新、前进后退和分享链接都能回到同一位置
-- 左侧导航按 Respond、Tools、Evidence 和 System 分组
+- 左侧导航按 Respond、Tools、Evidence 和 System 分组，见 [导航](/webui#导航)
 - Project 范围菜单提供 **Manage projects** 入口
 - MCP `run` 支持合计 16 MiB 的 stdout 和 stderr 输出
-- `logging.output` 新增 `none`，不向终端输出日志
+- `logging.output` 新增 `none`，不向终端输出日志，见 [服务端配置](/reference/server-config)
 
 ### Improvement
 
