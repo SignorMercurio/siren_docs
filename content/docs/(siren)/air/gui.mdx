@@ -27,6 +27,7 @@ sources:
   - internal/server/air_history.go
   - internal/server/webui/webui_air.go
   - internal/server/air_gui_claude_permissions.go
+  - internal/server/air_rewind.go
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
@@ -108,6 +109,20 @@ Provider 需要操作员决定时，Agent 暂停并在时间线中插入卡片�
 
 所有 Provider 都提供 `/status`：显示连接、Provider、模型、SIREN 和 Provider 会话 ID、当前轮次、Project、上下文占用及额度。它随时可用，不发送给 Provider，也不写入 Provider 历史。其他命令见 [Provider 差异](/air/providers#gui-命令)。
 
+
+## 编辑后重新发送
+
+Claude 的 Chat 会话中，鼠标悬停在已发送的消息上，右侧出现 **Edit and resend** 按钮；触屏设备上按钮一直显示。Claude 拒绝回答或理解错了某条请求时，可以改写这条消息，让 Claude 从它之前的上下文重新回答。从 History 打开的 Claude 会话记录也可以这样做。
+
+- 点击按钮后，消息原地变成输入框。改完点击 **Resend** 或按 ⌘↩（Windows 和 Linux 为 Ctrl+Enter），按 Esc 或点击 **Cancel** 放弃。
+- SIREN 结束当前会话，复制这条消息之前的上下文，开启一个新会话并发送改后的内容。新会话沿用原会话的模型，入口模式显示 **Edited**，之前的轮次照常显示在时间线中。
+- 原会话保持不变，仍可在 History 中查看和继续。
+- 编辑第一条消息时，新会话不带任何上下文。
+- 只有会话空闲时可以编辑。带图片的消息、斜杠命令和 worker 会话不能编辑，Global 中也不提供。
+
+<Callout title="编辑不会撤销已完成的操作" type="warn">
+  被编辑的消息之后执行过的命令、文件修改和对客户端的远程操作不会回滚。新会话看不到这些轮次，必要时在新消息中说明。
+</Callout>
 
 ## Fork 会话
 
