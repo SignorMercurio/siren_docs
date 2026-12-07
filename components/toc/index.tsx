@@ -7,6 +7,7 @@ import {
   type RefObject,
   useEffect,
   useEffectEvent,
+  useLayoutEffect,
   useRef,
 } from 'react';
 import { cn } from '../../lib/cn';
@@ -98,9 +99,12 @@ function Updater({
     };
   }, [containerRef]);
 
-  if (containerRef.current && thumbRef.current) {
-    update(thumbRef.current, calc(containerRef.current, active));
-  }
+  // Runs after every render, before paint, as the inline update it replaces.
+  useLayoutEffect(() => {
+    if (containerRef.current && thumbRef.current) {
+      update(thumbRef.current, calc(containerRef.current, active));
+    }
+  });
 
   return null;
 }

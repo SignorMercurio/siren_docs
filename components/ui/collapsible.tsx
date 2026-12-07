@@ -1,7 +1,8 @@
 'use client';
 import * as CollapsiblePrimitive from '@radix-ui/react-collapsible';
-import { forwardRef, useEffect, useState } from 'react';
+import { forwardRef } from 'react';
 import { cn } from '../../lib/cn';
+import { useMounted } from '../../lib/use-mounted';
 
 const Collapsible = CollapsiblePrimitive.Root;
 
@@ -11,11 +12,7 @@ const CollapsibleContent = forwardRef<
   HTMLDivElement,
   React.ComponentPropsWithoutRef<typeof CollapsiblePrimitive.CollapsibleContent>
 >(({ children, ...props }, ref) => {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useMounted();
 
   return (
     <CollapsiblePrimitive.CollapsibleContent

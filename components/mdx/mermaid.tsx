@@ -1,14 +1,11 @@
 'use client';
 
-import { use, useEffect, useId, useState } from 'react';
+import { use, useId } from 'react';
 import { useTheme } from 'next-themes';
+import { useMounted } from '../../lib/use-mounted';
 
 export function Mermaid({ chart }: { chart: string }) {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useMounted();
 
   if (!mounted) return;
   return <MermaidContent chart={chart} />;

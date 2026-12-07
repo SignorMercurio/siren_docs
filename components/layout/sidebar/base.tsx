@@ -162,6 +162,9 @@ export function SidebarContent({
     );
   }
 
+  // The render prop attaches the ref, and the handlers read refs only on
+  // pointer events, never during render.
+  // eslint-disable-next-line react-hooks/refs
   return children({
     ref,
     collapsed,
