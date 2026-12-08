@@ -11,6 +11,29 @@ export const DateTag = ({ children }) => (
   </span>
 );
 
+## v2.59.0 <DateTag>2026-12-08</DateTag>
+
+### Breaking Change
+
+- AIR 全局默认值只有 `admin` 账号能修改，其他账号改为在 **Settings** 中维护自己的常用请求，见 [Settings](/webui#settings)
+
+### New Features
+
+- Logs 页面新增操作记录，长期保存谁在何时对哪台主机、哪个 Project 或文件做了什么，包括 AIR 会话代用户执行的命令，可筛选并导出 CSV，见 [操作记录](/logs#操作记录)
+- 在 Claude 的 Chat 会话中可以编辑一条已发送的消息并重新发送，让 Claude 从这条消息之前的上下文重新回答，见 [编辑后重新发送](/air/gui#编辑后重新发送)
+
+### Improvement
+
+- 服务器日志可以按 Project 和时间范围过滤，连续相同的记录合并为一行，客户端日志按其自身级别显示，见 [服务器日志](/logs#服务器日志)
+- 成功的 WebUI 修改请求和 `mcp.run.requested` 改为 Debug 级日志，日志中的命令只保留前 200 个字符，完整命令见操作记录，见 [审计日志](/reference/mcp#审计日志)
+- Allow access 和 MCP `allow` 只放行服务端回连端口，不再放行全部 TCP 端口，见 [Allow access](/onboard/egress#allow-access)
+- MCP 命令黑名单能识别带路径、`timeout` 和 `xargs` 等前缀以及 `find -exec` 中的命令，Agent 可以删除自己在 `/tmp/air-<名称>` 下的临时文件，拒绝信息引用命中的命令片段而非规则，见 [命令黑名单](/reference/mcp#命令黑名单)
+- Pi 压缩长上下文时的摘要请求关闭思考，速度更快，重新运行 Pi 安装脚本生效，见 [Pi](/server/air-providers#pi)
+
+### Bug Fixes
+
+- 目标主机时钟偏差较大时，一键部署不再因出口探测"过期"而拒绝放行，见 [一键部署](/onboard/provisioning)
+
 ## v2.58.0 <DateTag>2026-12-04</DateTag>
 
 ### Breaking Change

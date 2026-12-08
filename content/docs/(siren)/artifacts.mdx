@@ -2,7 +2,7 @@
 title: Artifacts
 description: 浏览、预览、上传和整理服务端上的调查产出与证据文件
 icon: Archive
-verifiedAgainst: v2.58.0
+verifiedAgainst: v2.59.0
 sources:
   - internal/server/webui/frontend/src/features/artifacts/ArtifactsPage.tsx
   - internal/server/webui/frontend/src/features/files/FileBrowser.tsx
@@ -111,7 +111,7 @@ Artifacts 页管理服务端上的证据目录：Recon 快照、AccessKey 报告
 | 路径 | 默认位置 |
 | --- | --- |
 | 状态目录（Project 列表、客户端 ID、出站记录等） | `data/` |
-| 账号库 | `webui.userDBPath`，默认 `data/users.db` |
+| 账号库和操作记录 | `webui.userDBPath` 及同目录的 `audit.db`，默认在 `data/` |
 | TLS 证书和私钥 | `cert`、`key` 配置项指向的文件 |
 | 服务端配置文件 | 实际加载的 `server_config.yaml` |
 | 服务端程序 | 正在运行的 `siren_server` 可执行文件 |

@@ -2,7 +2,7 @@
 title: 准备 AIR Provider
 description: 在服务端安装并登录 Claude Code 或 Pi，供 WebUI 启动 Agentic IR 会话
 icon: Bot
-verifiedAgainst: v2.58.0
+verifiedAgainst: v2.59.0
 sources:
   - config/server_config.yaml
   - cmd/server/root.go
@@ -101,6 +101,8 @@ Pi 复用服务端用户的全局 Pi 安装、插件、Skills 和配置，新会
    ```
 
    Agent 目录默认 `/root/.pi/agent`，可用 `SIREN_PI_AGENT_DIR` 指定。设置了 `BAILIAN_API_KEY` 时脚本把密钥写入 `auth.json`，否则只提示百炼暂不可用。要同时使用 Qwen Aegis，再加上 `QWEN_AEGIS_API_KEY=<Qwen Aegis API Key>`。
+
+   脚本还安装并启用 systemd 服务 `siren-summary-relay`。Pi 压缩长上下文时，摘要请求经它转发到百炼并关闭思考，因此更快；这个服务停止时，摘要改为直连百炼，只是变慢。
 
 2. 确认 `<agentDir>/auth.json` 权限为 `0600`，且含 `type` 为 `api_key`、`key` 非空的 `bailian` 条目，否则 Pi 的 GUI 和 Terminal 都不可用：
 

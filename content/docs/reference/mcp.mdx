@@ -2,7 +2,7 @@
 title: MCP
 description: SIREN MCP 的端点、鉴权、工具参数、结果文件、命令黑名单与审计
 icon: Plug
-verifiedAgainst: v2.58.0
+verifiedAgainst: v2.59.0
 sources:
   - internal/server/mcp.go
   - internal/server/mcp_provisioning.go
@@ -121,7 +121,7 @@ tool_timeout_sec = 330
 | `delegate` | **`item`**、**`prompt`** | 仅 AIR Chat 会话：把一个排查项交给 worker 会话，立即返回，见 [多 Agent 分工](/air/sessions#多-agent-分工) |
 | `recon` | **`client_id`**、`profile` | 触发一次 Recon 并等待结果 |
 | `deploy` | **`uid`**、**`instance_id`**、`public_ip` | 通过 SOAR 向一台阿里云 ECS 部署 SIREN，等待客户端连接 |
-| `allow` | **`ip`** | 在 SIREN 服务端安全组放行一个客户端公网 IP |
+| `allow` | **`ip`** | 在 SIREN 服务端安全组放行一个客户端公网 IPv4 访问回连端口 |
 | `egress` | **`uid`**、**`instance_id`** | 给一台阿里云 ECS 挂上 SIREN 专用出站安全组，放行它到 SIREN 的出方向访问 |
 
 SIREN MCP 不提供告警查询工具。所有工具的结果只有文本，没有结构化字段。
@@ -322,7 +322,7 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 | --- | --- |
 | `ip` | 要放行的客户端公网 IP，必须是合法 IP |
 
-`allow` 与 WebUI 中 [Allow access](/onboard/egress#allow-access) 相同：在 SIREN 服务端安全组放行这个 IP。`deploy` 已经放行它验证过的回连 IP，不需要再调用 `allow`。
+`allow` 与 WebUI 中 [Allow access](/onboard/egress#allow-access) 相同：在 SIREN 服务端安全组放行这个 IPv4 访问回连 TCP 端口。`deploy` 已经放行它验证过的回连 IP，不需要再调用 `allow`。
 
 ### `egress`
 
@@ -421,7 +421,7 @@ SIREN run audit_id=<id>; outcome=success; exit_code=0; file=runs/<id>.txt from l
 
 ## 命令黑名单
 
-`run` 和 `run_batch` 下发前，用 `server_config.yaml` 中 `mcp.cmdBlacklist` 的正则（Go 语法）逐条检查命令，命中则不下发，返回 `command blocked by policy (matched: <规则>)`。
+`run` 和 `run_batch` 下发前，用 `server_config.yaml` 中 `mcp.cmdBlacklist` 的正则（Go 语法）逐条检查命令，命中则不下发，返回以 `command blocked by policy` 开头的拒绝信息。拒绝信息引用命中的命令片段，不含规则；命中的规则记在 [审计日志](#审计日志) 的 `matched_pattern` 字段。
 
 <Callout title="只作用于 MCP" type="info">
   WebUI 的 Shells 和 Host Files、Recon 以及 AIR 中 Provider 自带的 Shell 工具都不经过黑名单，见 [命令黑名单只作用于 MCP](/server/security#命令黑名单只作用于-mcp)。
@@ -431,7 +431,7 @@ SIREN run audit_id=<id>; outcome=success; exit_code=0; file=runs/<id>.txt from l
 
 | 类别 | 默认拦截的命令 |
 | --- | --- |
-| 删除与清空 | `rm`、`rmdir`、`find … -delete`、`truncate`、`shred` |
+| 删除与清空 | `rm`、`rmdir`、`unlink`、`find … -delete`、`truncate`、`shred` |
 | 磁盘与块设备 | `wipefs`、`mkfs*`、`dd of=/dev/…`、重定向或 `tee`、`cp` 写入 `/dev/sd*` 等块设备 |
 | 进程与电源 | `kill`、`killall`、`pkill`、`shutdown`、`reboot`、`halt`、`poweroff`、`init 0`–`6` |
 | 服务 | `systemctl stop/disable/mask/restart/reload`、`service <名称> stop/restart/reload` |
@@ -447,16 +447,25 @@ SIREN run audit_id=<id>; outcome=success; exit_code=0; file=runs/<id>.txt from l
 匹配方式：
 
 - 默认规则匹配命令开头或 `;`、`|`、`&`、换行之后的命令名，允许前置 `sudo`。
+- 命令名前面的这些写法先去掉再匹配：`/bin`、`/usr/bin`、`/usr/local/bin` 及对应 `sbin` 目录的路径，`if`、`then`、`do` 等关键字，变量赋值，以及 `sudo`、`env`、`nohup`、`nice`、`timeout`、`command`、`exec`、`time`、`xargs` 连同它们的选项。因此 `/bin/rm`、`then rm`、`timeout 5 rm`、`xargs rm` 都会被拦截。
+- `$(…)`、反引号、函数体，以及 `find` 的 `-exec`、`-execdir`、`-ok`、`-okdir` 中的命令同样检查。
+- `reboot; …`、`crontab -r|…` 这类命令后直接跟 `;`、`|`、`&`、`)` 的写法同样命中，`passwd` 除外。
 - Windows 规则不区分大小写，也匹配 `{`、`(` 之后和 `cmd /c`、`cmd /k` 之后的命令名。
 - 单引号和双引号中的文本先遮盖再匹配，因此 `echo "rm -rf /tmp/x"` 不会被拦截。POSIX shell 和 PowerShell 对引号结束位置的判断不同，SIREN 按两种方式各检查一次，任一种命中即拦截。
 - `sh`、`bash`、`dash`、`zsh`、`ksh` 的 `-c`，`cmd` 的 `/c`、`/k`，以及 `powershell`、`pwsh` 的 `-Command`、`-c` 后跟引号包裹的命令时（POSIX shell 允许前置 `sudo`、`env`），取出这段命令递归检查，因此 `bash -c 'rm -rf /tmp/x'` 和 `powershell -Command "Remove-Item C:\x"` 都会被拦截。
 
-黑名单是防止 Agent 误操作的护栏，不是安全边界：带路径的写法（如 `/bin/rm`）、`xargs`、变量展开、脚本文件或其他解释器都不会命中默认规则。
+黑名单是防止 Agent 误操作的护栏，不是安全边界：其他目录下的路径写法、变量展开、脚本文件或其他解释器（如 `python3 -c`）都不会命中默认规则。
+
+Agent 的临时文件：
+
+- `rm`、`rmdir`、`unlink` 的操作数全部是 `/tmp/air-<名称>` 或 `/var/tmp/air-<名称>` 时不检查黑名单，Agent 可以清理自己创建的临时文件。
+- 路径必须原样写出。带引号、变量、通配符、结尾斜杠或更深一层的路径仍按黑名单处理。
+- 这条放行不受 `mcp.cmdBlacklist` 的内容影响。
 
 修改黑名单：
 
 - 误报时只收窄命中的那条规则，不要清空整组。
-- 有一条正则无法编译时，`run` 和 `run_batch` 拦截全部命令，返回 `command blocked by policy (matched: invalid mcp.cmdBlacklist pattern "<规则>")`，日志记录一条 `mcp.blacklist_pattern.invalid` 错误；改完后检查日志。
+- 有一条正则无法编译时，`run` 和 `run_batch` 拦截全部命令，拒绝信息说明黑名单有规则无法编译，日志记录一条 `mcp.blacklist_pattern.invalid` 错误；改完后检查日志。
 - 配置只在启动时读取，修改后需重启服务端。
 
 ## 审计日志
@@ -467,16 +476,16 @@ MCP 日志写入服务端日志，组件为 `mcp`，可在 [Logs](/logs) 页按�
 | --- | --- | --- |
 | `mcp.tool.started` | Debug | `tool`、`project` |
 | `mcp.tool.finished` | 成功为 Info（`ls` 为 Debug），以 `_error` 结尾的 `outcome`（如 `send_error`、`deploy_error`、`egress_error`）为 Error，其他为 Warning | `tool`、`project`、`outcome`、`duration_ms`、`client_id` |
-| `mcp.run.requested` | Info | `audit_id`、`command`、`requested_client_id`、`project`、`tool`（`run` 或 `run_batch`）、`batch_id` |
+| `mcp.run.requested` | Debug | `audit_id`、`command`、`requested_client_id`、`project`、`tool`（`run` 或 `run_batch`）、`batch_id` |
 | `mcp.run.finished` | 成功为 Info，`send_error` 为 Error，其他为 Warning | 同上，另有 `outcome`、`duration_ms`、`client_id`、`timeout_seconds`、`matched_pattern`、`error`；下发过的命令还有 `result_path` |
 
 - `project` 为 Project ID，Global 端点记为 `global`。
 - AIR 会话发起的调用，每条记录还有 `session_id`（该会话的编号）；Chat 会话（Fork 侧边会话除外）和它的 worker 另有 `role`。用管理员凭据的调用没有这两个字段。
 - 每次 `run` 写同一 `audit_id` 的一对 `mcp.run.requested` / `mcp.run.finished`，被拦截、目标被拒绝、取消和超时的调用也不例外。
 - `run_batch` 每台主机各有一对记录，以 `batch_id` 关联；整批被黑名单拦截时写一条 `mcp.run_batch.blocked`（Warning，含 `command` 和 `matched_pattern`）和 `mcp.tool.finished`；目标解析失败时只有 `mcp.tool.finished`。
-- 日志含完整命令，不含命令输出。Project 端点的输出在 `result_path` 指向的 [结果文件](#结果文件) 中。
+- 日志中的 `command` 只保留前 200 个字符；完整命令记在 [操作记录](/logs#操作记录) 中。两处都不含命令输出，Project 端点的输出在 `result_path` 指向的 [结果文件](#结果文件) 中。
 - Debug 级记录只在 `logging.level` 为 `debug` 时保留。
 
 <Callout title="日志含敏感信息" type="warn">
-  审计记录保留完整命令和错误说明，可能含主机路径、进程参数或凭据，且所有已登录的 WebUI 账号都能查看全部日志，见 [Logs 包含敏感信息](/server/security#logs-包含敏感信息)。需要长期留存时，由 systemd 或容器运行时采集服务端输出。
+  日志和操作记录保留命令和错误说明，可能含主机路径、进程参数或凭据，且所有已登录的 WebUI 账号都能查看，见 [Logs 包含敏感信息](/server/security#logs-包含敏感信息)。需要长期留存时，由 systemd 或容器运行时采集服务端输出。
 </Callout>

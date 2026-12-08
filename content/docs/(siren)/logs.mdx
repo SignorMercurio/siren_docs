@@ -1,10 +1,17 @@
 ---
 title: 日志与审计
-description: 在 Logs 页面查看服务端运行日志，按关键词、级别和组件过滤，并追查 Shell、MCP 命令和登录记录
+description: 在 Logs 页面查看谁做了什么的操作记录，以及按关键词、级别、组件、Project 和时间过滤的服务端运行日志
 icon: ScrollText
-verifiedAgainst: v2.58.0
+verifiedAgainst: v2.59.0
 sources:
   - internal/server/webui/frontend/src/features/logs/LogsPage.tsx
+  - internal/server/webui/frontend/src/features/logs/AuditView.tsx
+  - internal/server/webui/frontend/src/features/logs/auditModel.ts
+  - internal/server/webui/frontend/src/features/logs/ServerLogsView.tsx
+  - internal/audit/audit.go
+  - internal/server/webui/audit.go
+  - internal/server/audit.go
+  - cmd/server/user.go
   - internal/server/webui/frontend/src/features/logs/logQuery.ts
   - internal/server/webui/frontend/src/features/logs/useServerLogs.ts
   - internal/server/webui/frontend/src/app/nav.ts
@@ -28,23 +35,66 @@ sources:
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-**Logs** 页面显示服务端内存中最近的运行日志，不必登录控制主机就能看到客户端接入失败、登录失败、Shell 会话、AIR 与 MCP 报错等事件。
+**Logs** 页面有两个标签：
 
-这些记录与服务端写入 journald 的日志相同，同样受 `logging.level` 过滤；`logging.output` 设为 `none` 时页面仍照常保留。Logs 不区分 Project，任何范围下都显示全部日志。
+- **Activity**（操作记录）：谁在何时对什么做了什么，长期保存。
+- **Server logs**（服务器日志）：服务端内存中最近的运行日志，用于排查客户端接入失败、登录失败、AIR 与 MCP 报错等问题。
 
-## 查看与过滤
+两个标签都不跟随当前 Project 范围，可以按 Project 筛选。
+
+## 操作记录
+
+每条记录有时间、用户、操作、Project、对象和结果。点击一行可展开详情，包括 AIR 会话编号和来源 IP。
+
+记录的操作分为六类：
+
+| 类别 | 操作 |
+| --- | --- |
+| 账号 | 登录、退出、修改用户名和密码，以及 `siren_server user` 命令的添加、删除、改显示名称、重置密码 |
+| 主机 | 部署客户端、Allow access、Configure egress、清理客户端、打开和关闭 Shell、Recon、进程分析、上传和下载主机文件、执行命令 |
+| Project | 新建、编辑、删除 Project，把主机移到其他 Project |
+| 文件 | 项目文件的上传、下载、删除、移动、重命名、新建文件夹，保存报告 |
+| 云访问 | 添加和删除控制台配置、设置控制台凭据、登录和查看控制台、添加和删除 AccessKey |
+| Agentic IR | 启动和停止会话、发送请求、回答审批、修改 AIR 全局默认值 |
+
+记录的主体：
+
+- WebUI 中的操作记为当前登录的用户。
+- AIR 会话通过 MCP 执行的操作（执行命令、部署、放行、Recon 等）记为 **AIR · 用户**，用户是向该会话发出最近一条请求的人。
+- 使用管理员或 Raven 凭据直接调用 MCP 的操作记为 **MCP**。
+- 服务端命令行的账号操作记为 **Server CLI · 系统用户**。
+
+记录中只保存足以辨认的内容：
+
+- 执行命令保留完整命令、耗时、退出码和错误，不含输出。
+- AIR 请求只保留前 200 个字符。
+- 同一用户在 10 分钟内反复保存同一份报告只记一次。
+
+按搜索词、类别、用户、Project 和日期过滤；**Load older** 加载更早的记录，**Export CSV** 导出全部匹配的记录。
+
+操作记录保存在账号库所在目录的 `audit.db`（默认 `data/audit.db`），服务重启后仍在，SIREN 不会自动删除。
+
+## 服务器日志
+
+这些记录与服务端写入 journald 的日志相同，同样受 `logging.level` 过滤；`logging.output` 设为 `none` 时页面仍照常保留。
+
+### 查看与过滤
 
 | 控件 | 作用 |
 | --- | --- |
 | 搜索框 | 不区分大小写的子串匹配，覆盖日志正文和所有字段值（如 Client ID、IP、事件名、`audit_id`），不匹配字段名 |
 | **All** / **Debug** / **Info** / **Warning** / **Error** | 级别可多选；**All** 表示不限级别 |
 | **All components** 下拉框 | 按组件过滤。选项用界面中的名称，如 **Server**、**Client**、**WebUI**、**MCP**、**AIR**、**Recon**；日志行和导出内容仍写代码名，如 `server`、`client` |
+| **All projects** 下拉框 | 按记录的 `project` 字段过滤，**Global** 是不属于任何 Project 的记录 |
+| 开始、结束时间 | 按时间范围过滤，精确到分钟，两端都包含 |
 | **Live** / **Paused** | **Live** 持续拉取新日志，**Paused** 停止拉取 |
 | 复制、下载按钮 | 把当前列表复制为纯文本或下载为文件 |
 
-点击一行可展开完整 JSON；行内截断的字段值在展开、复制和下载中保持完整。列表最多显示最近 2,000 条。
+连续的相同记录合并为一行并显示次数。点击一行可展开完整 JSON；行内截断的字段值在展开、复制和下载中保持完整。列表最多显示最近 2,000 条。
 
-## 保留范围
+客户端日志按行转入服务器日志，组件为 **Client**，级别取自该行的级别标记。
+
+### 保留范围
 
 日志只保存在服务端内存中，条数由 `logging.bufferSize` 控制（默认 5000，必须为正整数）：
 
@@ -54,9 +104,9 @@ import { Callout } from "fumadocs-ui/components/callout";
 
 SIREN 不写日志文件；长期留存见 [日志格式与留存](/reference/server-config#日志格式与留存)，`logging.*` 各键见 [服务端配置](/reference/server-config#logging)。
 
-## 常用审计事件
+### 常用事件
 
-结构化日志带有稳定的 `event` 字段，在搜索框输入事件名即可筛选：
+结构化日志带有稳定的 `event` 字段，在搜索框输入事件名即可筛选。要查谁做了什么，优先看 [操作记录](#操作记录)。
 
 | 要追查 | 事件 | 主要字段 |
 | --- | --- | --- |
@@ -68,18 +118,18 @@ SIREN 不写日志文件；长期留存见 [日志格式与留存](/reference/se
 | 云控制台操作 | `console.view.started`、`console.view.ended` | `user`、`profile`、`duration_ms` |
 | Project AccessKey | `aliyun.key.added`、`aliyun.key.removed` | `project`、`name` |
 | AIR 全局默认值 | `air.settings.updated` | `user`、`revision`、各 Provider 的模型和 effort、附加指令字节数 `instructions_bytes`、常用请求数 `prompts` |
-| WebUI 请求 | `webui.request.completed` 等 | `request_id`、`user`、`route` |
+| WebUI 请求 | `webui.request.completed` | `request_id`、`user`、`route`、`status` |
 
 Shell 会话只记录谁在何时对哪台客户端打开、持续多久，不记录输入和输出。
 
-WebUI 只记录失败的请求、成功的修改类操作和慢请求，不记录查询参数和请求正文。排查某次 WebUI 报错时，在浏览器开发者工具中找到响应头 `X-Request-ID`，再在 Logs 中搜索它。
+WebUI 请求只在失败或变慢时记为 Warning 或 Error；成功的修改类操作是 Debug 级，谁改了什么见操作记录。请求日志不记录查询参数和请求正文。排查某次 WebUI 报错时，在浏览器开发者工具中找到响应头 `X-Request-ID`，再在 Logs 中搜索它。
 
-### MCP 命令审计
+#### MCP 命令
 
-每次 `run` 调用有两条共享同一 `audit_id` 的记录：执行前的 `mcp.run.requested` 和结束时的 `mcp.run.finished`，被拦截、超时或执行失败的调用也有完成记录，由 `outcome` 说明结果；`run_batch` 中每台主机各有一个 `audit_id`。
+每次 `run` 调用有两条共享同一 `audit_id` 的记录：执行前的 `mcp.run.requested`（Debug 级）和结束时的 `mcp.run.finished`，被拦截、超时或执行失败的调用也有完成记录，由 `outcome` 说明结果；`run_batch` 中每台主机各有一个 `audit_id`。
 
-选择 **MCP** 组件后搜索命令片段、Client ID、outcome 或 `audit_id`。日志含完整命令但不含输出。Project 端点的命令输出保存在该 Project 目录的 `runs/<audit_id>.txt` 中，见 [结果文件](/reference/mcp#结果文件)。字段含义见 [命令审计](/reference/mcp#审计日志)。
+选择 **MCP** 组件后搜索命令片段、Client ID、outcome 或 `audit_id`。日志中的命令只保留前 200 个字符，完整命令在操作记录中；两处都不含输出。Project 端点的命令输出保存在该 Project 目录的 `runs/<audit_id>.txt` 中，见 [结果文件](/reference/mcp#结果文件)。字段含义见 [命令审计](/reference/mcp#审计日志)。
 
 <Callout title="日志包含敏感信息" type="warn">
-  任何已登录账号都能查看全部日志，包括来访 IP、登录用户名、客户端地址和 MCP `run` 的完整命令。可调低 `logging.bufferSize` 减少保留的条数，但 Logs 页面不能关闭，见 [Logs 包含敏感信息](/server/security#logs-包含敏感信息)。
+  任何已登录账号都能查看全部操作记录和服务器日志，包括来访 IP、客户端地址、AIR 请求开头和 MCP `run` 的完整命令。可调低 `logging.bufferSize` 减少保留的日志条数，但 Logs 页面不能关闭，见 [Logs 包含敏感信息](/server/security#logs-包含敏感信息)。
 </Callout>
