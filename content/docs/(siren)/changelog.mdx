@@ -13,10 +13,6 @@ export const DateTag = ({ children }) => (
 
 ## v2.59.0 <DateTag>2026-12-08</DateTag>
 
-### Breaking Change
-
-- AIR 全局默认值只有 `admin` 账号能修改，其他账号改为在 **Settings** 中维护自己的常用请求，见 [Settings](/webui#settings)
-
 ### New Features
 
 - Logs 页面新增操作记录，长期保存谁在何时对哪台主机、哪个 Project 或文件做了什么，包括 AIR 会话代用户执行的命令，可筛选并导出 CSV，见 [操作记录](/logs#操作记录)
@@ -24,6 +20,7 @@ export const DateTag = ({ children }) => (
 
 ### Improvement
 
+- AIR 全局默认值只有 `admin` 账号能修改，其他账号改为在 **Settings** 中维护自己的常用请求，见 [Settings](/webui#settings)
 - 服务器日志可以按 Project 和时间范围过滤，连续相同的记录合并为一行，客户端日志按其自身级别显示，见 [服务器日志](/logs#服务器日志)
 - 成功的 WebUI 修改请求和 `mcp.run.requested` 改为 Debug 级日志，日志中的命令只保留前 200 个字符，完整命令见操作记录，见 [审计日志](/reference/mcp#审计日志)
 - Allow access 和 MCP `allow` 只放行服务端回连端口，不再放行全部 TCP 端口，见 [Allow access](/onboard/egress#allow-access)
