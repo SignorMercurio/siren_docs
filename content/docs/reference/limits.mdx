@@ -5,7 +5,7 @@ icon: Gauge
 verifiedAgainst: v2.59.0
 dossierVerifiedAgainst: 521bf0f
 sources:
-  - internal/server/webui/clients.go
+  - internal/server/core/http_clients.go
   - internal/server/core/project_names.go
   - internal/protocol/fs.go
   - internal/client/files.go
@@ -29,14 +29,14 @@ sources:
   - internal/server/shell/shell.go
   - internal/server/shell/http.go
   - internal/server/recon/operation.go
-  - internal/utils/utils.go
-  - internal/utils/oss.go
-  - internal/recon/func.go
+  - internal/cmdexec/cmdexec.go
+  - cmd/client/oss.go
+  - internal/client/recon/func.go
   - internal/reconartifact/schema.go
-  - internal/recon/hunt_files.go
-  - internal/recon/content_patterns.go
-  - internal/recon/supplychain.go
-  - internal/recon/activity.go
+  - internal/client/recon/hunt_files.go
+  - internal/client/recon/content_patterns.go
+  - internal/client/recon/supplychain.go
+  - internal/client/recon/activity.go
   - internal/server/webui/frontend/src/features/clients/provisioningActions.ts
   - internal/server/deploy/http.go
   - internal/server/egress/http.go

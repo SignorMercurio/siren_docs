@@ -9,11 +9,10 @@ sources:
   - internal/server/webui/frontend/src/features/clients/ClientsTable.tsx
   - internal/server/webui/frontend/src/features/air/AIRToolResults.tsx
   - internal/server/webui/frontend/src/app/App.tsx
-  - internal/server/webui/process.go
-  - internal/server/webui_process_bridge.go
+  - internal/server/core/http_process.go
   - internal/server/core/info_requests.go
   - internal/client/handler.go
-  - internal/info
+  - internal/client/info
 ---
 
 进程分析无需打开 Shell，即可查看 Linux 客户端上某个进程的父进程链、资源占用、命令行、可执行文件、网络连接、容器和 systemd 服务线索，并标出常见可疑特征。仅支持 Linux 客户端；结果只显示在当前浏览器页面，不写入 Artifacts。
