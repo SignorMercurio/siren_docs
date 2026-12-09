@@ -2,7 +2,7 @@
 title: Project 范围
 description: 按事件隔离客户端、AIR 会话和证据目录
 icon: FolderKanban
-verifiedAgainst: v2.59.0
+verifiedAgainst: v2.60.0
 sources:
   - internal/server/core/projects.go
   - internal/server/core/project_names.go
@@ -117,7 +117,7 @@ Projects 页是按状态分列的看板，四列依次是 **Responding**（处�
 ### 部署时自动归属
 
 - 在 Project 视图中用 **Deploy SIREN** 部署，客户端上线后自动归属当前 Project；在 Global 中部署不分配 Project，已有归属不变。
-- 部署不会把客户端从另一个 Project 迁走。服务端已记录实例属于其他 Project 时，整批部署在修改云资源前被拒绝，报 `deployment target belongs to another project`；上线后才发现属于其他 Project 时保持原归属，该目标标记为 `Deployment project assignment refused; verify ownership manually`。需要转移时回到 Global 手动改。
+- 部署不会把客户端从另一个 Project 迁走。服务端已记录实例属于其他 Project 时，整批部署在修改云资源前被拒绝，报 `deployment target belongs to another project`；上线后才发现属于其他 Project 时保持原归属，该目标标记为 `Deployment project assignment refused; verify ownership manually`。需要转移时回到 Global 手动改。[清理](/cleanup)过的主机不受这条限制，清理完成后服务端已解除它的归属。
 - 通过 `/mcp/project/<id>` 调用 MCP `deploy` 时，客户端归属该 Project。
 
 ## Project 视图下各页的变化

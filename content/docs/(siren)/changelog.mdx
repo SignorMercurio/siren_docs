@@ -11,6 +11,16 @@ export const DateTag = ({ children }) => (
   </span>
 );
 
+## v2.60.0 <DateTag>2026-12-09</DateTag>
+
+### Improvement
+
+- 清理后的出站恢复先撤销 SIREN 添加的出站规则，专用安全组里有其他人添加的规则时保留该组和实例的关联，这些规则继续生效，见 [出站恢复](/cleanup#出站恢复)
+
+### Bug Fixes
+
+- 清理过的主机可以重新部署到其他 Project，不再因为旧的 Project 归属被拒绝，见 [清理范围](/cleanup#清理范围)
+
 ## v2.59.0 <DateTag>2026-12-08</DateTag>
 
 ### New Features
