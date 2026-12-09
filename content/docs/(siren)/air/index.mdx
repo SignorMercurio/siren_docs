@@ -4,20 +4,20 @@ description: 在 WebUI 中让 Claude Code 或 Pi 通过 SIREN 排查在线主机
 icon: Brain
 verifiedAgainst: v2.59.0
 sources:
-  - internal/server/air/air_runtime.go
+  - internal/server/air/runtime.go
   - internal/server/webui/frontend/src/features/air/AIRPage.tsx
   - internal/server/webui/frontend/src/features/air/AIRRequests.tsx
   - internal/server/webui/frontend/src/features/air/AIRToolResults.tsx
   - internal/server/air/air.go
-  - internal/server/air/air_mcp.go
-  - internal/server/air/air_mcp_auth.go
+  - internal/server/air/mcp.go
+  - internal/server/air/mcp_auth.go
   - internal/server/air/agent_session_registry.go
   - internal/server/mcpkit/session.go
-  - internal/server/mcpkit/mcp_tooling.go
-  - internal/server/deploy/mcp_deploy.go
+  - internal/server/mcpkit/tooling.go
+  - internal/server/deploy/mcp.go
   - internal/server/run/mcp_evidence.go
-  - internal/server/run/mcp_run_file.go
-  - internal/server/casework/mcp_case.go
+  - internal/server/run/mcp_file.go
+  - internal/server/casework/mcp.go
   - internal/server/run/mcp_command_policy.go
   - internal/server/air/mcp_delegate.go
   - internal/server/deploy/mcp_provisioning.go

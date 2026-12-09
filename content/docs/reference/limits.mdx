@@ -5,7 +5,7 @@ icon: Gauge
 verifiedAgainst: v2.59.0
 dossierVerifiedAgainst: 521bf0f
 sources:
-  - internal/server/webui/webui_clients.go
+  - internal/server/webui/clients.go
   - internal/server/core/project_names.go
   - internal/protocol/fs.go
   - internal/client/files.go
@@ -13,9 +13,9 @@ sources:
   - internal/server/hostfiles/client_files.go
   - internal/protocol/protocol.go
   - internal/server/core/handler.go
-  - internal/server/artifacts/artifact_resolver.go
-  - internal/server/artifacts/http_artifacts.go
-  - internal/server/artifacts/artifact_dossier.go
+  - internal/server/artifacts/resolver.go
+  - internal/server/artifacts/http_files.go
+  - internal/server/artifacts/dossier.go
   - internal/server/artifacts/http_reports.go
   - internal/server/artifacts/report_history.go
   - dossier:src/delivery-check.js
@@ -28,7 +28,7 @@ sources:
   - internal/server/webui/frontend/src/features/investigations/InvestigationsPage.tsx
   - internal/server/shell/shell.go
   - internal/server/shell/http.go
-  - internal/server/recon/recon_operation.go
+  - internal/server/recon/operation.go
   - internal/utils/utils.go
   - internal/utils/oss.go
   - internal/recon/func.go
@@ -40,19 +40,19 @@ sources:
   - internal/server/webui/frontend/src/features/clients/provisioningActions.ts
   - internal/server/deploy/http.go
   - internal/server/egress/http.go
-  - internal/server/deploy/deploy_batch.go
+  - internal/server/deploy/batch.go
   - internal/egressprobe/probe.go
   - internal/server/deploy/deployment_discovery.go
   - internal/server/deploy/deployment_manager.go
   - internal/server/egress/egress.go
-  - internal/server/egress/egress_store.go
+  - internal/server/egress/store.go
   - internal/client/cleanup.go
   - internal/server/clean/cleanup_history.go
   - internal/server/air/agent_session_registry.go
-  - internal/server/air/air_delegate.go
+  - internal/server/air/delegate.go
   - internal/server/core/client_session.go
   - internal/server/webui/frontend/src/lib/imagePaste.ts
-  - internal/server/air/http_air.go
+  - internal/server/air/http_stream.go
   - internal/server/webui/frontend/src/lib/reconnectBudget.ts
   - internal/server/webui/frontend/src/features/air/useAgentSessions.ts
   - internal/server/webui/frontend/src/features/air/toolResults.ts
@@ -64,25 +64,25 @@ sources:
   - internal/protocol/run.go
   - internal/server/run/run.go
   - internal/client/run.go
-  - internal/server/run/mcp_run_results.go
-  - internal/server/run/mcp_run_file.go
-  - internal/server/casework/mcp_case.go
-  - internal/server/casework/case_store.go
+  - internal/server/run/mcp_results.go
+  - internal/server/run/mcp_file.go
+  - internal/server/casework/mcp.go
+  - internal/server/casework/store.go
   - internal/client/session_dispatch.go
-  - internal/server/run/mcp_run_batch.go
+  - internal/server/run/mcp_batch.go
   - internal/server/run/mcp_evidence.go
   - internal/server/mcpkit/session.go
-  - internal/server/mcpkit/mcp_tooling.go
-  - internal/server/mcpkit/mcp_auth.go
+  - internal/server/mcpkit/tooling.go
+  - internal/server/mcpkit/auth.go
   - internal/server/webui/auth.go
   - cmd/server/root.go
   - internal/server/webui/frontend/src/features/logs/useServerLogs.ts
   - internal/server/webui/frontend/src/features/logs/useAudit.ts
   - internal/server/webui/frontend/src/features/logs/logQuery.ts
   - internal/client/client.go
-  - internal/server/air/http_air_usage.go
-  - internal/server/air/air_usage.go
-  - internal/server/air/air_settings.go
+  - internal/server/air/http_usage.go
+  - internal/server/air/usage.go
+  - internal/server/air/settings.go
   - internal/server/cloud/console_browser.go
   - internal/server/cloud/aliyun_keys.go
 ---
