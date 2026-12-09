@@ -11,15 +11,15 @@ sources:
   - internal/server/webui/frontend/src/features/files/FilePreview.tsx
   - internal/server/webui/frontend/src/features/files/FileDropUpload.tsx
   - internal/server/webui/frontend/src/features/clients/ClientsTable.tsx
-  - internal/server/webui/webui_client_files.go
-  - internal/server/webui/types_files.go
-  - internal/server/webui_client_files_bridge.go
-  - internal/server/client_files.go
+  - internal/server/hostfiles/http.go
+  - internal/server/webui/files.go
+  - internal/server/hostfiles/client_file_routes.go
+  - internal/server/hostfiles/client_files.go
   - internal/protocol/fs.go
   - internal/client/files.go
   - internal/client/files_*.go
-  - internal/server/client.go
-  - internal/server/handler.go
+  - internal/server/core/client.go
+  - internal/server/core/handler.go
   - cmd/client/upload.go
   - internal/utils/oss.go
   - config/config_unix.yaml

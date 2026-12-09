@@ -4,9 +4,9 @@ description: AIR GUI 会话如何为结论标注证据来源、保存原始材�
 icon: FileCheck
 verifiedAgainst: v2.59.0
 sources:
-  - internal/server/air_runtime.go
-  - internal/server/air_gui_evidence.go
-  - internal/server/mcp_evidence.go
+  - internal/server/air/air_runtime.go
+  - internal/server/air/air_gui_evidence.go
+  - internal/server/run/mcp_evidence.go
   - internal/server/webui/frontend/src/features/air/evidence.ts
   - internal/server/webui/frontend/src/features/air/AIREvidenceExcerpt.tsx
   - internal/server/webui/frontend/src/lib/footnotes.ts
@@ -15,7 +15,7 @@ sources:
   - internal/server/webui/frontend/src/features/files/FilePreview.tsx
   - internal/server/webui/frontend/src/features/air/toolResults.ts
   - internal/server/webui/frontend/src/features/air/transcriptExport.ts
-  - internal/server/projects.go
+  - internal/server/core/projects.go
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";

@@ -7,24 +7,25 @@ sources:
   - config/server_config.yaml
   - cmd/server/root.go
   - internal/logstore/logstore.go
-  - internal/server/recon_operation.go
+  - internal/server/recon/recon_operation.go
   - internal/utils/utils.go
-  - internal/server/egress.go
-  - internal/server/deployment_discovery.go
-  - internal/server/mcp.go
-  - internal/server/mcp_run.go
+  - internal/server/egress/egress.go
+  - internal/server/deploy/deployment_discovery.go
+  - internal/server/mcpkit/session.go
+  - internal/server/mcpkit/mcp_tooling.go
+  - internal/server/run/mcp_run.go
   - internal/protocol/run.go
-  - internal/server/mcp_auth.go
-  - internal/server/air.go
-  - internal/server/agent_terminal.go
-  - internal/server/agent_session_registry.go
-  - internal/server/air_terminal_cmd.go
-  - internal/server/air_pi_config.go
-  - internal/server/air_mcp.go
-  - internal/server/air_history.go
-  - internal/server/air_usage_report.go
-  - internal/server/air_settings_extensions.go
-  - internal/server/console_browser.go
+  - internal/server/mcpkit/mcp_auth.go
+  - internal/server/air/air.go
+  - internal/server/air/agent_terminal.go
+  - internal/server/air/agent_session_registry.go
+  - internal/server/air/air_terminal_cmd.go
+  - internal/server/air/air_pi_config.go
+  - internal/server/air/air_mcp.go
+  - internal/server/air/air_history.go
+  - internal/server/air/air_usage_report.go
+  - internal/server/air/air_settings_extensions.go
+  - internal/server/cloud/console_browser.go
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";

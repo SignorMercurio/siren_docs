@@ -4,11 +4,11 @@ description: 升级服务端和客户端、支持的平台、升级后要核对�
 icon: CircleFadingArrowUp
 verifiedAgainst: v2.59.0
 sources:
-  - internal/server/air_settings.go
-  - internal/server/case_store.go
-  - internal/server/report_history.go
-  - internal/server/aliyun_keys.go
-  - internal/server/console_browser.go
+  - internal/server/air/air_settings.go
+  - internal/server/casework/case_store.go
+  - internal/server/artifacts/report_history.go
+  - internal/server/cloud/aliyun_keys.go
+  - internal/server/cloud/console_browser.go
   - internal/auth/sessions.go
   - internal/auth/store.go
   - internal/upgrade/
@@ -21,11 +21,11 @@ sources:
   - scripts/release/release.go
   - internal/client/client.go
   - internal/server/server.go
-  - internal/server/mcp_auth.go
-  - internal/server/egress.go
+  - internal/server/mcpkit/mcp_auth.go
+  - internal/server/egress/egress.go
   - internal/recon/profile.go
   - internal/server/app.go
-  - internal/server/handler.go
+  - internal/server/core/handler.go
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";

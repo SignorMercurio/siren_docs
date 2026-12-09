@@ -13,22 +13,23 @@ sources:
   - internal/server/webui/frontend/src/features/files/FileDropUpload.tsx
   - internal/server/webui/frontend/src/lib/api.ts
   - internal/server/webui/frontend/src/lib/router.ts
-  - internal/server/webui/webui_artifacts.go
+  - internal/server/artifacts/http_artifacts.go
   - internal/server/webui/http_helpers.go
   - internal/server/webui/frontend/src/lib/download.ts
   - internal/server/webui/frontend/src/app/App.tsx
-  - internal/server/webui/path_helpers.go
-  - internal/server/artifact_resolver.go
-  - internal/server/artifact_mutations.go
-  - internal/server/artifact_rename_*.go
-  - internal/server/mcp_run_file.go
+  - internal/server/artifacts/http.go
+  - internal/server/webui/files.go
+  - internal/server/artifacts/artifact_resolver.go
+  - internal/server/artifacts/artifact_mutations.go
+  - internal/server/artifacts/artifact_rename_*.go
+  - internal/server/run/mcp_run_file.go
   - internal/server/app.go
-  - internal/server/handler.go
-  - internal/server/handler_recon.go
-  - internal/server/cloud_operations.go
+  - internal/server/core/handler.go
+  - internal/server/recon/handler_recon.go
+  - internal/server/cloud/cloud_operations.go
   - internal/server/webui/webui_dossier.go
-  - internal/server/webui/webui_reports.go
-  - internal/server/air_runtime.go
+  - internal/server/artifacts/http_reports.go
+  - internal/server/air/air_runtime.go
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";

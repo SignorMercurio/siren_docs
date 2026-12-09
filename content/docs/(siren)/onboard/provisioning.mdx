@@ -6,17 +6,17 @@ verifiedAgainst: v2.59.0
 sources:
   - internal/server/webui/frontend/src/features/clients/Provisioning.tsx
   - internal/server/webui/frontend/src/features/clients/ConnectCommand.tsx
-  - internal/server/cloud_operations.go
+  - internal/server/deploy/deploy_core.go
   - internal/server/webui/frontend/src/features/clients/provisioningActions.ts
   - internal/server/webui/frontend/src/features/clients/ClientsPage.tsx
   - internal/server/webui/frontend/src/features/clients/deploymentActivity.ts
-  - internal/server/deploy_batch.go
-  - internal/server/deployment_manager.go
-  - internal/server/deployment_matching.go
-  - internal/server/deployment_discovery.go
-  - internal/server/deployment_history.go
-  - internal/server/webui/webui_soar.go
-  - internal/server/webui/types_soar.go
+  - internal/server/deploy/deploy_batch.go
+  - internal/server/deploy/deployment_manager.go
+  - internal/server/deploy/deployment_matching.go
+  - internal/server/deploy/deployment_discovery.go
+  - internal/server/deploy/deployment_history.go
+  - internal/server/deploy/http.go
+  - internal/server/egress/http.go
   - internal/egressprobe/
   - scripts/soar/assistant_deploy_siren.py
   - scripts/install/get_siren.sh

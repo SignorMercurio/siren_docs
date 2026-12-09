@@ -5,17 +5,17 @@ icon: ArrowRightFromLine
 verifiedAgainst: v2.59.0
 sources:
   - internal/server/webui/frontend/src/features/clients/Provisioning.tsx
-  - internal/server/cloud_operations.go
-  - internal/server/egress.go
-  - internal/server/egress_manager.go
-  - internal/server/egress_cloud.go
-  - internal/server/egress_snapshot.go
-  - internal/server/egress_store.go
-  - internal/server/webui/webui_soar.go
+  - internal/server/deploy/deploy_core.go
+  - internal/server/egress/egress.go
+  - internal/server/egress/egress_manager.go
+  - internal/server/egress/egress_cloud.go
+  - internal/server/egress/egress_snapshot.go
+  - internal/server/egress/egress_store.go
+  - internal/server/egress/http.go
   - config/server_config.yaml
   - cmd/client/probe_egress.go
   - internal/egressprobe/
-  - internal/server/mcp_provisioning.go
+  - internal/server/deploy/mcp_provisioning.go
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";

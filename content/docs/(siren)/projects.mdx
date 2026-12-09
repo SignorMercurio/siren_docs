@@ -4,14 +4,14 @@ description: 按事件隔离客户端、AIR 会话和证据目录
 icon: FolderKanban
 verifiedAgainst: v2.59.0
 sources:
-  - internal/server/projects.go
-  - internal/server/project_names.go
-  - internal/server/project_storage.go
-  - internal/server/handler_recon.go
-  - internal/server/handler.go
+  - internal/server/core/projects.go
+  - internal/server/core/project_names.go
+  - internal/server/core/project_storage.go
+  - internal/server/recon/handler_recon.go
+  - internal/server/core/handler.go
   - internal/server/app.go
-  - internal/server/mcp_http.go
-  - internal/server/air_runtime.go
+  - internal/server/mcpkit/mcp_http.go
+  - internal/server/air/air_runtime.go
   - cmd/server/root.go
   - internal/server/webui/webui_projects.go
   - internal/server/webui/frontend/src/features/projects/ProjectsPage.tsx
@@ -26,8 +26,8 @@ sources:
   - internal/server/webui/frontend/src/features/usage/UsagePage.tsx
   - internal/server/webui/frontend/src/app/App.tsx
   - internal/server/webui/frontend/src/features/case/CaseBoardPage.tsx
-  - internal/server/case_store.go
-  - internal/server/aliyun_keys.go
+  - internal/server/casework/case_store.go
+  - internal/server/cloud/aliyun_keys.go
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
