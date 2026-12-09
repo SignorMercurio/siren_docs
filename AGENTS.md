@@ -2,7 +2,7 @@
 
 This repository contains the official SIREN documentation site.
 
-`AGENTS.md` is canonical; keep `CLAUDE.md` as a relative symlink to it.
+Do not add a `CLAUDE.md`; Claude Code reads `AGENTS.md` directly.
 
 After MDX or TypeScript-facing documentation changes, run the non-standard
 typecheck command `npm run types:check`.
