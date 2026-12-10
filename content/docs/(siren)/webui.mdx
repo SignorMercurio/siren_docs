@@ -7,6 +7,9 @@ sources:
   - internal/server/webui/frontend/src/app/nav.ts
   - internal/server/webui/frontend/src/app/Sidebar.tsx
   - internal/server/webui/frontend/src/app/sidebarShortcut.ts
+  - internal/server/webui/frontend/src/app/CommandPalette.tsx
+  - internal/server/webui/frontend/src/app/paletteModel.ts
+  - internal/server/webui/frontend/src/app/Toast.tsx
   - internal/server/webui/frontend/src/app/projectMenu.ts
   - internal/server/webui/frontend/src/app/projectScope.ts
   - internal/server/webui/frontend/src/lib/router.ts
@@ -36,8 +39,9 @@ Web 控制台是使用 SIREN 的主要方式，浏览器直接访问 `https://<S
 | **Evidence** | [Artifacts](/artifacts)、[Reports](/reports) | 服务端证据目录；当前范围内的 Dossier 应急报告 |
 | **System** | [Projects](/projects)、[Usage](/usage)、[Logs](/logs) | 新建和管理 Project；AI 用量与费用统计；操作记录与服务端运行日志 |
 
-导航之外还有两个入口：
+导航之外还有三个入口：
 
+- **Search**：侧栏顶部，按名称到达客户端、Project、页面和命令，见 [搜索与命令](#搜索与命令)。
 - **范围菜单**：侧栏顶部的 **Project scope**，在 Global 和各 Project 视图之间切换，见 [范围菜单](#范围菜单)。
 - **账号菜单**：侧栏左下角，显示当前账号的显示名称（没有时显示用户名），提供 [Settings](#settings)、本文档（**Docs**）、问题反馈（**Feedback**）和退出登录。
 
@@ -45,9 +49,39 @@ Web 控制台是使用 SIREN 的主要方式，浏览器直接访问 `https://<S
 
 本文档统一使用英文界面的名称，中文界面的对应名称见 [界面语言](#界面语言)。
 
+## 搜索与命令
+
+点击侧栏的 **Search** 打开搜索面板。在桌面浏览器中，也可以在任意页面按 `⌘K`（Windows 和 Linux 上为 `Ctrl+K`）打开，再按一次关闭。`Ctrl+K` 在焦点位于输入框或终端时不生效，`⌘K` 在任何位置都生效。
+
+面板按分组列出结果，用方向键选择，按 Enter 执行：
+
+| 分组 | 内容 |
+| --- | --- |
+| **Open sessions** | 已打开的 Shell 和 AIR 会话 |
+| **Clients** | 当前范围的客户端，可以按编号、备注、实例 ID、主机名、IP 和 Project 名称搜索 |
+| **Switch project** | Global 和各 Project |
+| **Go to** | 各页面 |
+| **Commands** | **Copy link to this view**（复制当前视图的链接）、折叠或展开侧栏、**Docs** 和 **Sign out** |
+
+选中一个客户端后，面板列出对它的操作：**Open shell**、**Start Agentic IR**、**Browse host files**、**Run Recon** 和 **Analyze processes**（只有 Linux 客户端）。输入框为空时按 Backspace 返回全部结果。
+
+不输入搜索词时，当前范围的客户端不超过 6 个才会列出；更多时输入关键词查找。
+
+## 撤销
+
+以下操作完成后，右下角的通知带 **Undo** 按钮，8 秒内可以撤销：
+
+- 关闭 Shell 标签，见 [会话何时保持、何时结束](/shells#会话何时保持何时结束)。
+- 在 Artifacts 中移动文件或目录。
+- 修改客户端所属的 Project。
+- 在 Projects 页把 Project 移到另一个状态。
+- 移除进程分析结果。
+
+在桌面浏览器中，按 `⌘Z`（Windows 和 Linux 上为 `Ctrl+Z`）撤销最近一项。焦点在输入框或终端中时，这个快捷键不生效。鼠标停在通知上时，通知不会消失。
+
 ## 范围菜单
 
-点击侧栏顶部的 **Project scope** 打开范围菜单。在桌面浏览器中，也可以在任意页面按 `⌘K`（Windows 和 Linux 上为 `Ctrl+K`）打开。焦点在输入框或终端中时，这个快捷键不生效。
+点击侧栏顶部的 **Project scope** 打开范围菜单。
 
 菜单顶部是 **Search projects** 搜索框，打开菜单后可以直接输入：
 
@@ -113,6 +147,7 @@ WebUI 提供简体中文和英文两种界面语言。首次打开时界面跟�
 | **Evidence**（证据） | Artifacts → 项目文件、Reports → 报告 |
 | **System**（系统） | Projects → 项目、Usage → 用量、Logs → 日志 |
 | Clients 页 | Provisioning → 部署与放行 |
+| 搜索面板 | Search → 搜索、Open sessions → 打开的会话、Switch project → 切换项目、Go to → 前往、Commands → 命令、Undo → 撤销 |
 | 范围菜单 | Project scope → 项目范围、Search projects → 搜索项目、Global → 全局、Recent → 最近、In progress → 进行中、No matching projects → 没有匹配的项目、Manage projects → 管理项目 |
 | 账号菜单 | Settings → 设置、Docs → 文档、Feedback → 反馈 |
 | Settings 标签 | Personal → 个人、MCP & Skills → MCP 与技能、Server → 服务器 |
