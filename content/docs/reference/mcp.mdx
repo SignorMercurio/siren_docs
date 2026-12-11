@@ -221,13 +221,13 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 | `dimension` | `lead`、`entry`、`credentials`、`execution_persistence`、`lateral_assets`、`impact_data`、`response_status`；新建时必填 |
 | `owner` | 负责这一项的角色：`lead`、`entry`、`host`、`cloud`，不传表示 `lead`。[`delegate`](#delegate) 按它决定 worker 的角色。worker 只能改分给自己的那一项，它新建的项归 `lead`；worker 不能写 `summary` |
 | `state` | `open`、`confirmed`、`refuted`、`gap`、`blocked`，默认 `open` |
-| `entities` | 已有实体的 `id`，或新实体的 `kind` 和 `value`。`kind` 为 `host`、`ip`、`domain`、`identity`、`file`、`resource`；`host` 的 `value` 是一台主机：本 Project 的在线客户端，写法同 `run` 的 `client_id`（Client ID、Instance ID、主机名或内网 IP）；没有接入 SIREN 的主机写一个实例 ID、IP 或主机名。文件路径、本机账号、本机资源可以加 `host`，值是它所在主机，写法相同：同一路径或账号在两台主机上是两个实体，Case Board 显示为 `主机名:路径`。文件哈希、IP 和域名不能加 `host` |
+| `entities` | 已有实体的 `id`，或新实体的 `kind` 和 `value`。`kind` 为 `host`、`ip`、`domain`、`identity`、`file`、`resource`；`host` 的 `value` 是一台主机：本 Project 的在线客户端，写法同 `run` 的 `client_id`（Client ID、Instance ID、主机名或内网 IP）；没有接入 SIREN 的主机写一个实例 ID、IP 或主机名。文件路径、本机账号、本机资源可以加 `host`，值是它所在主机，写法相同：同一路径或账号在两台主机上是两个实体，Case Board 显示为 `主机名:路径`。文件哈希、IP 和域名加了 `host` 时忽略它 |
 | `evidence` | 证据列表，见下文 |
 | `remove_entities`、`remove_evidence` | 先从列表移除的实体、证据编号 |
 | `answer` | 证据查实的内容，Case Board 显示为发现。`confirmed`、`refuted`、`gap` 必填 |
 | `next_action` | 一个具体的下一步，Case Board 显示在 Next steps。`open`、`blocked` 必填，`blocked` 写明谁要提供什么；排查项关闭时清空 |
 
-`entities`、`evidence` 追加到已有列表。`summary`、`answer`、`next_action` 分别最多 200、120、80 个字符，其他文本字段最长 2,000 字节，列表最多 50 条。部分状态有必填内容：
+`entities`、`evidence` 追加到已有列表。`summary`、`answer`、`next_action` 的上限分别是 200、120、80 个字符，SIREN 接受超出四分之一以内的文本，再长就拒绝。其他文本字段最长 2,000 字节，列表最多 50 条。部分状态有必填内容：
 
 | 状态 | 必须提供 |
 | --- | --- |
@@ -239,7 +239,7 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 
 - `id`：复用已有证据，如 `CE01`。
 - `audit_id` 加 `label`（可选 `stream`）：SIREN 从结果文件把输出原样保存到 `evidence/`，规则同 [`save_evidence`](#save_evidence)，重复提交不会报错。
-- `path`：`evidence/` 下的文件，可带行号，如 `evidence/<文件>#L12-L30`。文件头记录的 SHA-256 与正文不符时拒绝。
+- `path`：`evidence/` 下的文件，可带行号，如 `evidence/<文件>#L12-L30`。只写文件名时，SIREN 在 `evidence/` 下找它。结束行超出文件末尾时，SIREN 截到最后一行。文件头记录的 SHA-256 与正文不符时拒绝。
 
 `events` 记录攻击时间线，每次最多 50 条，不传 `id` 时新建。除 `clock_note`、`reason`、`attack`、`entities`、`evidence`、`items` 外，新建时都要提供。事件不能删除，`entities`、`evidence`、`remove_entities`、`remove_evidence` 的写法同 `items`，`attack` 和 `items` 传入时整体替换：
 
