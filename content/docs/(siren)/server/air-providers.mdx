@@ -185,8 +185,8 @@ Client 和 Account 入口用模板生成种子 prompt，Ask 入口直接发送�
 
 <Callout title="SIREN 只做这些" type="info">
   - 用 `cliPath` 和 `args` 启动 CLI，为所有入口注入当前范围的 SIREN MCP 和会话凭证，并按入口加入种子 prompt 或要继续的会话 ID。
-  - 加入新建表单中选的模型，以及 [Settings](/webui#settings) 中设置的 AIR 默认模型、推理强度和附加指令；附加指令排在 CLI 已配置的指令之后。
-  - 服务端配置了控制台 Mac 或安装了 aliyun CLI 时，让会话中的 `opencli` 和 `aliyun` 只使用当前 Project 的 [云访问](/consoles) 配置，并在附加指令后说明用法。
+  - 加入新建表单中选的模型，以及 [Settings](/webui#settings) 中设置的 AIR 默认模型和推理强度。
+  - 服务端配置了控制台 Mac 或安装了 aliyun CLI 时，让会话中的 `opencli` 和 `aliyun` 只使用当前 Project 的 [云访问](/consoles) 配置，并在 CLI 已配置的追加提示后说明用法。
   - 启动 Pi 时把 `SIREN_ORDER_UID` 设为当前 Project 的客户 UID。
   - GUI 只展示 Provider 主动返回的审批和提问；“本会话允许”不写入 CLI 的用户级配置。
   - 不修改 Claude Code 的全局设置，也不替它跳过权限确认。

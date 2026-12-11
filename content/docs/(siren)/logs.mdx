@@ -117,7 +117,7 @@ SIREN 不写日志文件；长期留存见 [日志格式与留存](/reference/se
 | MCP 命令执行 | `mcp.run.requested`、`mcp.run.finished` | `audit_id`、`command`、`client_id`、`outcome`、`session_id` |
 | 云控制台操作 | `console.view.started`、`console.view.ended` | `user`、`profile`、`duration_ms` |
 | Project AccessKey | `aliyun.key.added`、`aliyun.key.removed` | `project`、`name` |
-| AIR 全局默认值 | `air.settings.updated` | `user`、`revision`、各 Provider 的模型和 effort、附加指令字节数 `instructions_bytes`、常用请求数 `prompts` |
+| AIR 全局默认值 | `air.settings.updated` | `user`、`revision`、各 Provider 的模型和 effort、常用请求数 `prompts` |
 | WebUI 请求 | `webui.request.completed` | `request_id`、`user`、`route`、`status` |
 
 Shell 会话只记录谁在何时对哪台客户端打开、持续多久，不记录输入和输出。
