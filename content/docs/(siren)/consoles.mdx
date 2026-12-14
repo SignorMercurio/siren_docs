@@ -2,7 +2,7 @@
 title: 云访问
 description: 在 Cloud Access 页面为 Project 管理客户云控制台的独立浏览器和阿里云 AccessKey，以及 AIR 如何使用它们
 icon: AppWindow
-verifiedAgainst: v2.60.0
+verifiedAgainst: v2.61.0
 sources:
   - internal/server/webui/frontend/src/features/consoles/ConsolesPage.tsx
   - internal/server/webui/frontend/src/features/consoles/ConsoleViewer.tsx
@@ -125,10 +125,12 @@ RAM 用户没有 MFA 时，控制台会在密码之后提示绑定 MFA，SIREN �
 
 ## AIR 如何使用
 
+AIR 查询阿里云控制台时先用 opencli 的阿里云适配器（如 `opencli aliyun-sls query`），它们直接调用控制台接口；只有适配器覆盖不到的问题才操作页面。国际站（alibabacloud.com）账号同样适用，SLS、WAF、云防火墙、ACK 审计、云安全中心、操作审计和 ECS 适配器会自动切到国际站。
+
 AIR 会话中的 opencli 用浏览器名称标出当前 Project 的浏览器。`opencli profile list` 会列出控制台 Mac 上所有已连接的浏览器，只有带名称（alias）的属于当前 Project，AIR 只使用这些浏览器：
 
 - **只有一个浏览器**：opencli 命令默认使用它，不需要指定。
-- **有多个浏览器**：AIR 在每条命令中用 `--profile <名称>` 指定浏览器。
+- **有多个浏览器**：AIR 在每条命令中紧跟 `opencli` 写 `--profile <名称>` 指定浏览器，如 `opencli --profile <名称> aliyun-sls query ...`。
 - **会话启动后才添加或删除**：不需要重启会话，下一条 opencli 命令就会使用新的浏览器列表。
 
 <Callout type="warn">

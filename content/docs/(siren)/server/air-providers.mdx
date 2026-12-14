@@ -2,7 +2,7 @@
 title: 准备 AIR Provider
 description: 在服务端安装并登录 Claude Code 或 Pi，供 WebUI 启动 Agentic IR 会话
 icon: Bot
-verifiedAgainst: v2.60.0
+verifiedAgainst: v2.61.0
 sources:
   - config/server_config.yaml
   - cmd/server/root.go
@@ -201,7 +201,7 @@ Client 和 Account 入口用模板生成种子 prompt，Ask 入口直接发送�
 
 - `webui.publicURL is required for AIR MCP`：未设置 `webui.publicURL`，见 [前置条件与凭证](/server/prerequisites)。
 - `agent session limit reached (N)`：已达 `air.maxSessions`，先在 **Running** 中停止不用的会话。
-- `project ... has no order UID`：当前 Project 没有客户 UID，Pi 不能启动。在 Projects 页的卡片上填写，见 [客户 UID](/projects#客户-uid)。
+- `project ... has no order UID`：当前 Project 没有客户 UID，Pi 不能启动。在 Projects 页填写，见 [客户 UID](/projects#客户-uid)。
 - CLI 自身的登录或认证错误：用 `siren_server` 的系统用户重新登录该 CLI。
 
 </Accordion>

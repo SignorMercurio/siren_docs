@@ -2,7 +2,7 @@
 title: MCP
 description: SIREN MCP 的端点、鉴权、工具参数、结果文件、命令黑名单与审计
 icon: Plug
-verifiedAgainst: v2.60.0
+verifiedAgainst: v2.61.0
 sources:
   - internal/server/mcpkit/session.go
   - internal/server/mcpkit/tooling.go
@@ -304,7 +304,7 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 | --- | --- |
 | `uid` | 拥有该实例的阿里云账号 UID |
 | `instance_id` | 目标 ECS 实例 ID |
-| `public_ip` | 可选，SIREN 无法自动发现目标出口 IP 时手动指定，必须是合法 IP |
+| `public_ip` | 可选，SIREN 无法自动发现目标出口 IP 时手动指定，必须是公网 IPv4 |
 
 `deploy` 与 WebUI 中 **Deploy SIREN** 的单目标部署流程相同：修改安全组放行、通过 SOAR 安装客户端，等客户端连接后才返回。前置条件见 [一键部署](/onboard/provisioning)。
 
@@ -321,7 +321,7 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 
 | 参数 | 说明 |
 | --- | --- |
-| `ip` | 要放行的客户端公网 IP，必须是合法 IP |
+| `ip` | 要放行的客户端公网 IPv4；私网、回环、链路本地、共享和保留地址报 `ip must be a public IPv4 address` |
 
 `allow` 与 WebUI 中 [Allow access](/onboard/egress#allow-access) 相同：在 SIREN 服务端安全组放行这个 IPv4 访问回连 TCP 端口。`deploy` 已经放行它验证过的回连 IP，不需要再调用 `allow`。
 

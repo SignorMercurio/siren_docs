@@ -2,7 +2,7 @@
 title: Project 范围
 description: 按事件隔离客户端、AIR 会话和证据目录
 icon: FolderKanban
-verifiedAgainst: v2.60.0
+verifiedAgainst: v2.61.0
 sources:
   - internal/server/core/projects.go
   - internal/server/core/project_names.go
@@ -79,28 +79,34 @@ Project 目录都建在 `webui.projectsBaseDir`（或启动参数 `--webui-proje
 
 ## 管理 Project
 
-![Projects 看板：Responding、Wrapping up、On hold、Done 四列，卡片显示名称、负责人和目录名](../../img/projects-board.png)
+![Projects 页：In progress、Done、RAVEN 三个列表，In progress 看板分 Responding、Wrapping up、On hold 三列，卡片显示名称、负责人、客户 UID、控制台浏览器和目录名](../../img/projects-board.png)
 
-Projects 页是按状态分列的看板，四列依次是 **Responding**（处置中）、**Wrapping up**（收尾中）、**On hold**（暂时挂起）、**Done**（已完成）。宽屏下四列并排，每列单独滚动，列头一直可见；窄屏下各列上下排列，整页滚动。
+Projects 页顶部的切换按钮分三个列表，各带 Project 数量：
 
-每张卡片显示 Project 名称、负责人、客户 UID、控制台浏览器和目录名。点击名称即切换到该 Project；点击控制台浏览器（未添加时显示 **No console profiles**）切换到该 Project 并打开 [Cloud Access](/consoles)；点击目录名切换到该 Project 并在 [Artifacts](/artifacts) 中打开它的目录。
+- **In progress**：按状态分列的看板，三列依次是 **Responding**（处置中）、**Wrapping up**（收尾中）、**On hold**（暂时挂起）。宽屏下三列并排，每列单独滚动，列头一直可见；窄屏下各列上下排列，整页滚动。
+- **Done**：状态为已完成的 Project，以表格列出，可在 **Status** 列改回其他状态。
+- **RAVEN**：Raven 为钉钉群自动创建的 Project，不论状态都以表格列出。没有这类 Project 时不显示。
 
-- **改状态**：把卡片拖到另一列。鼠标悬停或用键盘聚焦到卡片时还会出现状态下拉框，可直接选择；触屏设备上下拉框一直显示。
-- **负责人**：点击卡片上的负责人（未设置时显示 **No owner**）填写名字，最多 64 个字符，可从账号显示名称中选择；清空即取消负责人。负责人是自由文本，不关联 WebUI 账号，账号改名后不会跟着变。
-- **客户 UID**：点击卡片上的客户 UID（未设置时显示 **No customer UID**）修改，不能清空。
-- 状态、负责人和客户 UID 存在服务端，所有操作员看到的是同一块看板。
+三个列表都按最近修改排在前面。搜索框按名称、目录名、负责人和客户 UID 筛选；**Only mine** 只显示负责人等于当前账号显示名称的 Project。
 
-鼠标悬停在卡片上时显示三个按钮：
+每张卡片显示 Project 名称、负责人、客户 UID、控制台浏览器和目录名；表格行不显示控制台浏览器。点击名称即切换到该 Project；点击控制台浏览器（未添加时显示 **No console profiles**）切换到该 Project 并打开 [Cloud Access](/consoles)；点击目录名切换到该 Project 并在 [Artifacts](/artifacts) 中打开它的目录。
+
+- **改状态**：把卡片拖到另一列。鼠标悬停或用键盘聚焦到卡片时还会出现状态下拉框，可直接选择，选 **Done** 即移到 Done 表格；触屏设备上下拉框一直显示。
+- **负责人**：点击负责人（未设置时显示 **No owner**）填写名字，最多 64 个字符，可从账号显示名称中选择；清空即取消负责人。负责人是自由文本，不关联 WebUI 账号，账号改名后不会跟着变。
+- **客户 UID**：点击客户 UID（未设置时显示 **No customer UID**）修改，不能清空。
+- 状态、负责人和客户 UID 存在服务端，所有操作员看到的是同一组列表。
+
+鼠标悬停在卡片或表格行上时显示三个按钮：
 
 - **Copy workspace path**：复制目录绝对路径。
 - **Rename project**：只改显示名，目录不动。
-- **Delete project**：删除 Project 元数据、[Case Board](/air/case-board) 和 [AccessKey](/consoles#accesskey)，解除所有客户端归属，并停止这个 Project 中运行的 worker，目录和文件保留；删除当前 Project 后回到 Global。留下的目录不能再挂回新 Project，新建的 Project 总是另建带新编号的目录。Raven 为钉钉群自动创建的 Project 不能删除，见 [MCP 鉴权](/reference/mcp#鉴权)。
+- **Delete project**：删除 Project 元数据、[Case Board](/air/case-board) 和 [AccessKey](/consoles#accesskey)，解除所有客户端归属，并停止这个 Project 中运行的 worker，目录和文件保留；删除当前 Project 后回到 Global。留下的目录不能再挂回新 Project，新建的 Project 总是另建带新编号的目录。Raven 为钉钉群自动创建的 Project 也可以删除，该群下次请求时会再建一个新编号的 Project，见 [MCP 鉴权](/reference/mcp#鉴权)。
 
 ### 客户 UID
 
 阿里云百炼按 Project 的客户 UID 为 Pi 会话计费。SIREN 在启动 Pi 会话时读取当前 Project 的客户 UID。Claude Code 会话不使用客户 UID。
 
-- **没有客户 UID 时不能启动 Pi**：报 `project <名称> has no order UID; set it on the Projects page before starting Pi`。Raven 为钉钉群自动创建的 Project 没有客户 UID，在卡片上补填后即可启动。
+- **没有客户 UID 时不能启动 Pi**：报 `project <名称> has no order UID; set it on the Projects page before starting Pi`。Raven 为钉钉群自动创建的 Project 没有客户 UID，在 **RAVEN** 表格中补填后即可启动。
 - **修改只影响新会话**：运行中的 Pi 会话继续按启动时的 UID 计费；要让它改用新 UID，结束后重新开启会话。
 
 服务端的 Pi 配置也要支持按 Project 计费，见 [Pi](/server/air-providers#pi)。

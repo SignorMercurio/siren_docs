@@ -2,7 +2,7 @@
 title: 客户端文件
 description: 在 Host Files 页面浏览在线客户端的文件系统，预览、下载文件或目录，并向客户端上传文件
 icon: FolderOpen
-verifiedAgainst: v2.60.0
+verifiedAgainst: v2.61.0
 sources:
   - internal/server/webui/frontend/src/features/files/ClientFilesPage.tsx
   - internal/server/webui/frontend/src/features/files/FileBrowser.tsx
@@ -42,6 +42,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 - **Path**：输入路径后按 Enter 或点 **Open**，文件树改从该路径开始。留空表示 `.`，即客户端进程的工作目录，相对路径也相对于它。
 - 搜索框（**Search loaded folders...**）只在已载入的条目中按名称筛选，不搜索未展开的目录。
 - 隐藏文件照常显示。
+- 客户端断开时，文件树保留断开前的内容并提示列表已过时，不能预览或下载；重连后自动重新载入。
 
 每个目录最多列出 1,000 个条目，超出时显示 `Showing first 1000 entries`。截取按客户端读取顺序进行，省略的不一定是排序后的最后几项；完整内容请在 [Shell](/shells) 中用 `ls` 或 `find` 查看。
 

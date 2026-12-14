@@ -2,8 +2,8 @@
 title: 限制速查
 description: SIREN 的大小、数量和超时上限一览
 icon: Gauge
-verifiedAgainst: v2.60.0
-dossierVerifiedAgainst: 521bf0f
+verifiedAgainst: v2.61.0
+dossierVerifiedAgainst: 73a6c5d
 sources:
   - internal/server/core/http_clients.go
   - internal/server/core/project_names.go
@@ -213,6 +213,7 @@ Shell 没有空闲超时。
 | 会话空闲自动停止 | 48 小时没有浏览器打开且 Provider 没有新输出；`0` 或负数不自动停止 | `air.idleTimeoutHours` | [停止与结束](/air/sessions#停止与结束) |
 | 每个 Lead 同时运行的 worker | 6 个 | | [多 Agent 分工](/air/sessions#多-agent-分工) |
 | worker 回合 | 45 分钟，结束后会话关闭 | | [多 Agent 分工](/air/sessions#多-agent-分工) |
+| worker 回复转给 Lead | 前 1,500 个字符，超出时注明显示和全文的字符数 | | [多 Agent 分工](/air/sessions#多-agent-分工) |
 | 会话名称 | 80 个字符 | | [重命名会话](/air/sessions#重命名会话) |
 | Settings 中的 AIR 默认模型 | 128 个字符 | | [Settings](/webui#settings) |
 | Settings 中的常用请求 | 12 项；名称 24 个字符，文本 4 KiB | | [Settings](/webui#settings) |

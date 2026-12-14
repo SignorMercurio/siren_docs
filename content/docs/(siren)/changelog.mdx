@@ -11,6 +11,31 @@ export const DateTag = ({ children }) => (
   </span>
 );
 
+## v2.61.0 <DateTag>2026-12-14</DateTag>
+
+### Breaking Change
+
+- Settings 删除了 AIR 附加指令，升级后已保存的附加指令不再生效，需要的内容改写进 Provider 自身的配置，见 [Settings](/webui#settings)
+
+### New Features
+
+- 按 `⌘K`（Windows 和 Linux 上为 `Ctrl+K`）或点击侧栏的 **Search** 打开搜索面板，可直达会话、客户端及其操作、Project、页面和命令，见 [搜索与命令](/webui#搜索与命令)
+- 关闭 Shell、移动文件、修改客户端所属 Project、修改 Project 状态和移除进程分析结果后，可在 8 秒内撤销，关闭 Shell 不再弹出确认，见 [撤销](/webui#撤销)
+- Dossier 编辑器新增命令面板（`⌘K` 或 `Ctrl+K`），可执行工具栏命令、跳到章节或行，放弃草稿和恢复历史版本也不再确认，改为在源码面板底部撤回，见 [编辑源文件](/reports#编辑源文件)
+
+### Improvement
+
+- Projects 页的看板只显示进行中的 Project，已完成的和 Raven 为钉钉群创建的 Project 分别以表格列出，可以搜索、只看自己负责的，群 Project 也可以删除，见 [管理 Project](/projects#管理-project)
+- AIR 查询阿里云控制台时先用 opencli 的阿里云适配器，不再自己抓取控制台接口，国际站账号也能查询 SLS、WAF、云安全中心等数据，见 [AIR 如何使用](/consoles#air-如何使用)
+- Allow access、一键部署和 MCP `allow`、`deploy` 只接受公网 IPv4，私网、回环和保留地址直接报错，见 [Allow access](/onboard/egress#allow-access)
+- Pi 的 GUI 会话在连续调用工具时用一句正文说明进展，时间线不再长时间只有折叠的推理，见 [SIREN 对 Agent 的要求](/air/evidence#siren-对-agent-的要求)
+- `case_update` 拒收时列出每条的全部问题，容忍略超长度和只写文件名的证据等常见偏差，并指出攻击事件里没有对应实体的文件路径，见 [`case_update`](/reference/mcp#case_update)
+- 切换页面或标签后，日志、AIR 历史和文件搜索保留搜索条件和已加载的结果，客户端断开时 Host Files 也保留文件树，见 [浏览目录](/files#浏览目录)
+
+### Bug Fixes
+
+- Case Board 的 **Hosts with no items** 不再把已有排查项的主机也列进去，见 [排查中：看进度](/air/case-board#排查中看进度)
+
 ## v2.60.0 <DateTag>2026-12-09</DateTag>
 
 ### Improvement

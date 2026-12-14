@@ -2,7 +2,7 @@
 title: 启动与管理会话
 description: 选择模型和入口模式启动 AIR 会话，在左栏中重新接入或停止，并从 History 继续以前的会话
 icon: Workflow
-verifiedAgainst: v2.60.0
+verifiedAgainst: v2.61.0
 sources:
   - internal/server/webui/frontend/src/features/air/AIRPage.tsx
   - internal/server/webui/frontend/src/features/settings/SettingsPage.tsx
@@ -158,7 +158,7 @@ GUI 会话等待审批或回答时移到左栏的 **Needs you** 分组；浏览�
 
 ## 停止与结束
 
-点击 **Running** 行右侧的关闭按钮，或在会话菜单中选择 **Stop session**，会话立即结束，没有确认步骤。Provider 进程被终止，会话记录保留在磁盘上，之后可从 **History** 继续。只停止 GUI 当前这一轮见 [GUI 时间线](/air/gui#发送请求与调整方向)。
+点击 **Running** 行右侧的停止按钮，或在会话菜单中选择 **Stop session**，会话立即结束，没有确认步骤。Provider 进程被终止，会话记录保留在磁盘上，之后可从 **History** 继续。只停止 GUI 当前这一轮见 [GUI 时间线](/air/gui#发送请求与调整方向)。
 
 会话长时间空闲时，服务端会自动停止它，效果与手动停止相同。空闲指既没有浏览器打开它，Provider 也没有新输出；只要有浏览器打开着该会话，就不会自动停止。默认空闲时间见 [限制](/reference/limits)。
 
