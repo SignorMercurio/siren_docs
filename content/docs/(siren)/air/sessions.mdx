@@ -40,7 +40,7 @@ sources:
 
 表单底部有模型菜单和 **Chat** / **Terminal** 切换：
 
-- **模型菜单**：按 Provider（Claude、Pi）分组列出模型，选中模型即同时选定 Provider。标有 **default** 的是该 Provider 的默认模型，即 **Settings** 中的 AIR 默认模型，未设置时为 SIREN 的内置默认值（Claude 为模型别名 `opus`，Pi 为百炼上的 DeepSeek V4.1 Flash 1017）。服务端不可用的 Provider 在分组标题旁显示原因，排查见 [检查可用性](/server/air-providers#检查可用性)；服务端读不到模型列表时，该 Provider 只显示 **Default model**。
+- **模型菜单**：按 Provider（Claude、Pi）分组列出模型，选中模型即同时选定 Provider。标有 **default** 的是该 Provider 的默认模型，即 **Settings** 中的 AIR 默认模型，未设置时为 SIREN 的内置默认值（Claude 为模型别名 `opus`，Pi 为百炼上的 DeepSeek V4.1 Flash 1214）。服务端不可用的 Provider 在分组标题旁显示原因，排查见 [检查可用性](/server/air-providers#检查可用性)；服务端读不到模型列表时，该 Provider 只显示 **Default model**。
 - **Chat / Terminal**：**Chat** 即 GUI 时间线，**Terminal** 运行 Provider 原生 TUI。某种界面不可用时页面自动改用另一种。
 
 所选模型只对这一个会话生效，不修改 **Settings**。页面在当前浏览器记住上次选择的 Provider、各 Provider 的模型和界面；要固定默认 Provider 和界面，在 **Settings** 的 **Default AIR provider** 和 **Default AIR surface** 中选择。所选 Provider 不可用时回退到服务端配置的 `air.provider`。
@@ -154,7 +154,7 @@ GUI 会话等待审批或回答时移到左栏的 **Needs you** 分组；浏览�
 
 要停止一个运行中的 worker，点击它那一行的停止按钮，在 **Stop worker** 对话框中确认。worker 的状态变为 Canceled，其他 worker 不受影响。Lead 会收到这一项的当前状态和 worker 已写回的内容。SIREN 同时告知 Lead 这是你手动停止的，要求它先向你说明现状，不原样重派这一项。worker 不出现在 **History** 中，Lead 结束后它的 worker 行一并消失。
 
-所有 worker 都用 Pi 启动，模型固定为百炼上的 DeepSeek V4.1 Flash 1017，effort 为 `high`，Settings 中不能修改。worker 和普通 Pi 会话一样计费到 Project 的客户 UID。
+所有 worker 都用 Pi 启动，模型固定为百炼上的 DeepSeek V4.1 Flash 1214，effort 为 `high`，Settings 中不能修改。worker 和普通 Pi 会话一样计费到 Project 的客户 UID。
 
 ## 停止与结束
 
