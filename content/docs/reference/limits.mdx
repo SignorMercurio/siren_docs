@@ -50,6 +50,7 @@ sources:
   - internal/server/clean/cleanup_history.go
   - internal/server/air/agent_session_registry.go
   - internal/server/air/delegate.go
+  - internal/server/air/mcp_report.go
   - internal/server/core/client_session.go
   - internal/server/webui/frontend/src/lib/imagePaste.ts
   - internal/server/air/http_stream.go
@@ -249,6 +250,7 @@ Shell 没有空闲超时。
 | `save_evidence` 的 `label` | 48 个字符 | | [MCP](/reference/mcp#save_evidence) |
 | `case_update` | 每次 50 个排查项、50 条事件、50 条报告；每个列表 50 条；文本 2,000 字节 | | [MCP](/reference/mcp#case_update) |
 | `delegate` 的 `prompt` | 2,000 个字符 | | [MCP](/reference/mcp#delegate) |
+| `start_report` 的 `request` | 1,000 个字符 | | [MCP](/reference/mcp#start_report) |
 | 同时有效的 MCP 访问凭证 | 10,000 个，含所有 AIR 会话凭证；满时拒绝签发 | | [MCP](/reference/mcp#鉴权) |
 
 ## 账号与登录

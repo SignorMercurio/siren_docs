@@ -2,8 +2,9 @@
 title: 日志与审计
 description: 在 Logs 页面查看谁做了什么的操作记录，以及按关键词、级别、组件、Project 和时间过滤的服务端运行日志
 icon: ScrollText
-verifiedAgainst: v2.61.0
+verifiedAgainst: v2.62.0
 sources:
+  - internal/server/mcpkit/session.go
   - internal/server/webui/frontend/src/features/logs/LogsPage.tsx
   - internal/server/webui/frontend/src/features/logs/AuditView.tsx
   - internal/server/webui/frontend/src/features/logs/auditModel.ts
@@ -67,6 +68,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 记录中只保存足以辨认的内容：
 
 - 执行命令保留完整命令、耗时、退出码和错误，不含输出。
+- AIR 的部署、放行、配置出站和 Recon 失败时保留错误原因。
 - AIR 请求只保留前 200 个字符。
 - 同一用户在 10 分钟内反复保存同一份报告只记一次。
 

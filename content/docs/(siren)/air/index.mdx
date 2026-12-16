@@ -2,7 +2,7 @@
 title: Agentic 应急响应
 description: 在 WebUI 中让 Claude Code 或 Pi 通过 SIREN 排查在线主机
 icon: Brain
-verifiedAgainst: v2.61.0
+verifiedAgainst: v2.62.0
 sources:
   - internal/server/air/runtime.go
   - internal/server/webui/frontend/src/features/air/AIRPage.tsx
@@ -20,6 +20,7 @@ sources:
   - internal/server/casework/mcp.go
   - internal/server/run/mcp_command_policy.go
   - internal/server/air/mcp_delegate.go
+  - internal/server/air/mcp_report.go
   - internal/server/deploy/mcp_provisioning.go
 ---
 
@@ -91,7 +92,9 @@ Provider 要求确认操作时，时间线中出现 **Approval required** 卡片
 
 ### 生成报告并在 Dossier 中编辑
 
-让 Agent 把结论整理成 Markdown 报告保存到工作区后，时间线中出现 **Report** 卡片：**Preview** 在 Artifacts 中打开报告，**Edit in Dossier** 用 Dossier 编辑。
+在 Chat 会话中要求写报告时，Agent 调用 [`start_report`](/reference/mcp#start_report)，用同一 Provider、模型和推理强度新开一个 Chat 会话，只凭 findings 文件写正式报告，原会话的长上下文不带过去。正在查看原会话的浏览器会自动打开这个报告会话。
+
+报告保存到工作区后，时间线中出现 **Report** 卡片：**Preview** 在 Artifacts 中打开报告，**Edit in Dossier** 用 Dossier 编辑。
 
 写入报告前，请逐条核对 Agent 引用的证据，见 [证据与报告](/air/evidence)。
 

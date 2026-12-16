@@ -2,7 +2,7 @@
 title: MCP
 description: SIREN MCP 的端点、鉴权、工具参数、结果文件、命令黑名单与审计
 icon: Plug
-verifiedAgainst: v2.61.0
+verifiedAgainst: v2.62.0
 sources:
   - internal/server/mcpkit/session.go
   - internal/server/mcpkit/tooling.go
@@ -22,6 +22,7 @@ sources:
   - internal/server/run/mcp_evidence.go
   - internal/server/casework/mcp.go
   - internal/server/air/mcp_delegate.go
+  - internal/server/air/mcp_report.go
   - internal/server/casework/store.go
   - internal/server/casework/events.go
   - internal/server/recon/mcp.go
@@ -120,6 +121,7 @@ tool_timeout_sec = 330
 | `case_read` | 无 | 仅 Project 端点：读取 [Case Board](/air/case-board) |
 | `case_update` | `summary`、`items`、`events`、`reports` | 仅 Project 端点：更新当前结论、排查清单和攻击时间线，登记报告覆盖的证据版本 |
 | `delegate` | **`item`**、**`prompt`** | 仅 AIR Chat 会话：把一个排查项交给 worker 会话，立即返回，见 [多 Agent 分工](/air/sessions#多-agent-分工) |
+| `start_report` | **`findings`**、`request` | 仅 AIR Chat 会话：新开一个 Chat 会话按 findings 文件写正式报告，立即返回 |
 | `recon` | **`client_id`**、`profile` | 触发一次 Recon 并等待结果 |
 | `deploy` | **`uid`**、**`instance_id`**、`public_ip` | 通过 SOAR 向一台阿里云 ECS 部署 SIREN，等待客户端连接 |
 | `allow` | **`ip`** | 在 SIREN 服务端安全组放行一个客户端公网 IPv4 访问回连端口 |
@@ -284,6 +286,17 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 | **`prompt`** | worker 的任务：要查清什么，以及调查对象、时间窗和已知关键事实，最多 2,000 个字符 |
 
 调用立即返回 worker 会话编号、排查项和角色。worker 只看得到 `prompt` 和 Case Board，它的端点不提供 `deploy`、`allow` 和 `egress`：改动客户环境的操作只由调用方执行。worker 结束后，SIREN 把结果作为一条新消息发给调用方。同一会话同时最多 6 个 worker 在运行。
+
+### `start_report`
+
+只在 AIR Chat 会话中提供，用户要求写报告时由模型调用，见 [生成报告并在 Dossier 中编辑](/air#生成报告并在-dossier-中编辑)。Terminal 会话、Fork 侧边会话、worker、报告会话本身和外部 MCP 客户端没有这个工具。
+
+| 参数 | 说明 |
+| --- | --- |
+| **`findings`** | findings 文件的路径，绝对路径或相对于 Project 目录，必须是 Project 目录内的普通文件 |
+| `request` | 用户对报告的要求，最多 1,000 个字符 |
+
+调用立即返回新会话编号。新会话沿用调用方的 Provider、模型和推理强度，首条消息要求用 dossier skill 把该文件写成正式报告。全服务端会话数达到 `air.maxSessions` 时直接报错。
 
 ### `recon`
 
@@ -476,7 +489,7 @@ MCP 日志写入服务端日志，组件为 `mcp`，可在 [Logs](/logs) 页按�
 | 事件 | 级别 | 主要字段 |
 | --- | --- | --- |
 | `mcp.tool.started` | Debug | `tool`、`project` |
-| `mcp.tool.finished` | 成功为 Info（`ls` 为 Debug），以 `_error` 结尾的 `outcome`（如 `send_error`、`deploy_error`、`egress_error`）为 Error，其他为 Warning | `tool`、`project`、`outcome`、`duration_ms`、`client_id` |
+| `mcp.tool.finished` | 成功为 Info（`ls` 为 Debug），以 `_error` 结尾的 `outcome`（如 `send_error`、`deploy_error`、`egress_error`、`recon_error`）为 Error，其他为 Warning | `tool`、`project`、`outcome`、`duration_ms`、`client_id` |
 | `mcp.run.requested` | Debug | `audit_id`、`command`、`requested_client_id`、`project`、`tool`（`run` 或 `run_batch`）、`batch_id` |
 | `mcp.run.finished` | 成功为 Info，`send_error` 为 Error，其他为 Warning | 同上，另有 `outcome`、`duration_ms`、`client_id`、`timeout_seconds`、`matched_pattern`、`error`；下发过的命令还有 `result_path` |
 
