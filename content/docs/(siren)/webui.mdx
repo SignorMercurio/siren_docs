@@ -43,7 +43,7 @@ Web 控制台是使用 SIREN 的主要方式，浏览器直接访问 `https://<S
 
 - **Search**：侧栏顶部，按名称到达客户端、Project、页面和命令，见 [搜索与命令](#搜索与命令)。
 - **范围菜单**：侧栏顶部的 **Project scope**，在 Global 和各 Project 视图之间切换，见 [范围菜单](#范围菜单)。
-- **账号菜单**：侧栏左下角，显示当前账号的显示名称（没有时显示用户名），提供 [Settings](#settings)、本文档（**Docs**）、问题反馈（**Feedback**）和退出登录。
+- **账号菜单**：侧栏左下角，显示当前账号的显示名称（没有时显示用户名），提供主题切换、[Settings](#settings)、本文档（**Docs**）、问题反馈（**Feedback**）和退出登录。主题见 [浅色与深色主题](#浅色与深色主题)。
 
 每个页面、工具标签、AIR 会话和选中文件都有自己的 URL，可以刷新或分享。
 
@@ -111,11 +111,8 @@ Web 控制台是使用 SIREN 的主要方式，浏览器直接访问 `https://<S
 
 - **Personal**：只保存在当前浏览器，不跟随账号同步。
   - Language：界面语言，见 [界面语言](#界面语言)。
-  - 启动时的 Project 范围：沿用上次的范围（刷新时各标签页保持自己的范围），或每次从 Global 开始。
-  - Agentic IR 默认 Provider：沿用上次（还没有选过时跟随服务端的 `air.provider`），或固定 Claude / Pi，单次会话仍可临时切换。
-  - Agentic IR 默认界面：沿用上次，或固定 Chat / Terminal。
+  - Theme：跟随系统、浅色或深色，见 [浅色与深色主题](#浅色与深色主题)。
   - AIR 系统通知：默认开启，没在看的会话完成或等待时弹出浏览器通知，见 [系统通知](/air/sessions#系统通知)。
-  - Clients 列表刷新频率。
 - **Account**：显示当前账号的显示名称和用户名，可以修改自己的用户名和密码，见 [WebUI 账号](/server/security#webui-账号)。服务端未启用鉴权时没有这个标签。
 - **AIR**：
   - **Quick prompts**（**Personal**）：只属于当前账号的常用请求，保存在服务端账号库中，换浏览器后仍在。新建会话表单和 Chat 输入框中，自己的常用请求排在共用的之前。服务端未启用鉴权时没有这一区。
@@ -125,6 +122,14 @@ Web 控制台是使用 SIREN 的主要方式，浏览器直接访问 `https://<S
     - 保存前别人已经改过时，页面提示 **Reload**；重新加载会用对方的版本替换你未保存的修改。
 - **MCP & Skills**：只读列出 AIR 会话可用的 MCP 服务器和服务端 `~/.agents/skills` 下的 Skills。MCP 服务器标出来源 Provider，SIREN 自己的 MCP 排在最前；页面不显示 MCP 的请求头、令牌和命令参数。
 - **Server**：只读的版本号、鉴权状态与当前用户、Dossier 目录，以及每个 AIR Provider 实际可用的界面；Provider 不可用时显示原因。
+
+## 浅色与深色主题
+
+WebUI 有浅色和深色两种主题，默认跟随操作系统：系统切换外观时页面随之切换，不用刷新。
+
+要固定一种主题，在账号菜单第一行的 **Theme** 中点击 **Follow system**、**Light** 或 **Dark** 图标，也可以在 [Settings](#settings) 的 **Personal** 标签中选择。选择立即生效，只保存在当前浏览器。
+
+[Shells](/shells) 和 Agentic IR 的 **Terminal** 界面在两种主题下都保持深色。
 
 ## 界面语言
 
@@ -148,5 +153,5 @@ WebUI 提供简体中文和英文两种界面语言。首次打开时界面跟�
 | Clients 页 | Provisioning → 部署与放行 |
 | 搜索面板 | Search → 搜索、Open sessions → 打开的会话、Switch project → 切换项目、Go to → 前往、Commands → 命令、Undo → 撤销 |
 | 范围菜单 | Project scope → 项目范围、Search projects → 搜索项目、Global → 全局、Recent → 最近、In progress → 进行中、No matching projects → 没有匹配的项目、Manage projects → 管理项目 |
-| 账号菜单 | Settings → 设置、Docs → 文档、Feedback → 反馈 |
+| 账号菜单 | Theme → 主题、Follow system → 跟随系统、Light → 浅色、Dark → 深色、Settings → 设置、Docs → 文档、Feedback → 反馈 |
 | Settings 标签 | Personal → 个人、MCP & Skills → MCP 与技能、Server → 服务器 |

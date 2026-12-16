@@ -43,7 +43,7 @@ sources:
 - **模型菜单**：按 Provider（Claude、Pi）分组列出模型，选中模型即同时选定 Provider。标有 **default** 的是该 Provider 的默认模型，即 **Settings** 中的 AIR 默认模型，未设置时为 SIREN 的内置默认值（Claude 为模型别名 `opus`，Pi 为百炼上的 DeepSeek V4.1 Flash 1214）。服务端不可用的 Provider 在分组标题旁显示原因，排查见 [检查可用性](/server/air-providers#检查可用性)；服务端读不到模型列表时，该 Provider 只显示 **Default model**。
 - **Chat / Terminal**：**Chat** 即 GUI 时间线，**Terminal** 运行 Provider 原生 TUI。某种界面不可用时页面自动改用另一种。
 
-所选模型只对这一个会话生效，不修改 **Settings**。页面在当前浏览器记住上次选择的 Provider、各 Provider 的模型和界面；要固定默认 Provider 和界面，在 **Settings** 的 **Default AIR provider** 和 **Default AIR surface** 中选择。所选 Provider 不可用时回退到服务端配置的 `air.provider`。
+所选模型只对这一个会话生效，不修改 **Settings**。页面在当前浏览器记住上次选择的 Provider、各 Provider 的模型和界面，下次新建会话时沿用。所选 Provider 不可用时回退到服务端配置的 `air.provider`。
 
 填写完成后点击 **Start**，或在表单任意输入框中按 `⌘↩`（Windows 和 Linux 为 `Ctrl ↩`）。
 

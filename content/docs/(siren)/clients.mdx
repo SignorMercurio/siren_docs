@@ -12,7 +12,7 @@ sources:
   - internal/server/webui/frontend/src/features/clients/recentCleanups.ts
   - internal/server/webui/frontend/src/features/clients/deploymentActivity.ts
   - internal/server/webui/frontend/src/features/clients/DeploymentTargets.tsx
-  - internal/server/webui/frontend/src/lib/preferences.ts
+  - internal/server/webui/frontend/src/app/serverStatus.ts
   - internal/server/webui/frontend/src/lib/reconnectBudget.ts
   - internal/server/core/client_notes.go
   - internal/server/core/http_clients.go
@@ -44,7 +44,7 @@ Clients 页（`#/clients`）是 WebUI 的默认首页，列出当前范围内的
 
 筛选框不区分大小写，按子串匹配 Client ID、OS、连接地址、Note、Project 名、主机名、Instance ID 和全部内网 IP。
 
-列表按 **Settings** → **Client list refresh** 轮询（默认 10 秒，只存于当前浏览器）。连续 3 次失败时表格上方显示 `Unable to reach server`。
+列表每 10 秒刷新一次。连续 3 次失败时表格上方显示 `Unable to reach server`。
 
 ## 编辑 Note
 
