@@ -26,6 +26,7 @@ export const DateTag = ({ children }) => (
 
 - Pi 的默认模型改为百炼上的 DeepSeek V4.1 Flash 1214，见 [模型与推理强度](/air/providers#模型与推理强度)
 - WebUI 和 Dossier 的静态文件改为压缩传输并按文件名长期缓存，报告图片按内容重新验证，慢速网络下首次打开 WebUI、再次打开 Dossier 和报告明显更快
+- Projects 页的 RAVEN 表格不再显示负责人和状态，客户 UID 只在客户服务群显示；Raven 新建的 Project 第一次用到目录时才创建目录，只聊天的群不再留下空目录，见 [管理 Project](/projects#管理-project)
 - 操作记录中 AIR 的部署、放行、配置出站和 Recon 失败时记下错误原因，Recon 在主机上失败或超时的 `outcome` 由 `canceled` 改为 `recon_error`，见 [操作记录](/logs#操作记录)
 
 ### Bug Fixes
