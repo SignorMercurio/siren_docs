@@ -74,7 +74,7 @@ import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 
 <Accordion title="忘记密码，或登录一直提示 Invalid username or password">
 
-在服务端工作目录中执行 `siren_server user reset-password <username>`，把打印的新密码交给对方，登录后在 **Settings** → **Account** 中自己修改。在工作目录中执行才能操作同一个账号库。同一来源 IP 15 分钟内失败 5 次会被锁定，锁定期间密码正确也显示这条提示。见 [WebUI 账号](/server/security#webui-账号)。
+在服务端工作目录中执行 `siren_server user reset-password <username>`，把打印的新密码交给对方，登录后在 **Settings** → **Account** 中自己修改。在工作目录中执行才能操作同一个账号库。同一来源 IP 15 分钟内失败 5 次会被锁定，锁定期间密码正确也不能登录，页面提示 `Too many failed sign-ins from this network. Try again in 15 minutes.`。见 [WebUI 账号](/server/security#webui-账号)。
 
 </Accordion>
 
@@ -153,19 +153,19 @@ AIR 会话只能在 Project 视图中启动，先切换到一个 Project，见 [
 
 <Accordion title="会话一启动就失败">
 
-GUI 显示 **Session did not start** 和原因，最常见的是 `webui.publicURL` 未设置、会话数达到 `air.maxSessions`、CLI 未登录，见 [停止与结束](/air/sessions#停止与结束)。Pi 报 `has no order UID` 时，先在 Projects 页填写 [客户 UID](/projects#客户-uid)。
+页面显示 **Session did not start** 和原因，最常见的是 `webui.publicURL` 未设置、会话数达到 `air.maxSessions`、CLI 未登录，见 [停止与结束](/air/sessions#停止与结束)。Pi 报 `has no order UID` 时，先在 Projects 页填写 [客户 UID](/projects#客户-uid)。
 
 </Accordion>
 
 <Accordion title="服务端重启后会话不见了">
 
-服务端关闭时结束所有运行中的会话，Provider 已保存的会话可从 **History** 继续，Chat 中先显示之前的对话，见 [服务端重启](/air/sessions#服务端重启)。
+服务端关闭时结束所有运行中的会话，Provider 已保存的会话可从 **History** 继续，仍打开的视图中也可以点击 **Continue session**。继续后 Chat 中先显示之前的对话，见 [服务端重启](/air/sessions#服务端重启)。
 
 </Accordion>
 
-<Accordion title="没有打开的会话自己停了">
+<Accordion title="会话自己停了">
 
-会话没有浏览器打开、Provider 也没有新输出，达到 `air.idleTimeoutHours` 后服务端自动停止它，之后可从 **History** 继续，见 [停止与结束](/air/sessions#停止与结束)。
+会话没有活动的时间达到 `air.idleTimeoutHours` 后，服务端自动停止它，浏览器打开着也一样。之后可点击 **Continue session** 或从 **History** 继续，见 [停止与结束](/air/sessions#停止与结束)。
 
 </Accordion>
 

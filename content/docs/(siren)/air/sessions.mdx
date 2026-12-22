@@ -160,32 +160,32 @@ GUI 会话等待审批或回答时移到左栏的 **Needs you** 分组；浏览�
 
 点击 **Running** 行右侧的停止按钮，或在会话菜单中选择 **Stop session**，会话立即结束，没有确认步骤。Provider 进程被终止，会话记录保留在磁盘上，之后可从 **History** 继续。只停止 GUI 当前这一轮见 [GUI 时间线](/air/gui#发送请求与调整方向)。
 
-会话长时间空闲时，服务端会自动停止它，效果与手动停止相同。空闲指既没有浏览器打开它，Provider 也没有新输出；只要有浏览器打开着该会话，就不会自动停止。默认空闲时间见 [限制](/reference/limits)。
+会话长时间空闲时，服务端会自动停止它，效果与手动停止相同。空闲时间从 Provider 最后一次输出算起，浏览器离开该会话时重新计算。只让浏览器打开着会话，不能阻止自动停止。默认空闲时间见 [限制](/reference/limits#air)。
 
-会话结束后，已打开的视图保留内容，顶部显示 **Session ended** 和原因：
+会话结束后，已打开的视图保留内容，顶部显示 **Session ended** 和原因。点击 **Continue session** 在新会话中接着原来的对话；Chat 输入框中没发出的文字会带过去。其他人已经继续了这个会话时，按钮打开那个运行中的会话。Provider 还没创建会话记录时，没有这个按钮。
 
 | 原因 | 中文界面 | 含义 |
 | --- | --- | --- |
 | `session stopped by an operator` | `会话已由操作员停止` | 有人在 Running 中停止了会话 |
 | `session ended: the agent process exited` | `会话已结束：Agent 进程已退出` | Provider 进程自行退出 |
-| `session ended: server shut down` | `会话已结束：服务端已关闭` | SIREN 服务端正在关闭 |
-| `session stopped after a long idle period` | `会话长时间空闲，已自动停止` | 会话空闲超时，服务端自动停止了它 |
-| `unknown agent session` | `服务端没有这个 Agent 会话` | 服务端上已没有该会话，通常因为服务端重启过 |
+| `session ended: the server restarted` | `服务端重启，会话随之关闭` | SIREN 服务端关闭或重启 |
+| `session stopped after a long idle period` | `长时间没有活动，已自动关闭` | 会话空闲超时，服务端自动停止了它 |
+| `usually closed by a long idle period or a server restart` | `通常是因为长时间没有活动或服务端重启` | 服务端上已没有该会话，也没有保留结束原因 |
 
 GUI 会话的 Provider 进程因错误退出时，原因后面附带 Provider 给出的错误原文。
 
-会话未能启动时，GUI 显示 **Session did not start**、原因和 **Retry** 按钮，Terminal 显示 **Session ended** 和错误原因。常见原因：
+会话未能启动时，Chat 和 Terminal 都显示 **Session did not start**、原因和 **Retry** 按钮。常见原因：
 
 | 报错 | 处理 |
 | --- | --- |
-| `agent session limit reached (N)` | 全服务端同时运行的会话数（GUI、Terminal 和所有 Project 合计）已达上限。先在 Running 中停止不用的会话；上限见 [配置项](/server/air-providers#配置项) 中的 `air.maxSessions` |
+| `all N session slots are in use` | 全服务端同时运行的会话数（GUI、Terminal 和所有 Project 合计）已达上限。页面列出最多 5 个闲置 1 小时以上的会话，包括其他 Project 的，点击 **Stop and retry** 停止其中一个并重新启动。没有闲置会话时，先在 Running 中停止不用的会话；上限见 [配置项](/server/air-providers#配置项) 中的 `air.maxSessions` |
 | `session <ID> is still running; stop it before resuming` | 要继续的历史会话仍在运行，见 [同一会话不能同时运行两份](/air/terminal#同一会话不能同时运行两份) |
 | `project ... has no order UID` | 当前 Project 没有客户 UID，Pi 不能启动，见 [客户 UID](/projects#客户-uid) |
 | `webui.publicURL is required for AIR MCP` 或 CLI 自身的登录错误 | 服务端准备不完整，见 [准备 AIR Provider](/server/air-providers#常见问题) |
 
 ### 服务端重启
 
-SIREN 服务端正常关闭时结束所有运行中的会话，让 Provider 保存会话记录；服务恢复后，已保存的会话可从 **History** 继续。强制结束进程、主机断电，或 Provider 还没创建会话记录时，不保证历史一定存在。
+SIREN 服务端正常关闭时结束所有运行中的会话，让 Provider 保存会话记录；服务恢复后，已保存的会话可从 **History** 继续，也可以在仍打开的视图中点击 **Continue session**。强制结束进程、主机断电，或 Provider 还没创建会话记录时，不保证历史一定存在。
 
 ## History
 

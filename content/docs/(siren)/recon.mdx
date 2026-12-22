@@ -55,6 +55,7 @@ AIR 会话和外部 Agent 也可以调用 MCP 工具 `recon`（参数 `client_id
 - **同一客户端已有 Recon 在运行**：报 `recon already running`。每个客户端同时只能运行一个 Recon（WebUI 和 MCP 共用此限制），不同客户端可以并行。
 - **服务端等待超时**：超过 `recon.responseTimeout` 报 `recon timed out after ...`。客户端还没停下时立即重发会收到 `recon already in progress on client`，稍后重试即可。
 - **客户端报错**：如权限不足、Profile 不存在，或生成的快照文件缺失、过大，错误原文显示在结果区。
+- **服务端重启**：服务端不再有这次 Recon 的记录，页面停止等待。先在 [Artifacts](/artifacts) 中查找报告，没有时重新运行。
 
 ## 查看结果
 
