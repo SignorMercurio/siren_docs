@@ -88,11 +88,12 @@ import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 
 最常见的原因是目标 ECS 出方向默认拒绝，先 [Configure egress](/onboard/egress#configure-egress) 再部署。出口 IP 无法自动发现时在目标行手动填写。见 [一键部署](/onboard/provisioning#注意事项)。
 
-失败信息含 `no execution results found` 时，安装命令没有返回结果。SIREN 随后会查询该实例的云助手状态，并在失败信息中写明原因：
+SIREN 在下发安装命令前先查询该实例的云助手状态。云助手不可用时该目标不开始部署，失败信息以 `deploy not started` 开头：
 
-- 云助手在线：主机可能无法下载客户端。先 Configure egress 再部署。
 - 云助手离线：失败信息会给出最后心跳时间。请客户让云助手恢复在线，再重新部署。
 - 云助手从未上报：主机可能没有安装云助手。请客户安装云助手，再重新部署。
+
+失败信息含 `no execution results found` 时，安装命令已下发但没有返回结果。失败信息写明云助手在线时，主机可能无法下载客户端，先 Configure egress 再部署。
 
 </Accordion>
 
