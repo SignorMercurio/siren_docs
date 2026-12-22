@@ -2,7 +2,7 @@
 title: 升级与数据
 description: 升级服务端和客户端、支持的平台、升级后要核对的配置，以及服务端数据的备份与迁移
 icon: CircleFadingArrowUp
-verifiedAgainst: v2.61.0
+verifiedAgainst: v2.63.0
 sources:
   - internal/server/air/settings.go
   - internal/server/casework/store.go
@@ -26,6 +26,7 @@ sources:
   - internal/client/recon/profile.go
   - internal/server/app.go
   - internal/server/core/handler.go
+  - config/server_config.yaml
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
@@ -143,6 +144,8 @@ diff /opt/siren/server_config.yaml /tmp/server_config.new.yaml
 ```
 
 客户端模板在 `siren_linux.tar.gz` 的 `config.yaml`。
+
+从 v2.63.0 之前的版本升级时，把 `egress.rules` 中 `siren_client_download` 的 `destCidrIp` 改为 `47.79.65.157/32` 并重启服务端。客户端下载地址已更换，沿用旧地址时，**Configure egress** 放行后主机仍无法下载客户端。
 
 ## 支持的平台
 

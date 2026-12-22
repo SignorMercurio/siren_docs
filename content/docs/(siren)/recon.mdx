@@ -2,7 +2,7 @@
 title: 自动化信息收集
 description: 用 Recon 在客户端上采集一份有范围、有上限的主机快照，保存到 Artifacts
 icon: ScanSearch
-verifiedAgainst: v2.62.0
+verifiedAgainst: v2.63.0
 sources:
   - internal/server/webui/frontend/src/features/investigations/InvestigationsPage.tsx
   - internal/server/webui/frontend/src/features/investigations/InvestigationResults.tsx
@@ -123,10 +123,10 @@ recon:
 | `process` | Linux、Windows、macOS | 完整进程快照，含父进程、路径和命令行；macOS 另记录系统卷以外运行程序的签名身份（Team ID、签发者、ad-hoc 或未签名）和下载隔离属性 |
 | `network` | Linux、Windows、macOS | Socket 快照、hosts、DNS、路由；Linux 另有防火墙规则，Windows 另有网络共享，macOS 另有 pf 规则和应用防火墙状态 |
 | `cron` | Linux、macOS | 用户级和系统级 cron 任务、cron 日志；macOS 另有 periodic 脚本与配置、at 任务 |
-| `schtask` | Windows | 计划任务、启动文件夹、系统启动项、注册表启动项和服务列表 |
+| `schtask` | Windows | 计划任务、所有用户的启动文件夹、系统启动项、注册表启动项和服务列表 |
 | `service` | Linux、macOS | Linux：服务快照、服务文件、`/etc/rc.local` 和 init 启动项；macOS：系统卷以外的 LaunchDaemons 与 LaunchAgents（程序、运行身份、启用状态、当前 PID）及其程序签名、全部已加载的 launchd 任务、登录项与后台项（macOS 13 及以上）、登录钩子、授权插件和旧式启动项 |
 | `env` | Linux、Windows、macOS | Linux：环境变量、运行中进程的环境变量、`LD_PRELOAD` 与 `/etc/ld.so.preload`、profile/rc 文件和 alias；macOS：环境变量、运行中进程的环境变量、`DYLD_*` 注入相关变量、系统 Shell 配置（含 zsh）、profile/rc 文件和 alias；Windows：环境变量、PATH、PowerShell 配置与历史、Defender 排除项 |
-| `file` | Linux、Windows、macOS | Linux：Shell 历史、临时目录、SUID、已删除仍打开的文件、最近 24 小时修改的文件、大文件；macOS：同 Linux，扫描范围为数据卷，不扫描只读的系统卷；Windows：临时目录、最近访问的文件、近 30 天变更的系统目录可执行文件、最近 24 小时修改的事件日志文件、启动目录文件、卷影副本 |
+| `file` | Linux、Windows、macOS | Linux：Shell 历史、临时目录、SUID、已删除仍打开的文件、最近 24 小时修改的文件、大文件；macOS：同 Linux，扫描范围为数据卷，不扫描只读的系统卷；Windows：临时目录、所有用户最近访问的文件、近 30 天变更的系统目录可执行文件、最近 24 小时修改的事件日志文件、所有用户的启动目录文件、卷影副本 |
 | `rootkit` | Linux、macOS | 已加载内核模块列表；macOS 为内核扩展、系统扩展和第三方扩展目录。名称沿用旧称，不做 Rootkit 检测 |
 | `application` | Linux、Windows、macOS | Linux 和 macOS：Redis 配置、容器运行时与容器；macOS 另有配置描述文件和 TCC 隐私授权；Windows：远程桌面配置、IIS 配置、近 3 天修改的 IIS 日志文件列表、Defender 状态 |
 | `topology` | Linux、Windows、macOS | 按实例归并的 Web 服务、中间件、容器和监听进程，以及它们与进程、Socket、配置、挂载之间可直接观察到的关系 |

@@ -18,6 +18,7 @@ export const DateTag = ({ children }) => (
 - 服务端配置删除了 `mcp.allowHuntRecon`，Agent 可以直接运行 `hunt` Profile，见 [Profile](/recon#profile)
 - `save_evidence` 改为接收 `results` 列表，一次最多保存 20 条结果，不再接受顶层的 `audit_id`、`label` 和 `stream`，见 [`save_evidence`](/reference/mcp#save_evidence)
 - `case_update` 新建攻击事件时必须用 `outcome` 标明攻击动作成功、失败或未知，见 [`case_update`](/reference/mcp#case_update)
+- 客户端下载地址已更换，升级后要把服务端配置中 `siren_client_download` 规则的地址改为 `47.79.65.157/32`，见 [升级后核对配置](/upgrade#升级后核对配置)
 
 ### New Features
 

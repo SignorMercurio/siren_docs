@@ -2,7 +2,7 @@
 title: Provider 差异
 description: Claude Code 和 Pi 在 AIR GUI 中的审批、提问、命令、模型、额度和图片支持差异
 icon: Boxes
-verifiedAgainst: v2.61.0
+verifiedAgainst: v2.63.0
 sources:
   - internal/server/air/provider.go
   - internal/server/air/gui_provider.go
@@ -70,6 +70,8 @@ Claude Code 收到运行中的消息时，SIREN 先中断当前轮次再发送�
 | --- | --- | --- |
 | Claude Code | 不显示（Claude Code 不报告上下文上限） | 显示 |
 | Pi | 显示 | 不显示 |
+
+Claude Code 的 Chat 会话上下文达到 20 万 token、且距最近一次模型请求约 53 分钟仍空闲时，SIREN 自动压缩一次上下文，降低下一条消息的费用。时间线不显示这次压缩；之后 Claude 根据摘要继续，不再看到之前对话的全部细节。
 
 ## 图片输入
 
