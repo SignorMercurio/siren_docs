@@ -261,6 +261,7 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 | `clock_note` | 时区假设、syslog 年份推断或主机时钟偏差 |
 | `action` | 一句话描述发生了什么 |
 | `status` | `confirmed`、`inferred`、`withdrawn` |
+| `outcome` | 攻击动作的结果，只用于 `kind` 为 `attack` 的事件，新建时必填：`succeeded`（取得访问或产生了效果）、`failed`（被拦截或返回错误）、`unknown`（证据看不出结果）。它与 `status` 不同，`status` 表示事件本身是否成立 |
 | `reason` | 推断依据或撤回原因 |
 | `attack` | `tactic` 和 `technique` 的列表，只用于 `kind` 为 `attack` 的事件。`tactic` 是 ATT&CK v18 战术，如 `initial_access`；`technique` 形如 `T1059.004` |
 | `items` | 这条事件回答的排查项编号 |

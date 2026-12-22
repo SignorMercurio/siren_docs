@@ -11,6 +11,38 @@ export const DateTag = ({ children }) => (
   </span>
 );
 
+## v2.63.0 <DateTag>2026-12-22</DateTag>
+
+### Breaking Change
+
+- 服务端配置删除了 `mcp.allowHuntRecon`，Agent 可以直接运行 `hunt` Profile，见 [Profile](/recon#profile)
+- `save_evidence` 改为接收 `results` 列表，一次最多保存 20 条结果，不再接受顶层的 `audit_id`、`label` 和 `stream`，见 [`save_evidence`](/reference/mcp#save_evidence)
+- `case_update` 新建攻击事件时必须用 `outcome` 标明攻击动作成功、失败或未知，见 [`case_update`](/reference/mcp#case_update)
+
+### New Features
+
+- 已结束的 AIR 会话可以点击 **Continue session** 在新会话中接着原来的对话，见 [停止与结束](/air/sessions#停止与结束)
+- 服务端会话数达到上限时，页面列出闲置的会话，可以停止其中一个后重试，见 [停止与结束](/air/sessions#停止与结束)
+
+### Improvement
+
+- WebUI 默认使用深色主题，仍可在账号菜单或 Settings 中改为浅色或跟随系统，见 [浅色与深色主题](/webui#浅色与深色主题)
+- 部署前先查询目标的云助手状态，云助手离线或从未上报时该目标立即失败并给出原因，见 [结果与记录](/onboard/provisioning#结果与记录)
+- 部署时安装命令先测试客户端下载地址的连接，连不上时直接报告原因并给出配置出站的入口，不再等到安装超时，见 [结果与记录](/onboard/provisioning#结果与记录)
+- Linux 和 macOS 的 Recon 文件扫描时限从 30 秒提高到 90 秒，文件系统较大的主机不再只得到部分结果，见 [超时](/recon#超时)
+- 空闲的 AIR 会话满 72 小时后自动停止，浏览器标签页开着也一样，见 [停止与结束](/air/sessions#停止与结束)
+- 费用估算加入 Claude Opus 5.6 和 Sonnet 5.6 的价格，见 [费用估算](/usage#费用估算)
+- 登录页在账号被锁定或服务端出错时显示具体原因
+
+### Bug Fixes
+
+- Windows 的 Recon 在目录不存在、没有匹配的事件或没有卷影副本时不再把 source 记为失败，最近访问的文件和启动目录改为读取所有用户的目录
+- Windows 的 Recon 表格不再按 120 列截断路径和时间，结果开头也不再混入 PowerShell 进度信息
+- History 不再把 Claude 的上下文压缩摘要和后台任务通知显示成操作员发出的消息
+- Chat 中只写文件名的证据引用可以打开，不再提示文件不存在
+- 服务端重启后，Recon 页面不再一直等待已经不存在的采集
+- 被服务端重启打断的部署显示为 **Needs verification**，不再显示为失败，见 [结果与记录](/onboard/provisioning#结果与记录)
+
 ## v2.62.0 <DateTag>2026-12-16</DateTag>
 
 ### Breaking Change

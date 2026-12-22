@@ -147,7 +147,7 @@ Recon 只使用主机上已有的工具，不安装软件。工具缺失或权�
 
 | 配置项 | 位置 | 默认 | 作用 |
 | --- | --- | --- | --- |
-| `recon.commandTimeout` | 客户端 `config.yaml` | `30` 秒 | 每条底层采集命令的超时，超时只影响该命令的 source。本地 OSS 上传不受它限制，单次最多 30 分钟。远程 `run` 见 [执行时限](/reference/mcp#执行时限) |
+| `recon.commandTimeout` | 客户端 `config.yaml` | `30` 秒 | 每条底层采集命令的超时，超时只影响该命令的 source。Linux 和 macOS 的文件系统扫描用它的 3 倍，默认 90 秒。本地 OSS 上传不受它限制，单次最多 30 分钟。远程 `run` 见 [执行时限](/reference/mcp#执行时限) |
 | `recon.collectionTimeout` | 客户端 `config.yaml` | `270` 秒 | 整个 Profile 的采集预算。单个模块最多用剩余预算按剩余模块数均分后的两倍，一个慢模块不会耗尽全部预算。用尽后停止，已完成部分照常保存，未执行的模块记录在快照中，快照为 partial |
 | `recon.responseTimeout` | 服务端 `server_config.yaml` | `300` 秒 | WebUI 和 MCP 等待客户端结果的上限。服务端下发的采集预算为 `responseTimeout - 30` 秒，客户端取它与 `collectionTimeout` 中较小的值 |
 
