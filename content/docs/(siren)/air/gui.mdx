@@ -2,7 +2,7 @@
 title: GUI 时间线
 description: 在结构化时间线中跟踪 Agent 的操作、回答审批与提问、检索和导出会话
 icon: MessageSquareText
-verifiedAgainst: v2.63.0
+verifiedAgainst: v2.64.0
 sources:
   - internal/server/webui/frontend/src/features/air/AIRGUIChatPanel.tsx
   - internal/server/webui/frontend/src/features/air/AIRForkPanel.tsx
@@ -37,6 +37,8 @@ GUI 是 AIR 会话的默认界面：SIREN 把 Provider 的事件按轮次整理�
 ## 时间线结构
 
 每一轮（turn）从操作员的请求开始，按发生顺序交错展示 Agent 的 Markdown 回复、操作记录（命令、文件、搜索、MCP 工具等）、审批与提问卡片和 Provider 通知；特定工具的结果下方追加 [结构化结果卡](#结构化结果卡)。连续操作聚合为一行摘要，点击展开可查看完整命令、输入和输出；失败的操作标记 `failed`。点击操作中的文件路径，在该会话所属 Project 的 Artifacts 中打开。
+
+一轮运行中，时间线末尾有一行进度提示：Agent 推理时显示它最新写完的一句话，执行命令或工具时显示这一步的名称，等待模型响应时显示 **Waiting for the model**，行尾是这一轮已用的时间。有未处理的审批或提问时这一行隐藏。
 
 一轮结束后只留下最后的回复，之前的过程折叠成一行 **Worked for 2m 14s**（没有计时的轮次显示 **Work log**），其中有失败的操作时标出数量，点击展开。你看着跑完的最新一轮保持展开，下一轮开始后才折叠。回复之前不足两段过程的轮次、还有未处理审批或提问的轮次不折叠；检索命中折叠的内容时自动展开。
 
@@ -98,7 +100,7 @@ Provider 需要操作员决定时，Agent 暂停并在时间线中插入卡片�
 | --- | --- |
 | **Model** | 当前模型和推理强度。支持切换的 Provider 空闲时可点击切换，见 [Provider 差异](/air/providers#模型与推理强度) |
 | **Context N% used** | 上下文占用百分比，Provider 未报告上限时不显示 |
-| 额度窗口 | 如 `5h 80% (2h13m)`：窗口、剩余百分比和重置倒计时。Provider 不提供可编程额度时显示原因，不做估算 |
+| 额度窗口 | 如 `5h 80% (2h13m)`：窗口、剩余百分比和重置倒计时。Provider 不提供可编程额度时显示原因，不做估算；登录凭据读不到额度时不显示这一项 |
 | **Stale** | 额度数据超过 10 分钟未更新 |
 
 状态条右侧还有检索、导出 Markdown 和刷新额度按钮。各 Provider 能显示哪些项见 [Provider 差异](/air/providers#额度与上下文)。

@@ -11,6 +11,28 @@ export const DateTag = ({ children }) => (
   </span>
 );
 
+## v2.64.0 <DateTag>2026-12-23</DateTag>
+
+### Breaking Change
+
+- AIR 删除了终端模式，会话只有 Chat 界面，见 [GUI 时间线](/air/gui)
+- `case_update` 写入攻击事件时一律要求 `outcome`，修改 v2.63.0 之前记录的攻击事件时要一并补上，见 [`case_update`](/reference/mcp#case_update)
+
+### New Features
+
+- 手动安装客户端时可以带上 Project key，客户端连接后自动归属该 Project，见 [手动安装时用 Project key 归属](/projects#手动安装时用-project-key-归属)
+- 一轮运行中，时间线末尾显示 Agent 当前的步骤和这一轮已用的时间，见 [时间线结构](/air/gui#时间线结构)
+
+### Improvement
+
+- 左栏中跑完一轮的会话保留 **Completed** 或 **Failed** 标记，直到你打开它，刷新页面后也不丢失，见 [左栏](/air/sessions#左栏)
+- 部署时客户端的连接被客户云防火墙拦截的，错误信息指出拦截的规则和要放行的地址，见 [结果与记录](/onboard/provisioning#结果与记录)
+
+### Bug Fixes
+
+- Claude Code 的状态条在新版 CLI 下重新显示订阅额度，读不到额度的登录方式不再显示一长串错误
+- Claude 在后台任务结束或子代理交回后自行开始的一轮不再和操作员的消息混在一起，这一轮可以正常停止和调整方向
+
 ## v2.63.0 <DateTag>2026-12-22</DateTag>
 
 ### Breaking Change
