@@ -46,6 +46,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\get_siren.ps1" -D
 
 WebUI 也提供可直接复制的命令：在 [Clients](/clients) 页的 **Provisioning** 中选择 **Deploy SIREN**，部署按钮下方的 **Or install manually** 按 Linux、macOS、Windows 给出命令，服务端地址已填好。Linux、Windows 是部署模式命令；macOS 是安装和前台启动两条命令。地址取 Deploy SIREN 的回连地址；没有配置回连地址时取当前页面的域名，主机经其他地址访问服务端时需要改掉。
 
+在 Project 视图中复制的命令还带 Project key：Linux 为 `--key`，Windows 为 `-Key`，macOS 为 `siren client` 的 `-k`。客户端上线后自动归属该 Project，见 [手动安装时用 Project key 归属](/projects#手动安装时用-project-key-归属)。
+
 ## 只安装客户端
 
 需要自己管理客户端进程时，安装脚本可以只安装、不启动：
@@ -65,7 +67,7 @@ curl -fsSL https://oss-siren.oss-cn-hongkong.aliyuncs.com/get_siren.sh | sudo sh
 安装脚本把 `siren` 和 `config.yaml` 装到 `/opt/siren`（Linux、macOS）或 `C:\Windows\Temp\siren`（Windows），不会启动客户端。macOS 与 Linux 共用 `get_siren.sh`，按 CPU 架构选择 Apple 芯片或 Intel 安装包。
 
 <Callout title="重装会替换过期或损坏的安装" type="warn">
-  再次运行安装脚本时，已安装的程序与发布的最新版本一致就跳过下载，不改配置（传了 `--server`、`--port` 时只改写这两个键）。程序版本过期或安装损坏时重新安装，并用包内 `config.yaml` 替换现有配置，手工改动会丢失。读不到发布版本号时（如主机无法访问 OSS），保留现有安装。升级见 [升级与数据](/upgrade)。
+  再次运行安装脚本时，已安装的程序与发布的最新版本一致就跳过下载，不改配置（传了 `--server`、`--port`、`--key` 时只改写对应的键）。程序版本过期或安装损坏时重新安装，并用包内 `config.yaml` 替换现有配置，手工改动会丢失。读不到发布版本号时（如主机无法访问 OSS），保留现有安装。升级见 [升级与数据](/upgrade)。
 </Callout>
 
 ## 启动客户端

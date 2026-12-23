@@ -7,6 +7,8 @@ sources:
   - internal/server/core/projects.go
   - internal/server/core/project_names.go
   - internal/server/core/project_storage.go
+  - internal/server/core/project_keys.go
+  - internal/server/webui/frontend/src/features/clients/ConnectCommand.tsx
   - internal/server/recon/handler.go
   - internal/server/core/handler.go
   - internal/server/app.go
@@ -125,6 +127,16 @@ Projects 页顶部的切换按钮分三个列表，各带 Project 数量：
 - 在 Project 视图中用 **Deploy SIREN** 部署，客户端上线后自动归属当前 Project；在 Global 中部署不分配 Project，已有归属不变。
 - 部署不会把客户端从另一个 Project 迁走。服务端已记录实例属于其他 Project 时，整批部署在修改云资源前被拒绝，报 `deployment target belongs to another project`；上线后才发现属于其他 Project 时保持原归属，该目标标记为 `Deployment project assignment refused; verify ownership manually`。需要转移时回到 Global 手动改。[清理](/cleanup)过的主机不受这条限制，清理完成后服务端已解除它的归属。
 - 通过 `/mcp/project/<id>` 调用 MCP `deploy` 时，客户端归属该 Project。
+
+### 手动安装时用 Project key 归属
+
+每个 Project 有一个 Project key。客户端带着 key 连接时，如果还没有归属，就归属该 Project。
+
+- 在 Project 视图中，**Or install manually** 给出的命令已带本 Project 的 key；Global 中的命令不带 key。命令见 [手动安装客户端](/onboard/manual#安装并在后台启动)。
+- key 不会把客户端从另一个 Project 迁走，已有归属的客户端保持原归属。
+- key 不对应任何 Project 时，客户端照常上线，保持未归属。
+- 客户端每次连接都带 key。在 Global 把它移回 **Unassigned** 后，它下次重连会重新归属；要让它离开，把它转到其他 Project，或用 [Clean](/cleanup) 卸载。
+- key 只用来选择 Project，不验证客户端身份：运行过安装命令的主机都持有它。
 
 ## Project 视图下各页的变化
 

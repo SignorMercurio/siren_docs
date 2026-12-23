@@ -28,7 +28,7 @@ sources:
 
 | 命令 | 用法 | 说明 |
 | --- | --- | --- |
-| `client` | `siren client [-s <host>] [-p <port>]` | 连接服务端，进入常驻客户端模式 |
+| `client` | `siren client [-s <host>] [-p <port>] [-k <key>]` | 连接服务端，进入常驻客户端模式 |
 | `recon` | `siren recon [--profile <name>]` | 本地执行信息收集，结果上传 OSS |
 | `upload` | `siren upload <file path>` | 将本地文件上传到 OSS |
 | `clean` | `siren clean` | 清除 SIREN 管理的客户端文件并退出 |
@@ -37,7 +37,7 @@ sources:
 
 ### client
 
-`-s` / `-p` 省略时使用配置文件中的 `server` / `port`，默认 `127.0.0.1:443`。
+`-s` / `-p` 省略时使用配置文件中的 `server` / `port`，默认 `127.0.0.1:443`。`-k` 传入 Project key，省略时使用配置文件中的 `key`，见 [客户端配置](/reference/client-config#连接)。
 
 ```bash title="目标主机"
 siren client -s 203.0.113.10 -p 443
