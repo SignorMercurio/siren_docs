@@ -8,6 +8,7 @@ sources:
   - internal/server/core/project_names.go
   - internal/server/core/project_storage.go
   - internal/server/core/project_keys.go
+  - internal/server/core/group_projects.go
   - internal/server/webui/frontend/src/features/clients/ConnectCommand.tsx
   - internal/server/recon/handler.go
   - internal/server/core/handler.go
@@ -53,6 +54,8 @@ Projects 页（`#/projects`）在侧栏 **System** 分组，也可以从侧栏�
 
 填写 **Customer UID**（必填）：客户下单所用阿里云账号的 UID，只能是数字，最多 32 位。该 Project 中的 Pi 会话按这个 UID 计费，见 [客户 UID](#客户-uid)。
 
+Raven 已经为这个 UID 的客户群建过 Project 时，对话框显示 `RAVEN already has a project for this customer.` 和 **Take over &lt;名称&gt;** 按钮，见 [接手 RAVEN Project](#接手-raven-project)。
+
 </Step>
 <Step>
 
@@ -87,22 +90,23 @@ Projects 页顶部的切换按钮分三个列表，各带 Project 数量：
 
 - **In progress**：按状态分列的看板，三列依次是 **Responding**（处置中）、**Wrapping up**（收尾中）、**On hold**（暂时挂起）。宽屏下三列并排，每列单独滚动，列头一直可见；窄屏下各列上下排列，整页滚动。
 - **Done**：状态为已完成的 Project，以表格列出，可在 **Status** 列改回其他状态。
-- **RAVEN**：Raven 为钉钉群自动创建的 Project，不论状态都以表格列出。表格不显示负责人和状态；客户 UID 只在客户服务群的行显示，内部机器人会话不显示。没有这类 Project 时不显示。这类 Project 第一次用到目录时（如保存证据、运行 Recon 或在 Artifacts 中打开）服务端才创建目录，只聊天的群不留下空目录。
+- **RAVEN**：Raven 为钉钉群自动创建、还没有人接手的 Project，不论状态都以表格列出，见 [RAVEN 群](#raven-群)。表格不显示负责人和状态；客户 UID 只在客户服务群的行显示，内部机器人会话不显示。没有这类 Project 时不显示。这类 Project 第一次用到目录时（如保存证据、运行 Recon 或在 Artifacts 中打开）服务端才创建目录，只聊天的群不留下空目录。
 
 三个列表都按最近修改排在前面。搜索框按名称、目录名、负责人和客户 UID 筛选；**Only mine** 只显示负责人等于当前账号显示名称的 Project。
 
-每张卡片显示 Project 名称、负责人、客户 UID、控制台浏览器和目录名；表格行不显示控制台浏览器。点击名称即切换到该 Project；点击控制台浏览器（未添加时显示 **No console profiles**）切换到该 Project 并打开 [Cloud Access](/consoles)；点击目录名切换到该 Project 并在 [Artifacts](/artifacts) 中打开它的目录。
+每张卡片显示 Project 名称、负责人、客户 UID、控制台浏览器和目录名；表格行不显示控制台浏览器。在 **In progress** 和 **Done** 中，挂了钉钉群的 Project 名称后带 **RAVEN** 标记。点击名称即切换到该 Project；点击控制台浏览器（未添加时显示 **No console profiles**）切换到该 Project 并打开 [Cloud Access](/consoles)；点击目录名切换到该 Project 并在 [Artifacts](/artifacts) 中打开它的目录。
 
 - **改状态**：把卡片拖到另一列。鼠标悬停或用键盘聚焦到卡片时还会出现状态下拉框，可直接选择，选 **Done** 即移到 Done 表格；触屏设备上下拉框一直显示。
 - **负责人**：点击负责人（未设置时显示 **No owner**）填写名字，最多 64 个字符，可从账号显示名称中选择；清空即取消负责人。负责人是自由文本，不关联 WebUI 账号，账号改名后不会跟着变。
 - **客户 UID**：点击客户 UID（未设置时显示 **No customer UID**）修改，不能清空。
 - 状态、负责人和客户 UID 存在服务端，所有操作员看到的是同一组列表。
 
-鼠标悬停在卡片或表格行上时显示三个按钮：
+鼠标悬停在卡片或表格行上时显示这些按钮：
 
 - **Copy workspace path**：复制目录绝对路径。
 - **Rename project**：只改显示名，目录不动。
-- **Delete project**：删除 Project 元数据、[Case Board](/air/case-board) 和 [AccessKey](/consoles#accesskey)，解除所有客户端归属，并停止这个 Project 中运行的 worker，目录和文件保留；删除当前 Project 后回到 Global。留下的目录不能再挂回新 Project，新建的 Project 总是另建带新编号的目录。Raven 为钉钉群自动创建的 Project 也可以删除，该群下次请求时会再建一个新编号的 Project，见 [MCP 鉴权](/reference/mcp#鉴权)。
+- **Move RAVEN group to another project**：只在挂了客户群的 Project 上显示，见 [改挂群](#改挂群)。
+- **Delete project**：删除 Project 元数据、[Case Board](/air/case-board) 和 [AccessKey](/consoles#accesskey)，解除所有客户端归属，并停止这个 Project 中运行的 worker，目录和文件保留；删除当前 Project 后回到 Global。留下的目录不能再挂回新 Project，新建的 Project 总是另建带新编号的目录。挂了钉钉群的 Project 也可以删除，该群下次请求时重新选 Project，见 [RAVEN 群](#raven-群)。
 
 ### 客户 UID
 
@@ -112,6 +116,35 @@ Projects 页顶部的切换按钮分三个列表，各带 Project 数量：
 - **修改只影响新会话**：运行中的 Pi 会话继续按启动时的 UID 计费；要让它改用新 UID，结束后重新开启会话。
 
 服务端的 Pi 配置也要支持按 Project 计费，见 [Pi](/server/air-providers#pi)。
+
+### RAVEN 群
+
+钉钉群里的 Raven 在一个 Project 中工作。一个 Project 可以挂多个群，一个群只挂在一个 Project 上。Raven 为群换取凭证时（见 [MCP 鉴权](/reference/mcp#鉴权)），SIREN 按下面的顺序选 Project：
+
+1. 群已经挂在某个 Project 上时，继续用这个 Project。
+2. 客户群上报了绑定的云 UID 时，SIREN 找客户 UID 等于其中一个的 Project。只统计状态不是 **Done**、也不在 **RAVEN** 列表中的 Project。恰好找到一个时，群挂到这个 Project 上。
+3. 其他情况下，SIREN 新建一个 Project，记下群上报的 UID，放进 **RAVEN** 列表。
+
+内部机器人会话总是用自己的 Project，不挂到其他 Project 上。Raven 没有上报 UID 的群不会挂到操作员建的 Project 上。
+
+#### 接手 RAVEN Project
+
+在 **New project** 对话框填写的 **Customer UID** 等于某个 **RAVEN** 列表中客户群 Project 记录的 UID 时，对话框给出 **Take over &lt;名称&gt;** 按钮。点击后不新建 Project：
+
+- SIREN 把表单中的名称、负责人和客户 UID 写入这个 Project；名称留空时保留原名。
+- 这个 Project 离开 **RAVEN** 列表，按状态出现在 **In progress** 或 **Done** 中，WebUI 随即切换到它。
+- 接手不能撤销，之后清空负责人也不会回到 **RAVEN** 列表。
+
+#### 改挂群
+
+点击 **Move RAVEN group to another project**，在 **Target project** 中选目标，再点 **Move group**：
+
+- 这个 Project 的全部群移到目标 Project，不能只移其中一个。
+- 群里的 Raven 在凭证过期后改用目标 Project，最长等一小时。
+- 原 Project 的 Case Board、会话和文件保留。原 Project 是 Raven 建的且没有人接手时，它留在 **RAVEN** 列表，确认无用后手动删除。
+- 内部机器人会话的 Project 不能改挂，也不能作为目标。
+
+改挂记入 [Logs](/logs) 的审计记录，操作名为 **Move RAVEN group**。
 
 ## 分配客户端
 

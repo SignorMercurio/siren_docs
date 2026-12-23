@@ -74,7 +74,7 @@ SIREN Server 内置 [MCP](https://modelcontextprotocol.io/) 服务，提供 12 �
 | 群会话凭证 | Raven 用 `SIREN_MCP_RAVEN_TOKEN` 调用 `/api/mcp/group-session` 换取 | 该钉钉群对应 Project 的路径 | 1 小时 |
 
 - `SIREN_MCP_ADMIN_TOKEN` 必须非空，否则服务端启动即退出，报 `MCP requires SIREN_MCP_ADMIN_TOKEN`。
-- `SIREN_MCP_RAVEN_TOKEN` 可选，只在接入 Raven 钉钉群会话时设置，且必须与 `SIREN_MCP_ADMIN_TOKEN` 不同，否则服务端拒绝启动。每个钉钉群第一次换取凭证时自动创建一个绑定该群的 Project，群名未知时暂名 `DingTalk <群 ID>`，之后提供群名时改用群名。
+- `SIREN_MCP_RAVEN_TOKEN` 可选，只在接入 Raven 钉钉群会话时设置，且必须与 `SIREN_MCP_ADMIN_TOKEN` 不同，否则服务端拒绝启动。请求可以带 `uids`，即群绑定的云 UID，最多 16 个，每个是最多 32 位的数字；不合法时返回 400 `invalid group UIDs`。SIREN 按 [RAVEN 群](/projects#raven-群) 的规则为群选 Project：已经挂着的 Project、客户 UID 相符的 Project，或新建一个。新建的 Project 在群名未知时暂名 `DingTalk <群 ID>`，之后提供群名时改用群名。
 - 签发的凭证只存在服务端内存中，重启后全部失效。
 - 凭证放在受保护的服务环境文件中，不要写进 `server_config.yaml`、Project 目录、URL 或聊天消息。设置方法见 [MCP 凭证](/server/prerequisites#mcp-凭证)，安全含义见 [MCP 鉴权](/server/security#mcp-鉴权)。
 

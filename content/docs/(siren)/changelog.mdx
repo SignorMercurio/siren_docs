@@ -17,11 +17,15 @@ export const DateTag = ({ children }) => (
 
 - AIR 删除了终端模式，会话只有 Chat 界面，见 [GUI 时间线](/air/gui)
 - `case_update` 写入攻击事件时一律要求 `outcome`，修改 v2.63.0 之前记录的攻击事件时要一并补上，见 [`case_update`](/reference/mcp#case_update)
+- `data/projects.json` 改用新格式记录钉钉群，回退到旧版本会让每个群重新建一个 Project，升级前先备份这个文件，见 [备份](/upgrade#备份)
 
 ### New Features
 
 - 手动安装客户端时可以带上 Project key，客户端连接后自动归属该 Project，见 [手动安装时用 Project key 归属](/projects#手动安装时用-project-key-归属)
 - 一轮运行中，时间线末尾显示 Agent 当前的步骤和这一轮已用的时间，见 [时间线结构](/air/gui#时间线结构)
+- 钉钉客户群按云 UID 挂到已有的 Project 上，不再一个群建一个 Project，见 [RAVEN 群](/projects#raven-群)
+- 新建 Project 时可以接手 Raven 已为同一客户建的 Project，见 [接手 RAVEN Project](/projects#接手-raven-project)
+- Project 上的钉钉群可以改挂到另一个 Project，见 [改挂群](/projects#改挂群)
 
 ### Improvement
 
