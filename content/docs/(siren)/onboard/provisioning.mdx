@@ -94,6 +94,7 @@ i-demo0004,203.0.113.11,db-1
 ## 注意事项
 
 - **出站默认拒绝**：目标 ECS 出方向默认拒绝时无法回连，先 [配置出站](/onboard/egress)。
+- **客户云防火墙拦截**：等待出口 IP 超时后，SIREN 查一次客户自己的云防火墙日志。查到探测连接被丢弃时报 `client installed; the customer's Cloud Firewall dropped its connection to SIREN (ACL rule <规则 ID>); ask the customer to allow <IP>:<端口> outbound, then redeploy`，请客户在云防火墙放行该地址后重新部署；此时手动指定出口 IP 无效。客户的云防火墙日志不在 `egress.discovery` 配置的地域时查不到，仍按超时报错。
 - **动态出口**：单次探测只确认该次连接的出口 IP，后续连接换了公网地址仍可能连不上；SIREN 不会放行整个出口池。每次重试都重新探测。
 - **手动指定出口 IP**：服务端未配置 [`egress.discovery`](/reference/server-config)（报 `client installed but egress.discovery is not configured; specify the egress IP manually`）、SOAR 无法返回出口 IP，或目标主机上的探测失败（报 `client installed but egress probe failed: <原因>; specify the egress IP manually`，原因由目标主机上的客户端给出）时，在目标行第二列填入核对过的公网出口 IPv4（可在主机上用 `curl ifconfig.co/ip` 获取），SIREN 跳过自动发现直接放行。私网和保留地址报 `ip must be a public IPv4 address`。
 
