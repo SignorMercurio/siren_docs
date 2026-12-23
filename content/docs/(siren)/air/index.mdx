@@ -11,7 +11,7 @@ sources:
   - internal/server/air/air.go
   - internal/server/air/mcp.go
   - internal/server/air/mcp_auth.go
-  - internal/server/air/agent_session_registry.go
+  - internal/server/air/agent_session_table.go
   - internal/server/mcpkit/session.go
   - internal/server/mcpkit/tooling.go
   - internal/server/deploy/mcp.go
@@ -27,7 +27,7 @@ sources:
 import { Callout } from "fumadocs-ui/components/callout";
 import { Card, Cards } from "fumadocs-ui/components/card";
 import { Step, Steps } from "fumadocs-ui/components/steps";
-import { FileSearch, FileText, ListChecks, PanelsTopLeft, Scale, SquareTerminal, Workflow } from 'lucide-react';
+import { FileSearch, FileText, ListChecks, PanelsTopLeft, Scale, Workflow } from 'lucide-react';
 import { ImageZoom } from 'fumadocs-ui/components/image-zoom';
 import airStartAccount from '../../../img/air-start-account.png';
 
@@ -39,7 +39,7 @@ AIR 是交互式会话，不是无人值守的自动处置：操作员需要盯�
 
 - **Provider 跑在服务端**：在 WebUI 的 **Agentic IR** 页面启动会话后，SIREN 以 `siren_server` 进程的系统用户启动对应 CLI。刷新或离开页面不会中断会话。
 - **会话属于 Project**：会话只能在 Project 视图中启动。每个会话都注入名为 `siren` 的 MCP Server，只能访问本 Project 的客户端，工作目录是 Project 目录，见 [启动与管理会话](/air/sessions#project-范围)。
-- **两种界面**：**GUI**（WebUI 中的 **Chat**）是按轮次组织的结构化时间线，**Terminal** 运行 Provider 原生的 TUI。启动前选择；运行中切换需要先停止会话，再以原会话 ID 继续。
+- **界面**：按轮次组织的结构化时间线，见 [GUI 时间线](/air/gui)。
 
 AIR 在 WebUI 中使用。
 
@@ -59,7 +59,7 @@ AIR 在 WebUI 中使用。
 
 ### 选择模型
 
-打开 **Agentic IR** 页面，点击左栏顶部的 **＋**。在表单底部的模型菜单中选一个模型，模型所属的 Provider 随之选定；保持 **Chat**（即使用 GUI）。
+打开 **Agentic IR** 页面，点击左栏顶部的 **＋**。在表单底部的模型菜单中选一个模型，模型所属的 Provider 随之选定。
 
 </Step>
 <Step>
@@ -139,11 +139,8 @@ Project 配置了 [云访问](/consoles) 时，Agent 还可以用 `aliyun` 查�
   <Card title="GUI 时间线" href="/air/gui" icon={<PanelsTopLeft />}>
     时间线、审批与提问、检索、状态条和导出
   </Card>
-  <Card title="Terminal 界面" href="/air/terminal" icon={<SquareTerminal />}>
-    原生 TUI、复制粘贴和重新连接
-  </Card>
   <Card title="Provider 差异" href="/air/providers" icon={<Scale />}>
-    各 Provider 的界面、审批、命令、模型和额度对照
+    各 Provider 的审批、命令、模型和额度对照
   </Card>
   <Card title="证据与报告" href="/air/evidence" icon={<FileSearch />}>
     证据脚注、来源卡片、报告位置和核对方法

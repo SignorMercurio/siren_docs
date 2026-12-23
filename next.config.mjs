@@ -34,6 +34,7 @@ const config = {
       { source: '/plugins/:path*', destination: '/reference', permanent: true },
       { source: '/reference/plugins', destination: '/reference', permanent: true },
       { source: '/reference/plugin-dev', destination: '/reference', permanent: true },
+      { source: '/air/terminal', destination: '/air/sessions', permanent: true },
     ];
   },
 };

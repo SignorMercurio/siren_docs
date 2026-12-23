@@ -1,6 +1,6 @@
 ---
 title: 证据与报告
-description: AIR GUI 会话如何为结论标注证据来源、保存原始材料和交付报告，以及操作员如何核验
+description: AIR 会话如何为结论标注证据来源、保存原始材料和交付报告，以及操作员如何核验
 icon: FileCheck
 verifiedAgainst: v2.63.0
 sources:
@@ -18,17 +18,11 @@ sources:
   - internal/server/core/projects.go
 ---
 
-import { Callout } from "fumadocs-ui/components/callout";
-
-在 AIR 的 GUI 会话中，SIREN 要求 Agent 为调查结论标注证据来源，并把临时取得的原始输出保存到工作区。
-
-<Callout title="只适用于 GUI 会话" type="info">
-  证据要求随 GUI 会话注入，两个 Provider 均适用。[Terminal 界面](/air/terminal) 不注入这些要求，回复中通常没有可点击的来源卡片。
-</Callout>
+在 AIR 会话中，SIREN 要求 Agent 为调查结论标注证据来源，并把临时取得的原始输出保存到工作区。两个 Provider 均适用。
 
 ## SIREN 对 Agent 的要求
 
-启动或继续 GUI 会话时，SIREN 在 Provider 的系统提示后附加一段证据说明。操作者已有的追加提示都保留，排在证据说明之前。Pi 会话还多一条要求：在工具调用之间用一句正文说明进展，不只写在推理里。证据说明的要点：
+启动或继续会话时，SIREN 在 Provider 的系统提示后附加一段证据说明。操作者已有的追加提示都保留，排在证据说明之前。Pi 会话还多一条要求：在工具调用之间用一句正文说明进展，不只写在推理里。证据说明的要点：
 
 - **用脚注引用**：实质性结论用 Markdown 脚注（`[^1]`）标注来源，普通提问和进度更新不需要。
 - **多步结论先列时间线**：攻击链或事件时间线开头用表格逐步列出时间（含时区）、阶段、资产、发现和对应脚注；多个来源印证同一事件时，写明共同的 IP、路径或账号以及时间差。

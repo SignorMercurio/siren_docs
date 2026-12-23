@@ -59,7 +59,7 @@ export const DateTag = ({ children }) => (
 ### Improvement
 
 - Pi 的默认模型改为百炼上的 DeepSeek V4.1 Flash 1214，见 [模型与推理强度](/air/providers#模型与推理强度)
-- 新建 AIR 会话时模型每次都回到默认模型，不再沿用上次在模型菜单中的选择，见 [选择模型和界面](/air/sessions#选择模型和界面)
+- 新建 AIR 会话时模型每次都回到默认模型，不再沿用上次在模型菜单中的选择，见 [选择模型](/air/sessions#选择模型)
 - WebUI 和 Dossier 的静态文件改为压缩传输并按文件名长期缓存，报告图片按内容重新验证，慢速网络下首次打开 WebUI、再次打开 Dossier 和报告明显更快
 - Projects 页的 RAVEN 表格不再显示负责人和状态，客户 UID 只在客户服务群显示
 - Raven 新建的 Project 第一次用到目录时才创建目录，只聊天的群不再留下空目录，见 [管理 Project](/projects#管理-project)
@@ -458,7 +458,7 @@ export const DateTag = ({ children }) => (
 
 - AIR 左栏按 **Needs you**、**Running**、**Open**、**Today**、**Earlier** 分组，合并全部 Provider 的历史，见 [左栏](/air/sessions#左栏)
 - 会话上方的标题栏取代标签栏，可以重命名、复制链接、停止会话和切换 Chat 与 Terminal，见 [会话标题栏](/air/sessions#会话标题栏)
-- 新会话启动页直接选择模型，选中模型即选定 Provider，见 [选择模型和界面](/air/sessions#选择模型和界面)
+- 新会话启动页直接选择模型，选中模型即选定 Provider，见 [选择模型](/air/sessions#选择模型)
 - 控制台账号用短信做 MFA 时也能登录，见 [登录](/consoles#登录)
 
 ### Improvement
@@ -568,7 +568,7 @@ export const DateTag = ({ children }) => (
 ### New Features
 
 - 客户端支持 macOS 12 及以上：手动安装，不支持一键部署，`run_batch` 可以用 `os: darwin` 筛选，见 [手动安装客户端](/onboard/manual)
-- AIR 适配手机，手机查看终端不再改变共享终端的行列数，见 [尺寸与滚动](/air/terminal#尺寸与滚动)
+- AIR 适配手机，手机查看终端不再改变共享终端的行列数
 - AIR 会话在你没在看时完成一轮或等待输入，浏览器弹出系统通知，见 [系统通知](/air/sessions#系统通知)
 - Artifacts 和 Files 文件树支持拖动移动，见 [文件操作](/artifacts#文件操作)
 

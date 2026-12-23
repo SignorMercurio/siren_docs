@@ -49,7 +49,7 @@ sources:
   - internal/server/egress/store.go
   - internal/client/cleanup.go
   - internal/server/clean/cleanup_history.go
-  - internal/server/air/agent_session_registry.go
+  - internal/server/air/agent_session_table.go
   - internal/server/air/delegate.go
   - internal/server/air/mcp_report.go
   - internal/server/core/client_session.go
@@ -61,8 +61,6 @@ sources:
   - internal/server/webui/frontend/src/features/air/AIRToolResults.tsx
   - internal/server/webui/frontend/src/features/air/AIRMarkdown.tsx
   - internal/server/webui/frontend/src/features/air/evidence.ts
-  - internal/server/air/http_agent_terminal.go
-  - internal/server/webui/frontend/src/ui/TerminalPanel.tsx
   - internal/protocol/run.go
   - internal/server/run/run.go
   - internal/client/run.go
@@ -221,7 +219,7 @@ Shell 没有空闲超时。
 | Settings 中的 AIR 默认模型 | 128 个字符 | | [Settings](/webui#settings) |
 | Settings 中的常用请求 | 12 项；名称 24 个字符，文本 4 KiB | | [Settings](/webui#settings) |
 | 每个会话的回放缓存 | 4 MiB；`0` 或负数时使用默认值 | `air.replayBufferBytes` | [会话管理](/air/sessions) |
-| 粘贴图片 | PNG、JPEG、WebP、GIF；每条消息或每次粘贴 4 张，单张 8 MiB | | [GUI](/air/gui)、[Terminal](/air/terminal) |
+| 粘贴图片 | PNG、JPEG、WebP、GIF；每条消息 4 张，单张 8 MiB | | [GUI](/air/gui) |
 | 每个 GUI 会话排队的消息 | 20 条 | | [排队消息](/air/gui#排队消息) |
 | 断线自动重连 | 连续 5 次 | | [会话管理](/air/sessions) |
 | 会话历史列表 | 50 条 | | [会话管理](/air/sessions) |
@@ -229,8 +227,6 @@ Shell 没有空闲超时。
 | 每轮 Report 卡 | 10 张 | | [GUI](/air/gui) |
 | 结果卡列出的告警 | 20 条 | | [GUI](/air/gui) |
 | 来源卡片的证据摘录 | 每张卡片 3 段；每段最多 40 行引用行，另加前后各 2 行 | | [证据与报告](/air/evidence#在时间线中查看来源) |
-| Terminal 滚动历史 | 20,000 行 | | [Terminal](/air/terminal) |
-| TUI 写入剪贴板（OSC 52） | 用户在终端内操作后 2 秒内 | | [Terminal](/air/terminal) |
 
 ## MCP
 

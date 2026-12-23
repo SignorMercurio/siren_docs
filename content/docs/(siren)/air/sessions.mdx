@@ -11,6 +11,7 @@ sources:
   - internal/server/webui/frontend/src/features/air/useAgentSessions.ts
   - internal/server/webui/frontend/src/lib/endReason.ts
   - internal/server/webui/frontend/src/features/air/notifications.ts
+  - internal/server/webui/frontend/src/features/air/turnRead.ts
   - internal/server/webui/frontend/src/features/air/panelPersistence.ts
   - internal/server/webui/frontend/src/lib/reconnectBudget.ts
   - internal/server/webui/frontend/src/lib/router.ts
@@ -24,26 +25,23 @@ sources:
   - internal/server/air/air.go
   - internal/server/air/runtime.go
   - internal/server/air/gui_probe.go
-  - internal/server/air/agent_terminal.go
+  - internal/server/air/agent_session_start.go
   - internal/server/air/history.go
   - internal/server/air/delegate.go
   - internal/server/air/case_roles.go
-  - internal/server/air/agent_session_registry.go
-  - internal/server/air/agent_session_lifecycle.go
+  - internal/server/air/agent_session_table.go
+  - internal/server/air/gui_runtime.go
   - internal/server/core/projects.go
   - cmd/server/root.go
 ---
 
 **Agentic IR** 页面左栏只列会话，右侧显示当前会话或新建会话表单。点击左栏顶部的 **＋** 打开新建表单；没有打开任何会话时，右侧也显示这个表单。窗口宽度不超过 768px 时左栏移到右侧内容上方，选中会话或点击 **＋** 后左栏自动收起，点击标题栏左端的按钮可重新展开。Provider 的服务端准备见 [准备 AIR Provider](/server/air-providers)。
 
-## 选择模型和界面
+## 选择模型
 
-表单底部有模型菜单和 **Chat** / **Terminal** 切换：
+表单底部的模型菜单按 Provider（Claude、Pi）分组列出模型，选中模型即同时选定 Provider。标有 **default** 的是该 Provider 的默认模型，即 **Settings** 中的 AIR 默认模型，未设置时为 SIREN 的内置默认值（Claude 为模型别名 `opus`，Pi 为百炼上的 DeepSeek V4.1 Flash 1214）。服务端不可用的 Provider 在分组标题旁显示原因，排查见 [检查可用性](/server/air-providers#检查可用性)；服务端读不到模型列表时，该 Provider 只显示 **Default model**。
 
-- **模型菜单**：按 Provider（Claude、Pi）分组列出模型，选中模型即同时选定 Provider。标有 **default** 的是该 Provider 的默认模型，即 **Settings** 中的 AIR 默认模型，未设置时为 SIREN 的内置默认值（Claude 为模型别名 `opus`，Pi 为百炼上的 DeepSeek V4.1 Flash 1214）。服务端不可用的 Provider 在分组标题旁显示原因，排查见 [检查可用性](/server/air-providers#检查可用性)；服务端读不到模型列表时，该 Provider 只显示 **Default model**。
-- **Chat / Terminal**：**Chat** 即 GUI 时间线，**Terminal** 运行 Provider 原生 TUI。某种界面不可用时页面自动改用另一种。
-
-所选模型只对这一个会话生效，不修改 **Settings**。每次新建会话，模型都回到该 Provider 的默认模型。页面在当前浏览器记住上次选择的 Provider 和界面，下次新建会话时沿用。所选 Provider 不可用时回退到服务端配置的 `air.provider`。
+所选模型只对这一个会话生效，不修改 **Settings**。每次新建会话，模型都回到该 Provider 的默认模型。页面在当前浏览器记住上次选择的 Provider，下次新建会话时沿用。所选 Provider 不可用时回退到服务端配置的 `air.provider`。
 
 填写完成后点击 **Start**，或在表单任意输入框中按 `⌘↩`（Windows 和 Linux 为 `Ctrl ↩`）。
 
@@ -84,9 +82,9 @@ AIR 会话只能在 Project 视图中启动。会话的工作目录是该 Projec
 | **Open** | 已打开但不属于上面各组的视图，例如已结束的会话；没有时不显示 |
 | **Today**、**Earlier** | 历史会话，见 [History](#history) |
 
-GUI 会话的一轮运行中，行尾显示 **Working**。你没在看的会话跑完一轮后，行尾显示 **Completed** 或 **Failed**，打开该会话后消失；这个标记只记在当前浏览器中，不受 [系统通知](#系统通知) 开关影响。
+会话的一轮运行中，行尾显示 **Working**。会话跑完一轮而你还没打开看过时，行尾显示 **Completed** 或 **Failed**，打开该会话后消失。刷新页面或重新打开浏览器后，没看过的结果仍带标记。已读记录只存在当前浏览器中，不受 [系统通知](#系统通知) 开关影响。
 
-点击一行即打开该会话。同一时间只保留一个运行中会话的视图：打开另一个运行中的会话时，之前的视图自动关闭，会话继续运行。SIREN 根据会话的第一条消息自动生成一个简短的中文标题，费用记在 Project 的客户 UID 上。生成之前、Project 没有客户 UID 或生成失败时，Ask 会话以首条消息为标题，Account 会话以 UID 为标题。Terminal 会话的标题从 Provider 会话记录中读取，读到之前显示入口模式和短会话 ID。列表刷新失败时显示 `List may be stale: ...`，其中可能包含已不存在的会话。
+点击一行即打开该会话。同一时间只保留一个运行中会话的视图：打开另一个运行中的会话时，之前的视图自动关闭，会话继续运行。SIREN 根据会话的第一条消息自动生成一个简短的中文标题，费用记在 Project 的客户 UID 上。生成之前、Project 没有客户 UID 或生成失败时，Ask 会话以首条消息为标题，Account 会话以 UID 为标题。列表刷新失败时显示 `List may be stale: ...`，其中可能包含已不存在的会话。
 
 ## 会话标题栏
 
@@ -99,48 +97,41 @@ GUI 会话的一轮运行中，行尾显示 **Working**。你没在看的会话�
 - **Stop session**：结束会话，见 [停止与结束](#停止与结束)。
 - **Running**：列出全部运行中的会话，需要你处理的排在前面，点击即切换。一次显示 5 个，其余滚动查看。它不受左栏筛选和搜索影响，左栏收起或在手机上也能一步切换。
 
-标题栏右端的 **Chat** / **Terminal** 切换会话界面。运行中的会话不能原地切换：SIREN 停止该会话，再以原会话 ID 在另一种界面中继续。空闲的 Chat 会话直接切换。Terminal 会话，以及正在回答或等待你处理的 Chat 会话，先弹出 **Reopen in …** 对话框，确认后进行中的一轮会被中断。历史会话直接在所选界面中继续。
-
 ### 重命名会话
 
 把鼠标移到 **Running** 中的一行点击铅笔按钮，或在会话菜单中选择 **Rename**。在 **Rename session** 对话框中输入新名称（最多 80 个字符），左栏和标题栏都改用这个名称。名称保存在服务端，同一范围内的所有人都能看到；清空后确认即恢复自动标题。会话结束后，History 中也显示这个名称。
 
 ### 待处理提示
 
-GUI 会话等待审批或回答时移到左栏的 **Needs you** 分组；浏览器停留在 Agentic IR 页面时，标签页标题加上 `● Approval` 或 `● Question` 前缀，即使等待的不是当前显示的会话。Terminal 会话的审批出现在 TUI 内，不触发这些提示。
+会话等待审批或回答时移到左栏的 **Needs you** 分组；浏览器停留在 Agentic IR 页面时，标签页标题加上 `● Approval` 或 `● Question` 前缀，即使等待的不是当前显示的会话。
 
 ### 系统通知
 
 **Settings** 中的 **AIR notifications** 默认为 **On**。第一次从新建表单启动会话时，浏览器会询问是否允许通知，选择允许即可；之后不再询问。之后你没在看的会话出现下列情况时，系统弹出标题为 `SIREN · <会话名>` 的通知：
 
-| 会话 | 触发时机 | 通知内容 |
-| --- | --- | --- |
-| GUI | 一轮完成 | `Finished: <最后一条回复的第一行>` |
-| GUI | 一轮失败 | `Failed: <失败原因>` |
-| GUI | 等待审批 | `Approve: <要执行的命令或路径>` |
-| GUI | 等待回答 | `Question: <Agent 的问题>` |
-| Terminal | 持续输出 3 秒以上后静默 5 秒 | `Terminal output went quiet.` |
+| 触发时机 | 通知内容 |
+| --- | --- |
+| 一轮完成 | `Finished: <最后一条回复的第一行>` |
+| 一轮失败 | `Failed: <失败原因>` |
+| 等待审批 | `Approve: <要执行的命令或路径>` |
+| 等待回答 | `Question: <Agent 的问题>` |
 
 - **没在看**：浏览器窗口不在前台、标签页被隐藏、不在 Agentic IR 页面，或该会话不是当前显示的会话。
 - 引用的内容超过 120 个字符时截断。没有可引用的内容时，通知显示 `Turn finished.`、`Turn failed.`、`Waiting for your approval.` 或 `Waiting for your answer.`。
 - **不通知**：被手动停止的一轮；刷新或重连时回放的已有内容；视图已关闭的会话。
-- **Terminal**：没有轮次信息，只按输出是否静默判断，所以 Agent 在 TUI 内停下等待审批时也会通知。
 - 点击通知回到对应会话。设置只存于当前浏览器，且需要 SIREN 页面保持打开。浏览器尚未授权时，该行显示 **Allow notifications**，点击后重新弹出授权询问；已阻止时，需要到浏览器的站点设置里重新允许。
 
 ## 重新接入与回放
 
 会话托管在服务端，刷新浏览器、切换页面、关闭会话视图或短暂断网都不会中断它。重新打开时，页面先回放服务端缓存的内容，再继续显示实时输出；多个浏览器可以同时查看同一会话。
 
-连接中断后页面自动重连，仍未恢复时显示以下提示和 **Reconnect** 按钮：
+连接中断后页面自动重连，仍未恢复时显示 `Stream disconnected. The session may still be running on the server.` 和 **Reconnect** 按钮。
 
-- GUI：`Stream disconnected. The session may still be running on the server.`
-- Terminal：`Connection lost. The session may still be running on the server.`
-
-回放缓存有容量上限（`air.replayBufferBytes`，默认 4 MiB）。更早的内容已被挤出缓存时，GUI 时间线顶部显示 `Earlier activity is no longer in the replay buffer (N events dropped).`，点击 **Open full transcript** 只读打开 Provider 保存的完整记录；Terminal 见 [重新连接](/air/terminal#重新连接)。
+回放缓存有容量上限（`air.replayBufferBytes`，默认 4 MiB）。更早的内容已被挤出缓存时，时间线顶部显示 `Earlier activity is no longer in the replay buffer (N events dropped).`，点击 **Open full transcript** 只读打开 Provider 保存的完整记录。
 
 ## 多 Agent 分工
 
-每个 Chat 会话都可以调用 [`delegate`](/reference/mcp#delegate)，把 [Case Board](/air/case-board) 上的一个排查项交给 worker 会话取证，包括从 **History** 在 Chat 中继续的会话。没有开关：是否分工由模型按任务判断。Terminal 会话和 [Fork](/air/gui#fork-会话) 侧边会话没有这个工具。
+每个会话都可以调用 [`delegate`](/reference/mcp#delegate)，把 [Case Board](/air/case-board) 上的一个排查项交给 worker 会话取证，包括从 **History** 继续的会话。没有开关：是否分工由模型按任务判断。[Fork](/air/gui#fork-会话) 侧边会话没有这个工具。
 
 派出 worker 的会话称为 Lead。分工方式和后台子 Agent 相同：
 
@@ -172,14 +163,14 @@ GUI 会话等待审批或回答时移到左栏的 **Needs you** 分组；浏览�
 | `session stopped after a long idle period` | `长时间没有活动，已自动关闭` | 会话空闲超时，服务端自动停止了它 |
 | `usually closed by a long idle period or a server restart` | `通常是因为长时间没有活动或服务端重启` | 服务端上已没有该会话，也没有保留结束原因 |
 
-GUI 会话的 Provider 进程因错误退出时，原因后面附带 Provider 给出的错误原文。
+Provider 进程因错误退出时，原因后面附带 Provider 给出的错误原文。
 
-会话未能启动时，Chat 和 Terminal 都显示 **Session did not start**、原因和 **Retry** 按钮。常见原因：
+会话未能启动时，页面显示 **Session did not start**、原因和 **Retry** 按钮。常见原因：
 
 | 报错 | 处理 |
 | --- | --- |
-| `all N session slots are in use` | 全服务端同时运行的会话数（GUI、Terminal 和所有 Project 合计）已达上限。页面列出最多 5 个闲置 1 小时以上的会话，包括其他 Project 的，点击 **Stop and retry** 停止其中一个并重新启动。没有闲置会话时，先在 Running 中停止不用的会话；上限见 [配置项](/server/air-providers#配置项) 中的 `air.maxSessions` |
-| `session <ID> is still running; stop it before resuming` | 要继续的历史会话仍在运行，见 [同一会话不能同时运行两份](/air/terminal#同一会话不能同时运行两份) |
+| `all N session slots are in use` | 全服务端同时运行的会话数（所有 Project 合计）已达上限。页面列出最多 5 个闲置 1 小时以上的会话，包括其他 Project 的，点击 **Stop and retry** 停止其中一个并重新启动。没有闲置会话时，先在 Running 中停止不用的会话；上限见 [配置项](/server/air-providers#配置项) 中的 `air.maxSessions` |
+| `session <ID> is still running; stop it before resuming` | 要继续的历史会话仍在运行。同一个 Provider 会话同一时间只能运行一份，先在 **Running** 中停止它再继续 |
 | `project ... has no order UID` | 当前 Project 没有客户 UID，Pi 不能启动，见 [客户 UID](/projects#客户-uid) |
 | `webui.publicURL is required for AIR MCP` 或 CLI 自身的登录错误 | 服务端准备不完整，见 [准备 AIR Provider](/server/air-providers#常见问题) |
 
@@ -203,16 +194,16 @@ SIREN 服务端正常关闭时结束所有运行中的会话，让 Provider 保�
 - 每行显示会话标题、Provider、时间和主要模型，以及该会话的 token 数、调用次数和估算费用，计算方法同 [AI 用量](/usage)。
 - 用 Provider 图标按钮筛选，**All** 显示全部；右侧的搜索框规则同上。
 - 点击行首展开，查看最后一条消息和会话 ID（可复制）。
-- **Transcript** 以只读时间线打开会话；**Continue** 继续会话，该 Provider 的 GUI 可用时用 GUI，否则用 Terminal。运行中的会话不在表中，见 [左栏](#左栏)。
+- **Transcript** 以只读时间线打开会话；**Continue** 继续会话。运行中的会话不在表中，见 [左栏](#左栏)。
 
 在 [Usage](/usage) 页面的 **Top sessions** 中点击会话标题，也会以只读时间线打开该会话。
 
 ### 继续历史会话
 
-- 在只读时间线中点击 **Continue session** 用 GUI 继续，或在该 Provider 的 Terminal 可用时点击 **Continue in Terminal**；也可以用标题栏的 **Chat** / **Terminal** 切换。
-- 新建表单下方的 **Recent** 一行列出最近 3 个历史会话，按钮上带 Provider 图标和会话标题，点击即用原 Provider 在 Chat 中继续。
+- 在只读时间线中点击 **Continue session**。
+- 新建表单下方的 **Recent** 一行列出最近 3 个历史会话，按钮上带 Provider 图标和会话标题，点击即用原 Provider 继续。
 
-会话以原 ID 重新启动，工作目录和 MCP 范围取当前范围。在 Chat 中继续时，之前的轮次显示在新轮次之前；历史较长时先显示最近的部分，点击顶部的 **Load earlier activity** 查看更早的内容。
+会话以原 ID 重新启动，工作目录和 MCP 范围取当前范围。之前的轮次显示在新轮次之前；历史较长时先显示最近的部分，点击顶部的 **Load earlier activity** 查看更早的内容。
 
 ### 继续 Codex 排查过的事件
 

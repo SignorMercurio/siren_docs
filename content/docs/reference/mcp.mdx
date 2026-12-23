@@ -30,7 +30,7 @@ sources:
   - internal/server/deploy/mcp.go
   - internal/server/air/mcp.go
   - internal/server/air/mcp_auth.go
-  - internal/server/air/terminal_cmd.go
+  - internal/server/air/provider_args.go
   - internal/client/run.go
   - config/server_config.yaml
 ---
@@ -80,7 +80,7 @@ SIREN Server 内置 [MCP](https://modelcontextprotocol.io/) 服务，提供 12 �
 
 ### AIR 会话的凭证
 
-AIR 会话（GUI 或 Terminal）只能在 Project 中启动，MCP 地址由 `webui.publicURL` 加 `/mcp/project/<id>` 拼成。`webui.publicURL` 为空或不是纯 HTTPS Origin 时会话无法启动，分别报 `webui.publicURL is required for AIR MCP`、`webui.publicURL must be an absolute https URL` 或 `webui.publicURL must contain only an https origin`。
+AIR 会话只能在 Project 中启动，MCP 地址由 `webui.publicURL` 加 `/mcp/project/<id>` 拼成。`webui.publicURL` 为空或不是纯 HTTPS Origin 时会话无法启动，分别报 `webui.publicURL is required for AIR MCP`、`webui.publicURL must be an absolute https URL` 或 `webui.publicURL must contain only an https origin`。
 
 Provider 进程不会继承 `SIREN_MCP_ADMIN_TOKEN` 等长期 MCP 凭证，只拿到本会话凭证，且该凭证不会出现在命令行参数或 Provider 的持久配置中。SIREN 不预先放行任何 MCP 工具，调用前是否确认由 Provider 自身配置决定，见 [审批](/air/providers#审批)。
 
@@ -285,7 +285,7 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 
 ### `delegate`
 
-只在 AIR Chat 会话中提供，是否调用由模型按任务判断，见 [多 Agent 分工](/air/sessions#多-agent-分工)。Terminal 会话、Fork 侧边会话、worker 和外部 MCP 客户端没有这个工具。
+只在 AIR Chat 会话中提供，是否调用由模型按任务判断，见 [多 Agent 分工](/air/sessions#多-agent-分工)。Fork 侧边会话、worker 和外部 MCP 客户端没有这个工具。
 
 | 参数 | 说明 |
 | --- | --- |
@@ -296,7 +296,7 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 
 ### `start_report`
 
-只在 AIR Chat 会话中提供，用户要求写报告时由模型调用，见 [生成报告并在 Dossier 中编辑](/air#生成报告并在-dossier-中编辑)。Terminal 会话、Fork 侧边会话、worker、报告会话本身和外部 MCP 客户端没有这个工具。
+只在 AIR Chat 会话中提供，用户要求写报告时由模型调用，见 [生成报告并在 Dossier 中编辑](/air#生成报告并在-dossier-中编辑)。Fork 侧边会话、worker、报告会话本身和外部 MCP 客户端没有这个工具。
 
 | 参数 | 说明 |
 | --- | --- |
