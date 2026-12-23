@@ -2,8 +2,8 @@
 title: 报告语法
 description: Dossier Markdown 速查：frontmatter、章节、分页、正文和结构块
 icon: BookOpenText
-verifiedAgainst: v2.63.0
-dossierVerifiedAgainst: f3969b2
+verifiedAgainst: v2.64.0
+dossierVerifiedAgainst: c8561e9
 sources:
   - dossier:src/source.js
   - dossier:src/source-syntax.js
@@ -154,7 +154,7 @@ client: 示例客户
 
 - 默认全宽（即 `{size=full}`），小图加 `{size=sm}` 或 `{size=md}`。
 - `{caption="…"}` 在图片下方显示图注。图注是纯文本，避免出现 `}`。
-- 比一页还高的图片按比例缩小到一页内。加载不了的图片在预览中显示它的路径。
+- 比一页还高的图片按比例缩小到一页内。紧跟章节标题的图片在本页剩余空间里差一点放不下时，最多缩小 15% 留在本页；要缩得更多的移到下一页。加载不了的图片在预览中显示它的路径。
 - 图片地址只能是相对路径的本地文件或 base64 图片数据，其他协议和以 `//` 开头的地址都会被拒绝。在 SIREN 中，本地图片还必须位于 `<报告名>.assets/` 目录内，见 [粘贴图片](/reports#粘贴图片)。
 
 ### 截图占位
