@@ -87,7 +87,7 @@ Web 控制台是使用 SIREN 的主要方式，浏览器直接访问 `https://<S
 菜单顶部是 **Search projects** 搜索框，打开菜单后可以直接输入：
 
 - 搜索匹配 Project 名称、目录名、负责人和客户 UID，不区分大小写。
-- 搜索范围包括所有状态的 Project。
+- 搜索范围包括所有状态的 Project 和 **RAVEN** 分组中的 Project。
 - 按 Enter 切换到第一个匹配项。
 
 不输入搜索词时，**Global** 排在最前，Project 分组如下：
@@ -97,8 +97,9 @@ Web 控制台是使用 SIREN 的主要方式，浏览器直接访问 `https://<S
 | **Recent** | 当前 Project 排第一，其后是这个浏览器最近切换过的 Project，合计最多 5 个 |
 | **In progress** | 其余状态为 **Responding** 和 **Wrapping up** 的 Project |
 | **On hold**、**Done** | 默认折叠，显示 Project 数量；点击展开 |
+| **RAVEN** | Raven 为钉钉群自动创建、还没有人接手的 Project，不论状态，见 [RAVEN 群](/projects#raven-群)；默认折叠，显示 Project 数量；点击展开 |
 
-每个 Project 只出现在一个分组中。**On hold** 和 **Done** 的 Project 出现在 **Recent** 或搜索结果中时，行尾标出状态。
+每个 Project 只出现在一个分组中。**On hold**、**Done** 和 **RAVEN** 分组的 Project 出现在 **Recent** 或搜索结果中时，行尾标出所在分组。
 
 菜单底部的 **Manage projects** 打开 [Projects](/projects) 页面。
 
