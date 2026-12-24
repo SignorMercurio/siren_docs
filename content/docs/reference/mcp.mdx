@@ -303,7 +303,7 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 | **`findings`** | findings 文件的路径，绝对路径或相对于 Project 目录，必须是 Project 目录内的普通文件 |
 | `request` | 用户对报告的要求，最多 1,000 个字符 |
 
-调用立即返回新会话编号。新会话沿用调用方的 Provider、模型和推理强度，首条消息要求用 dossier skill 把该文件写成正式报告。全服务端会话数达到 `air.maxSessions` 时直接报错。
+调用立即返回新会话编号。新会话沿用调用方的 Provider、模型和推理强度，首条消息要求用 dossier skill 把该文件写成正式报告。全服务端会话数达到 `air.maxSessions` 时，服务端先停止空闲最久的会话让出名额；没有会话可停时直接报错，见 [名额已满时](/air/sessions#名额已满时)。
 
 ### `recon`
 

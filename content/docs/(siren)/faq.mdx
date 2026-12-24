@@ -156,7 +156,7 @@ AIR 会话只能在 Project 视图中启动，先切换到一个 Project，见 [
 
 <Accordion title="会话一启动就失败">
 
-页面显示 **Session did not start** 和原因，最常见的是 `webui.publicURL` 未设置、会话数达到 `air.maxSessions`、CLI 未登录，见 [停止与结束](/air/sessions#停止与结束)。Pi 报 `has no order UID` 时，先在 Projects 页填写 [客户 UID](/projects#客户-uid)。
+页面显示 **Session did not start** 和原因，最常见的是 `webui.publicURL` 未设置、会话数达到 `air.maxSessions` 且没有空闲会话可以让出名额、CLI 未登录，见 [停止与结束](/air/sessions#停止与结束)。Pi 报 `has no order UID` 时，先在 Projects 页填写 [客户 UID](/projects#客户-uid)。
 
 </Accordion>
 
@@ -168,7 +168,7 @@ AIR 会话只能在 Project 视图中启动，先切换到一个 Project，见 [
 
 <Accordion title="会话自己停了">
 
-会话没有活动的时间达到 `air.idleTimeoutHours` 后，服务端自动停止它，浏览器打开着也一样。之后可点击 **Continue session** 或从 **History** 继续，见 [停止与结束](/air/sessions#停止与结束)。
+会话没有活动的时间达到 `air.idleTimeoutHours` 后，服务端自动停止它，浏览器打开着也一样。会话名额已满时，服务端也会停止空闲最久的会话，给新会话让出名额，见 [名额已满时](/air/sessions#名额已满时)。之后可点击 **Continue session** 或从 **History** 继续，见 [停止与结束](/air/sessions#停止与结束)。
 
 </Accordion>
 
