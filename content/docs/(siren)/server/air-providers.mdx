@@ -2,7 +2,7 @@
 title: 准备 AIR Provider
 description: 在服务端安装并登录 Claude Code 或 Pi，供 WebUI 启动 Agentic IR 会话
 icon: Bot
-verifiedAgainst: v2.64.0
+verifiedAgainst: v3.0.1
 sources:
   - config/server_config.yaml
   - cmd/server/root.go
@@ -20,8 +20,11 @@ sources:
   - scripts/pi/merge_pi_provider_config.mjs
   - config/pi-agent/
   - internal/server/webui/frontend/src/features/settings/SettingsPage.tsx
-  - internal/server/webui/frontend/src/features/air/AIRPage.tsx
-  - internal/server/webui/frontend/src/features/air/airPreference.ts
+  - internal/server/webui/frontend/src/features/settings/SettingsAIR.tsx
+  - internal/server/webui/frontend/src/features/settings/SettingsProject.tsx
+  - internal/server/air/project_models.go
+  - internal/server/air/case_roles.go
+  - internal/server/air/thread_manager.go
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
@@ -85,14 +88,14 @@ air:
 
 ### 确认状态
 
-重启后按 [检查可用性](#检查可用性) 查看各 Provider 状态，再用目标 Provider 启动一次 Ask 会话，验证登录状态和 MCP 注入。
+重启后按 [检查可用性](#检查可用性) 查看各 Provider 状态，再进入一个 Project，在主对话中发一条消息，验证登录状态和 MCP 注入。要验证另一个 Provider，先在 **Project settings** 中把 **Coordinator model** 换成它的模型。
 
 </Step>
 </Steps>
 
 ## Pi
 
-Pi 复用服务端用户的全局 Pi 安装、插件、Skills 和配置，新会话从 [Settings](/webui#settings) 中 AIR 默认值指定的模型和思考等级开始；没有指定时用 SIREN 的内置默认值：阿里云百炼上的 DeepSeek V4.1 Flash 1214，思考等级 `max`。安装脚本和默认目录都按 root 设计。
+Pi 复用服务端用户的全局 Pi 安装、插件、Skills 和配置。Coordinator 和 Thread 用哪个模型见 [选择模型](/air/sessions#选择模型)；都没有指定时，Pi 使用阿里云百炼上的 DeepSeek V4.1 Flash 1214。安装脚本和默认目录都按 root 设计。
 
 1. 在 SIREN 源码仓库中以 root 运行安装脚本（需要 Node.js 24）。脚本全局安装 Pi CLI 及其插件，并把 SIREN 的 Pi 配置合并进 Agent 目录：
 
@@ -140,7 +143,7 @@ Pi 的文件、Shell 和 MCP 操作直接执行，不产生权限审批。
   Claude Code 的检查不验证登录状态。CLI 未登录时，会话启动后由 CLI 自己报错。
 </Callout>
 
-**Settings** 页 **Server** 标签中的 **AIR runtime** 显示 AIR 不可用的原因，并列出各 Provider 是否可用和不可用原因；每次打开 Settings 都会重新检查。**Agentic IR** 页中也可点击 **Running** 旁的刷新按钮重新检查。
+**Global settings** 页 **Server** 标签中的 **AIR runtime** 显示 AIR 不可用的原因，并列出各 Provider 是否可用和不可用原因；每次打开这个页面都会重新检查。
 
 | 显示内容 | 处理 |
 | --- | --- |
@@ -154,9 +157,10 @@ Pi 的文件、Shell 和 MCP 操作直接执行，不产生权限审批。
 
 各键的类型和默认值见 [配置文件](/reference/server-config#air)。以下是需要额外说明的行为：
 
-- **`air.provider`**：新建会话默认使用的 Provider。在模型菜单中改选的 Provider 只对下一次启动生效；所选 Provider 不可用时先回退到 `air.provider`，再回退到第一个可用的 Provider。
-- **`air.maxSessions`**（默认 `20`）：全服务端 AIR 会话上限，所有 Project、Ask/Client/Account、Fork、worker 和继续会话合计；达到上限时，新会话启动前服务端自动停止空闲最久的会话，见 [名额已满时](/air/sessions#名额已满时)；没有会话可停时页面提示 `all N session slots are in use`。`0` 或负数表示不限制。
-- **`air.idleTimeoutHours`**（默认 `48`）：会话没有活动的时间达到该小时数后，服务端自动停止它，浏览器打开着也一样，原因显示为 `session stopped after a long idle period`，会话记录仍可从 **History** 继续。`0` 或负数表示不自动停止。
+- **`air.provider`**：Coordinator 默认使用的 Provider。Project 或 Global settings 为 Coordinator 另选了模型时，以所选模型的 Provider 为准。Thread 不看这个键，默认用 Pi。
+- **`air.maxSessions`**（默认 `20`）：全服务端 AIR 会话上限，所有 Project 的 Coordinator、有进程的 Thread 和报告会话合计；达到上限时，新会话启动前服务端自动停止空闲最久的会话，见 [名额已满时](/air/sessions#名额已满时)；没有会话可停时页面提示 `all N session slots are in use`。`0` 或负数表示不限制。
+- **`air.idleTimeoutHours`**（默认 `48`）：会话没有活动的时间达到该小时数后，服务端自动停止它，浏览器打开着也一样，原因显示为 `session stopped after a long idle period`。Coordinator 被停止后，在主对话中再发一条消息即接着原来的对话。`0` 或负数表示不自动停止。
+- **`air.threadIdleMinutes`**（默认 `15`）、**`air.threadAskMinutes`**（默认 `10`）、**`air.threadRecords`**（默认 `200`）：Thread 的进程保留时间、审批和提问的等待时间、列表中保留的已结束 Thread 数量，见 [Coordinator 与 Thread](/air/sessions#coordinator-与-thread)。
 - **`air.replayBufferBytes`**（默认 4 MiB）：每个会话的断线重连回放预算，按结构化事件计算。`0` 或负数时使用默认值，不会关闭回放。
 
 ### Provider 参数
@@ -164,28 +168,17 @@ Pi 的文件、Shell 和 MCP 操作直接执行，不产生权限审批。
 - **Claude Code**：SIREN MCP 配置、会话 ID 和 GUI 传输参数由 SIREN 加入，不要写进 `args`。
 - **Pi**：`args` 中的 `--session`、`--resume`、`--session-id`、`--provider`、`--model`、`--thinking`、`--mode` 会被丢弃，由 SIREN 决定。
 
-权限、沙箱、Shell 审批和工具限制写进对应 CLI 的用户配置或 `args`，SIREN 不配置。模型和推理强度在 WebUI 的 [Settings](/webui#settings) 中为全部 AIR 会话统一指定，留空时用 SIREN 的内置默认值，不沿用 CLI 配置。
+权限、沙箱、Shell 审批和工具限制写进对应 CLI 的用户配置或 `args`，SIREN 不配置。模型在 WebUI 的 **Project settings** 和 **Global settings** 中指定，都没有指定时用 SIREN 的内置默认值，不沿用 CLI 配置，见 [选择模型](/air/sessions#选择模型)。
 
-### Prompt 模板
+### 已删除的 Prompt 模板
 
-Client 和 Account 入口用模板生成种子 prompt，Ask 入口直接发送操作员的第一条消息。默认值见 [配置文件](/reference/server-config#air)：
-
-| 配置项 | 用于 | 占位符 |
-| --- | --- | --- |
-| `air.prompt` | Account：从账号告警开始排查 | UID、时间范围 |
-| `air.customPromptPrefix` | Client：加在用户 prompt 之前 | Client ID |
-
-占位符按表中顺序填入，`%s` 为文本、`%d` 为数字，修改时须保持数量和顺序。时间范围形如 `最近 30 天`、`2026-10-01 08:00 至 2026-10-02 08:00` 或 `2026-10-01 08:00 至今`；操作员未选择时为最近 30 天。
-
-<Callout title="升级时更新 air.prompt" type="warn">
-  旧版 `air.prompt` 按告警 ID 启动，有 UID、告警 ID、Client ID 三个占位符。配置文件中仍是旧模板时，Account 会话的开场提示词会出错，升级后须改成新模板或删除该键以使用默认值。`air.instancePrompt`、`air.assetPrompt`、`air.timeRangePrompt` 已不再使用，可以删除。
-</Callout>
+v3.0.0 起主对话直接发送操作员的消息，不再用模板生成开场提示词。`air.prompt`、`air.instancePrompt`、`air.assetPrompt` 和 `air.timeRangePrompt` 都不再读取，可以从配置文件中删除。`air.customPromptPrefix` 只在经 API 指定客户端启动会话时使用，WebUI 不使用。
 
 ## 边界
 
 <Callout title="SIREN 只做这些" type="info">
-  - 用 `cliPath` 和 `args` 启动 CLI，为所有入口注入当前范围的 SIREN MCP 和会话凭证，并按入口加入种子 prompt 或要继续的会话 ID。
-  - 加入新建表单中选的模型，以及 [Settings](/webui#settings) 中设置的 AIR 默认模型和推理强度。
+  - 用 `cliPath` 和 `args` 启动 CLI，为每个会话注入所在 Project 的 SIREN MCP 和会话凭证，并加入要继续的会话 ID。
+  - 加入 **Project settings** 或 **Global settings** 中为 Coordinator 和 Thread 指定的模型。
   - 服务端配置了控制台 Mac 或安装了 aliyun CLI 时，让会话中的 `opencli` 和 `aliyun` 只使用当前 Project 的 [云访问](/consoles) 配置。
   - 在 CLI 已配置的追加提示后，说明 `opencli` 和 `aliyun` 的用法，并告知会话启动时本 Project 的控制台浏览器名称、AccessKey 名称和在线客户端数量。
   - 启动 Pi 时把 `SIREN_ORDER_UID` 设为当前 Project 的客户 UID。

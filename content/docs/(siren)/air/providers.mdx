@@ -2,7 +2,7 @@
 title: Provider 差异
 description: Claude Code 和 Pi 在 AIR GUI 中的审批、提问、命令、模型、额度和图片支持差异
 icon: Boxes
-verifiedAgainst: v2.64.0
+verifiedAgainst: v3.0.1
 sources:
   - internal/server/air/provider.go
   - internal/server/air/gui_provider.go
@@ -14,6 +14,7 @@ sources:
   - internal/server/air/gui_pi.go
   - internal/server/air/gui_pi_models.go
   - internal/server/air/settings.go
+  - internal/server/air/project_models.go
   - internal/server/webui/frontend/src/features/air/AIRModelPicker.tsx
   - internal/server/webui/frontend/src/features/air/AIRStatusline.tsx
 ---
@@ -46,7 +47,9 @@ Claude Code 收到运行中的消息时，SIREN 先中断当前轮次再发送�
 
 ## 模型与推理强度
 
-空闲时点击状态条中的模型名称或输入 `/model` 切换，只作用于当前会话，不写入 Provider 配置。新会话使用 [新建表单](/air/sessions#选择模型) 中选的模型；没有另选时用 [Settings](/webui#settings) 中 AIR 默认值指定的模型。推理强度取 Settings 中的值。Settings 中留空时用 SIREN 的内置默认值：Claude Code 为模型别名 `opus`，推理强度 `high`；Pi 为百炼上的 DeepSeek V4.1 Flash 1214，思考等级 `max`。继续历史会话时，Claude Code 同样使用 Settings 中指定的值，Pi 保留会话原来的模型和思考等级。
+Coordinator 和新 Thread 使用的模型在 **Project settings** 中指定，没有指定时用 **Global settings** 中的 AIR 默认值，再没有时用 SIREN 的内置默认值，见 [选择模型](/air/sessions#选择模型)。
+
+空闲时输入 `/model` 可以为当前这一个对话临时切换，不写入 Provider 配置，也不改 Project settings。主对话和 Thread 的状态条不显示模型名称；报告会话的状态条显示，点击也能切换。
 
 - **Claude Code**：读取模型菜单失败时会话照常可用，只是没有模型选择器。
 - **Pi**：列出服务器上 Pi 已配置的模型；只有当前模型列出可选思考等级，切换模型后先沿用 Pi 自动调整的等级。
@@ -69,6 +72,8 @@ Claude Code 收到运行中的消息时，SIREN 先中断当前轮次再发送�
 | --- | --- | --- |
 | Claude Code | 不显示（Claude Code 不报告上下文上限） | 显示 |
 | Pi | 显示 | 不显示 |
+
+主对话和 Thread 中，这两项只在上下文占用达到 80% 或剩余额度不超过 10% 时出现，见 [状态条](/air/gui#状态条)。
 
 Claude Code 的 Chat 会话上下文达到 20 万 token、且距最近一次模型请求约 53 分钟仍空闲时，SIREN 自动压缩一次上下文，降低下一条消息的费用。时间线不显示这次压缩；之后 Claude 根据摘要继续，不再看到之前对话的全部细节。
 

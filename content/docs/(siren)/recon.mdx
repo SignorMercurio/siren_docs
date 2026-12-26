@@ -2,17 +2,13 @@
 title: 自动化信息收集
 description: 用 Recon 在客户端上采集一份有范围、有上限的主机快照，保存到 Artifacts
 icon: ScanSearch
-verifiedAgainst: v2.64.0
+verifiedAgainst: v3.0.1
 sources:
-  - internal/server/webui/frontend/src/features/investigations/InvestigationsPage.tsx
-  - internal/server/webui/frontend/src/features/investigations/InvestigationResults.tsx
-  - internal/server/webui/frontend/src/features/clients/ClientsTable.tsx
-  - internal/server/recon/http.go
+  - internal/server/webui/frontend/src/features/air/toolResults.ts
   - internal/server/recon/operation.go
   - internal/server/recon/events.go
   - internal/server/recon/handler.go
   - internal/server/recon/mcp.go
-  - internal/client/handler.go
   - internal/client/recon.go
   - internal/client/recon
   - internal/reconartifact/render.go
@@ -36,30 +32,28 @@ Recon 只采集事实，不判断主机是否被入侵，也不做白名单、�
 
 ## 发起 Recon
 
-1. 打开侧栏 **Investigations** → **Recon**，或在 [Clients 页](/clients) 目标行点 **More actions** → **Recon**。
-2. 选择 **Client**（当前范围内的在线客户端）和 **Profile**（该客户端上报的 Profile，默认为它的 `recon.defaultProfile`，见 [Profile](#profile)）。
-3. 点击 **Start Recon**。
+WebUI 没有手动发起 Recon 的页面，远程 Recon 由 Agent 发起：
 
-AIR 会话和外部 Agent 也可以调用 MCP 工具 `recon`（参数 `client_id` 和可选的 `profile`），见 [MCP](/reference/mcp#工具)。WebUI 和 MCP 共用同一套规则和保存位置。
+- **让 AIR 运行**：在 Project 的 [Agentic IR](/air) 主对话里说明目标主机和 Profile，例如“对 web-01 跑一次 hunt Recon”。Coordinator 把它交给一个 Thread，由 Thread 调用 MCP 工具 `recon`，目标只能是本 Project 的在线客户端。
+- **外部 Agent**：接入 [MCP](/reference/mcp#recon) 后调用 `recon`，参数为 `client_id` 和可选的 `profile`。省略 `profile` 时用该客户端的 `recon.defaultProfile`，见 [Profile](#profile)。
+- **在主机上直接运行**：不连服务端，见 [命令行](#命令行)。
 
-![Investigations 页的 Recon 标签，已选择客户端和 hunt Profile](../../img/recon-start.png)
+## 等待结果
 
-## 查看进度
+`recon` 工具等采集完成后才返回。AIR 对话中的 **Collected evidence** 卡显示 Profile 和状态。有模块被截断、超时或缺少权限和工具时，状态为 `partial`：已完成部分照常保存，缺失和截断位置记录在快照中。
 
-结果区逐项显示各模块的进度，完成后显示 **Recon report ready**。有模块被截断、超时或缺少权限和工具时，显示 **Recon report ready (partial snapshot)**：已完成部分照常保存，缺失和截断位置记录在快照中。
+客户端在采集中途断开时，采集在主机上继续。客户端在 `recon.responseTimeout` 内重连并送回快照时，操作照常完成；超时后才送回的快照仍保存到原定位置，可在 Artifacts 中查看。
 
-客户端在采集中途断开时，采集在主机上继续，结果区显示 `Client #<ID> disconnected. Waiting for it to reconnect…`。客户端在 `recon.responseTimeout` 内重连并送回快照时，操作照常完成；超时后才送回的快照仍保存到原定位置，可在 Artifacts 中查看。
+以下情况工具返回错误：
 
-以下情况会结束当前操作并显示错误：
-
-- **同一客户端已有 Recon 在运行**：报 `recon already running`。每个客户端同时只能运行一个 Recon（WebUI 和 MCP 共用此限制），不同客户端可以并行。
-- **服务端等待超时**：超过 `recon.responseTimeout` 报 `recon timed out after ...`。客户端还没停下时立即重发会收到 `recon already in progress on client`，稍后重试即可。
-- **客户端报错**：如权限不足、Profile 不存在，或生成的快照文件缺失、过大，错误原文显示在结果区。
-- **服务端重启**：服务端不再有这次 Recon 的记录，页面停止等待。先在 [Artifacts](/artifacts) 中查找报告，没有时重新运行。
+- **同一客户端已有 Recon 在运行**：报 `recon already in progress for this client`。每个客户端同时只能运行一个 Recon，不同客户端可以并行。
+- **服务端等待超时**：超过 `recon.responseTimeout` 报 `recon timed out after ...`。客户端还没停下时立即重发会被拒绝，稍后重试即可。
+- **客户端报错**：如权限不足、Profile 不存在，或生成的快照文件缺失、过大，错误原文随 `recon failed:` 返回。
+- **服务端重启**：等待中的调用中断，服务端不再有这次 Recon 的记录。先在 [Artifacts](/artifacts) 中查找报告，没有时重新运行。
 
 ## 查看结果
 
-**Open report** 在 [Artifacts](/artifacts) 中打开本次的 Markdown 报告。同一目录下有两份文件：
+点击 **Collected evidence** 卡上的路径，在 [Artifacts](/artifacts) 中打开本次的 Markdown 报告。同一目录下有两份文件：
 
 | 文件 | 用途 |
 | --- | --- |
@@ -92,7 +86,7 @@ Profile 是命名的模块集合，只决定采集哪些模块，不改变超时
 | `quick` | 去掉耗时较长的 `file`，其余同 `default` | `user` `ssh` `process` `network` `cron` `service` `env` `rootkit` `application` | `user` `process` `network` `schtask` `env` `application` | 同 Linux |
 | `hunt` | 供 Agent 离线分析：以运行中的应用、中间件、容器和监听进程为中心，补充配置、日志、凭据和供应链证据 | `user` `ssh` `process` `network` `cron` `service` `env` `rootkit` `application` `topology` `supplychain` `config` `activity` `credential` | `user` `process` `network` `schtask` `env` `application` `topology` `supplychain` `config` `activity` `credential` | 同 Linux |
 
-`hunt` 会复制部署材料和凭据文件元数据。运维人员在 WebUI 中运行它，Agent 通过 [MCP `recon`](/reference/mcp#recon) 运行它。
+`hunt` 会复制部署材料和凭据文件元数据。Agent 通过 [MCP `recon`](/reference/mcp#recon) 运行它。
 
 ### 自定义 Profile
 
@@ -149,7 +143,7 @@ Recon 只使用主机上已有的工具，不安装软件。工具缺失或权�
 | --- | --- | --- | --- |
 | `recon.commandTimeout` | 客户端 `config.yaml` | `30` 秒 | 每条底层采集命令的超时，超时只影响该命令的 source。Linux 和 macOS 的文件系统扫描用它的 3 倍，默认 90 秒。本地 OSS 上传不受它限制，单次最多 30 分钟。远程 `run` 见 [执行时限](/reference/mcp#执行时限) |
 | `recon.collectionTimeout` | 客户端 `config.yaml` | `270` 秒 | 整个 Profile 的采集预算。单个模块最多用剩余预算按剩余模块数均分后的两倍，一个慢模块不会耗尽全部预算。用尽后停止，已完成部分照常保存，未执行的模块记录在快照中，快照为 partial |
-| `recon.responseTimeout` | 服务端 `server_config.yaml` | `300` 秒 | WebUI 和 MCP 等待客户端结果的上限。服务端下发的采集预算为 `responseTimeout - 30` 秒，客户端取它与 `collectionTimeout` 中较小的值 |
+| `recon.responseTimeout` | 服务端 `server_config.yaml` | `300` 秒 | MCP `recon` 等待客户端结果的上限。服务端下发的采集预算为 `responseTimeout - 30` 秒，客户端取它与 `collectionTimeout` 中较小的值 |
 
 调大 `recon.collectionTimeout` 时要同时调大服务端的 `recon.responseTimeout`，否则采集预算仍被压到 `responseTimeout - 30` 秒。
 
@@ -161,4 +155,4 @@ Recon 只使用主机上已有的工具，不安装软件。工具缺失或权�
 ./siren recon [--profile quick]
 ```
 
-在当前目录生成 `SIREN_<主机名>_<时间>.recon.jsonl` 和同名 `.md`，再上传到 OSS 的 `<oss.bucketName>/<oss.docObjectPath>/<文件名>`。上传前需在环境变量中设置 [OSS 凭证](/server/prerequisites#oss-凭证)；上传失败时命令报错退出，本地文件保留。WebUI 和 MCP 的远程 Recon 不使用 OSS。
+在当前目录生成 `SIREN_<主机名>_<时间>.recon.jsonl` 和同名 `.md`，再上传到 OSS 的 `<oss.bucketName>/<oss.docObjectPath>/<文件名>`。上传前需在环境变量中设置 [OSS 凭证](/server/prerequisites#oss-凭证)；上传失败时命令报错退出，本地文件保留。MCP 发起的远程 Recon 不使用 OSS。

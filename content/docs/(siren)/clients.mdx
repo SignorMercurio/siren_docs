@@ -2,7 +2,7 @@
 title: Clients 页
 description: 查看在线客户端，编辑 Note，分配 Project，并从客户端行发起各种操作
 icon: Users
-verifiedAgainst: v2.64.0
+verifiedAgainst: v3.0.1
 sources:
   - internal/server/webui/frontend/src/features/clients/ClientsPage.tsx
   - internal/server/webui/frontend/src/features/clients/ClientsTable.tsx
@@ -18,13 +18,13 @@ sources:
   - internal/server/core/http_clients.go
   - internal/server/mcpkit/session.go
   - internal/server/mcpkit/tooling.go
-  - internal/server/webui/frontend/src/features/air/startGuard.ts
+  - internal/server/webui/frontend/src/lib/router.ts
   - internal/server/webui/frontend/src/lib/sessionLabel.ts
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-Clients 页（`#/clients`）是 WebUI 的默认首页，列出当前范围内的在线客户端，Shell、AIR、文件、Recon、进程分析和清理都从客户端行发起。还没有客户端时，见 [选择接入方式](/onboard)。
+Clients 页（`#/clients`）列出当前范围内的在线客户端，Shell、文件和清理都从客户端行发起。它在 Global 侧栏的 **Work** 分组和 Project 侧栏的 **Respond** 分组中。还没有客户端时，见 [选择接入方式](/onboard)。
 
 ![Clients 页的客户端表格，含 Project 分配、Note 和行内操作按钮](../../img/clients-table.png)
 
@@ -50,17 +50,14 @@ Clients 页（`#/clients`）是 WebUI 的默认首页，列出当前范围内的
 
 点击 **Note** 单元格输入备注（最多 256 个字符），按 Enter 或失焦保存，Esc 放弃；清空后保存即删除。保存失败提示 "Couldn't save note. Press Enter to retry."。
 
-Note 按客户端稳定身份保存，重连或服务端重启后仍在。客户端选择器、Shell 标签名、AIR 会话名和 MCP `ls` 输出（AIR 也能看到）都会显示它。
+Note 按客户端稳定身份保存，重连或服务端重启后仍在。客户端选择器、Shell 标签名和 MCP `ls` 输出（AIR 也能看到）都会显示它。
 
 ## 行内操作
 
 | 入口 | 结果 |
 | --- | --- |
 | Shell 图标 | 新开浏览器 Shell 标签并跳到 [Shells](/shells) |
-| AIR 图标 | 跳到 [Agentic IR](/air)，切到 **Client** 模式并选中该客户端；只有 Project 视图能启动会话，在 Global 中点已归属 Project 的客户端时先切到该 Project，见 [Project 范围](/air/sessions#project-范围) |
 | **More actions** → **Files** | 跳到 [Host Files](/files) 并选中该客户端 |
-| **More actions** → **Recon** | 跳到 Recon 标签并选中该客户端；选 Profile 后点 **Start Recon** 才执行，见 [Recon](/recon) |
-| **More actions** → **Process analysis** | 跳到 [进程分析](/process)，仅 Linux 客户端可用 |
 | **More actions** → **Clean & terminate** | 输入该客户端 ID 确认后点 **Send cleanup request** |
 
 **Clean & terminate** 让客户端删除 SIREN 管理的文件并退出，服务端无法确认最终删除结果，见 [痕迹清除](/cleanup)。

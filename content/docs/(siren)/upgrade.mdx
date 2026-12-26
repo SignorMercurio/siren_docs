@@ -2,9 +2,14 @@
 title: 升级与数据
 description: 升级服务端和客户端、支持的平台、升级后要核对的配置，以及服务端数据的备份与迁移
 icon: CircleFadingArrowUp
-verifiedAgainst: v2.64.0
+verifiedAgainst: v3.0.1
 sources:
   - internal/server/air/settings.go
+  - internal/server/air/threads.go
+  - internal/server/air/coordinator.go
+  - internal/server/air/coordinator_resume.go
+  - internal/server/air/project_models.go
+  - internal/server/reclaim/reclaim.go
   - internal/server/casework/store.go
   - internal/server/artifacts/report_history.go
   - internal/server/cloud/aliyun_keys.go
@@ -40,7 +45,7 @@ import { Step, Steps } from "fumadocs-ui/components/steps";
 
 查看版本：
 
-- **服务端**：账号菜单 → **Settings**，**Server** 一栏的 **Version**。
+- **服务端**：Global 侧栏底部的 **Global settings** → **Server** 标签的 **Version**。
 - **客户端**：[Clients](/clients#表格列) 页悬停 **Host** 单元格，主机卡片中的 **Version**。
 - **命令行**：`siren --version`、`siren_server --version`。
 
@@ -95,6 +100,8 @@ Dossier 运行时不随服务端升级。从 v2.40.0 之前的版本升级时，
 
 从 v2.57.0 之前的版本升级时，服务端打开账号库时自动补上显示名称列。之后用 `user set-name` 为已有账号设置 [显示名称](/server/security#webui-账号)。
 
+从 v3.0.0 之前的版本升级时，见 [升级到 v3.0.0](#升级到-v300)。
+
 </Step>
 <Step>
 
@@ -112,7 +119,7 @@ Dossier 运行时不随服务端升级。从 v2.40.0 之前的版本升级时，
 
 ### 核对版本
 
-Settings 中服务端的 **Version** 应与 Clients 页每台客户端的 **Version** 一致。客户端启动失败时，先看 [升级后核对配置](#升级后核对配置)。
+Global settings 中服务端的 **Version** 应与 Clients 页每台客户端的 **Version** 一致。客户端启动失败时，先看 [升级后核对配置](#升级后核对配置)。
 
 </Step>
 </Steps>
@@ -121,7 +128,31 @@ Settings 中服务端的 **Version** 应与 Clients 页每台客户端的 **Vers
 
 以下状态只在服务端内存中，重启后清空：Logs 页面的服务器日志、签发的 MCP 会话凭证、运行中的 Agentic IR 会话、近期部署与清理记录。WebUI 登录会话保存在账号库中，重启后无需重新登录。
 
-客户端会自动重连并恢复原 Client ID、Note 和 Project 归属，但连续 10 次重连失败（约 5 分钟）后退出，见 [重连行为](/onboard/manual#重连行为)，所以停机时间要尽量短。运行中的 AIR 会话在关闭时结束，之后可以从 History 继续，见 [服务端重启](/air/sessions#服务端重启)。
+客户端会自动重连并恢复原 Client ID、Note 和 Project 归属，但连续 10 次重连失败（约 5 分钟）后退出，见 [重连行为](/onboard/manual#重连行为)，所以停机时间要尽量短。运行中的 AIR 会话在关闭时结束。服务端启动约 1 分钟后，自动接上被重启打断的排查；关闭时空闲的 Coordinator 和已完成的 Project 不启动，见 [服务端重启](/air/sessions#服务端重启)。
+
+### 升级到 v3.0.0
+
+v3.0.0 把 Agentic IR 改成每个 Project 一个主对话，见 [主对话与 Thread](/air/sessions)。升级步骤不变，升级后注意：
+
+- **升级前的会话**：不再出现在主界面。它们在各 Project 的 **History** 中，可以作为 Thread 接着查，见 [继续以前的会话](/air/sessions#继续以前的会话)。
+- **已完成的 Project**：升级前已经是 **Done** 的 Project 不会自动回收客户端和云访问。要回收，把状态改回 **Responding** 再选一次 **Done**，见 [完成 Project](/projects#完成-project)。
+- **默认模型**：Claude 的内置默认模型从 `opus` 改为 `sonnet`。Coordinator 和 Thread 的默认模型在 **Global settings** 中分别设置，见 [选择模型](/air/sessions#选择模型)。升级后核对一次。
+- **配置**：`air.prompt` 已删除，留在 `server_config.yaml` 中不报错，也不起作用。新增的 `air.threadIdleMinutes`、`air.threadAskMinutes`、`air.threadRecords`、`webui.upload.maxFileBytes` 和 `webui.upload.stagingBytes` 都有默认值，见 [服务端配置](/reference/server-config)。
+- **钉钉群**：不再有手动改挂。群按 UID 自动挂到对应的 Project，见 [RAVEN 群](/projects#raven-群)。
+- **手动调查工具**：**Investigations** 页已删除，见 [原来的三个手动工具](#原来的三个手动工具)。
+- **服务端升级前接入的主机**：安装脚本和一键部署装的已经是 v3.0.0 客户端。它能连接 v2.x 服务端，Shell、Host Files、Recon 和 AIR 照常；只有 v2.x 界面的进程分析得不到应答，等 30 秒后超时。
+
+#### 原来的三个手动工具
+
+v3.0.0 删除了 **Investigations** 页，以及 Clients 页行菜单和命令面板中的 **Recon**、**Process analysis** 入口。服务端和客户端的进程分析功能一并删除。这三件事改为在 Project 的主对话里让 AIR 做：
+
+| 以前的入口 | 现在的做法 |
+| --- | --- |
+| **Recon** | 让 AIR 对目标主机运行 Recon，例如“对 web-01 跑一次 hunt Recon”。也可以在主机上直接运行 `siren recon`，见 [Recon](/recon) |
+| **Process analysis** | 让 AIR 查看某个 PID、监听端口或进程名，AIR 通过 `run` 在主机上执行命令。也可以在 [Shells](/shells) 中自己查看 |
+| **AccessKey** | 把 UID 和 AccessKey ID 发给 AIR，让它查这个 AccessKey 的调用记录。AIR 先查已投递到 SLS 的操作审计日志，没有时查操作审计近 90 天的事件。结果写进排查结论，不再生成 `AK_*.md` |
+
+以前生成的 `AK_*.md` 报告和 Recon 结果仍在 [Artifacts](/artifacts) 中。
 
 ## 升级后核对配置
 
@@ -168,7 +199,11 @@ diff /opt/siren/server_config.yaml /tmp/server_config.new.yaml
 | `data/client_ids.json` | 客户端身份与 Client ID 的对应关系 |
 | `data/client_notes.json` | 客户端 Note |
 | `data/egress.json` | **Configure egress** 的恢复记录。丢失后清理客户端时无法再自动[恢复出站](/cleanup#出站恢复) |
-| `data/air_settings.json` | [Settings](/webui#settings) 中的 AIR 全局默认值 |
+| `data/air_settings.json` | [Global settings](/webui#settings) 中的 AIR 全局默认值 |
+| `data/air_project_models.json` | 各 Project 在 **Project settings** 中选的模型 |
+| `data/air_coordinators.json`、`data/air_threads.json` | 各 Project 的主对话和 Thread 记录。丢失后主对话从头开始，Thread 列表清空 |
+| `data/reclaims.json` | 已完成 Project 的 [回收记录](/projects#完成-project) |
+| `data/uploads/` | 没传完的 [大文件上传](/artifacts)，闲置 24 小时后删除，不用备份 |
 | `data/case/` | 各 Project 的 [Case Board](/air/case-board) |
 | `data/report_history/` | 各报告最近 100 个 [历史版本](/reports#版本历史)。删除或移动报告后，旧版本仍留在这里 |
 | `data/opencli/` | 各 Project 的控制台浏览器配置，由 SIREN 生成 |
@@ -207,7 +242,7 @@ Agentic IR 的会话记录由各 Provider CLI 保存在服务端用户自己的�
 
 ### 复制数据
 
-按 [备份](#备份) 停止旧服务端并打包，在新主机上解压到**相同的绝对路径**：`data/projects.json` 记录 Project 目录的绝对路径，路径变化后对应 Project 无法访问，见 [基准目录](/projects#基准目录)；各 Provider 也按工作目录保存会话历史，路径不变才能在 History 中继续旧会话。
+按 [备份](#备份) 停止旧服务端并打包，在新主机上解压到**相同的绝对路径**：`data/projects.json` 记录 Project 目录的绝对路径，路径变化后对应 Project 无法访问，见 [基准目录](/projects#基准目录)；各 Provider 也按工作目录保存会话历史，路径不变才能接着原来的主对话和 Thread，也才能在 History 中继续旧会话。
 
 原样复制 `.env` 且访问域名不变时，外部 MCP 客户端不用改配置。
 
@@ -237,7 +272,7 @@ Agentic IR 的会话记录由各 Provider CLI 保存在服务端用户自己的�
 
 ### 启动并核对
 
-按 [用 systemd 启动](/server#用-systemd-启动) 写入 `siren.service` 并启动，在 Settings 中确认 **Authentication**、**Dossier** 和 **AIR runtime** 正常，在 Clients 页确认客户端以原 Client ID 重新上线。
+按 [用 systemd 启动](/server#用-systemd-启动) 写入 `siren.service` 并启动，在 **Global settings** 的 **Server** 标签中确认 **Authentication**、**Dossier** 和 **AIR runtime** 正常，在 Clients 页确认客户端以原 Client ID 重新上线。
 
 </Step>
 </Steps>

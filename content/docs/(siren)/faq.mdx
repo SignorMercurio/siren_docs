@@ -2,14 +2,13 @@
 title: 常见问题
 description: 按使用流程整理的常见问题，每条指向负责说明的页面
 icon: BadgeQuestionMark
-verifiedAgainst: v2.64.0
+verifiedAgainst: v3.0.1
 sources:
   - cmd/server/root.go
   - cmd/server/upgrade.go
   - cmd/client/upgrade.go
   - internal/server/mcpkit/auth.go
   - internal/server/egress/egress.go
-  - internal/server/cloud/operations.go
   - internal/server/deploy/core.go
   - internal/server/deploy/deployment_manager.go
   - scripts/install/get_siren_server.sh
@@ -19,7 +18,9 @@ sources:
   - internal/server/auth/store.go
   - internal/server/webui/frontend/src/features/settings/SettingsPage.tsx
   - internal/server/air/runtime.go
-  - internal/server/webui/frontend/src/features/air/startGuard.ts
+  - internal/server/air/coordinator_resume.go
+  - internal/server/air/thread_manager.go
+  - internal/server/webui/frontend/src/features/workspace/ProjectWorkspace.tsx
   - internal/server/run/mcp_command_policy.go
   - internal/server/webui/frontend/src/features/clients/recentCleanups.ts
   - config/server_config.yaml
@@ -67,7 +68,7 @@ import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 
 </Accordion>
 
-<Accordion title="WebUI 没有登录页，Settings 显示 Disabled (local access)">
+<Accordion title="WebUI 没有登录页，Global settings 显示 Disabled (local access)">
 
 启动时账号库不存在或没有账号，本次运行不鉴权。用 `siren_server user add` 创建账号后重启，见 [WebUI 账号](/server/security#webui-账号)。
 
@@ -75,7 +76,7 @@ import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 
 <Accordion title="忘记密码，或登录一直提示 Invalid username or password">
 
-在服务端工作目录中执行 `siren_server user reset-password <username>`，把打印的新密码交给对方，登录后在 **Settings** → **Account** 中自己修改。在工作目录中执行才能操作同一个账号库。同一来源 IP 15 分钟内失败 5 次会被锁定，锁定期间密码正确也不能登录，页面提示 `Too many failed sign-ins from this network. Try again in 15 minutes.`。见 [WebUI 账号](/server/security#webui-账号)。
+在服务端工作目录中执行 `siren_server user reset-password <username>`，把打印的新密码交给对方，登录后在账号菜单 → **Personal settings** → **Account** 中自己修改。在工作目录中执行才能操作同一个账号库。同一来源 IP 15 分钟内失败 5 次会被锁定，锁定期间密码正确也不能登录，页面提示 `Too many failed sign-ins from this network. Try again in 15 minutes.`。见 [WebUI 账号](/server/security#webui-账号)。
 
 </Accordion>
 
@@ -102,7 +103,13 @@ SIREN 在下发安装命令前先查询该实例的云助手状态。云助手�
 
 <Accordion title="手动安装的客户端连不上">
 
-依次确认：服务端已放行该主机的出口 IP（[Allow access](/onboard/egress#allow-access)）；主机能访问服务端 TLS 端口；`-s`、`-p` 或 `config.yaml` 的 `server`、`port` 正确；两端版本一致。用部署模式启动的客户端，输出在安装目录的 `siren.log`（Windows 为 `siren.stderr.log`）。Windows 上部署模式报 `SIREN client exited during startup` 时，安装脚本已打印客户端的输出；提示 `siren.exe was removed after installation` 时，是杀毒软件或 EDR 删除了程序，把 `C:\Windows\Temp\siren` 加入其信任列表后重新运行安装脚本。接入失败记录可在 [Logs](/logs#常用事件) 中搜索 `client.handshake_failed`。
+先看部署模式安装脚本的三行结果，见 [安装并在后台启动](/onboard/manual#安装并在后台启动)：
+
+- **`Connect: FAILED`**：客户端已启动，但 15 秒内没有连上服务端。下一行 `Client error` 是客户端最近一次连接失败的原因。依次确认：提示中的地址是 SIREN 服务端；服务端已放行该主机的出口 IP（[Allow access](/onboard/egress#allow-access)）；主机能访问服务端 TLS 端口；两端版本一致。客户端还在运行时会继续重试，修正后不用重新安装。
+- **`Start: FAILED`**：客户端启动后立即退出，安装脚本已打印客户端的输出。Windows 上提示 `siren.exe was removed after installation` 时，是杀毒软件或 EDR 删除了程序，把 `C:\Windows\Temp\siren` 加入其信任列表后重新运行安装脚本。
+- **`Install: FAILED`**：按提示的原因处理，常见的是主机下载不到安装包。
+
+客户端日志在安装目录的 `siren.log`（Windows 为 `siren.stdout.log`）。自己用 `siren client` 启动的客户端，确认 `-s`、`-p` 或 `config.yaml` 的 `server`、`port` 正确。接入失败记录可在 [Logs](/logs#常用事件) 中搜索 `client.handshake_failed`。
 
 </Accordion>
 
@@ -144,31 +151,39 @@ SIREN 在下发安装命令前先查询该实例的云助手状态。云助手�
 
 <Accordion title="Provider 显示不可用">
 
-**Settings** 中 **Server** 标签的 **AIR runtime** 列出每个 Provider 是否可用和不可用的原因，处理见 [准备 AIR Provider](/server/air-providers#常见问题)。
+**Global settings** 中 **Server** 标签的 **AIR runtime** 列出每个 Provider 是否可用和不可用的原因，处理见 [准备 AIR Provider](/server/air-providers#常见问题)。
 
 </Accordion>
 
-<Accordion title="Start 按钮不可用，提示 AIR starts inside a project.">
+<Accordion title="Global 侧栏里没有 Agentic IR">
 
-AIR 会话只能在 Project 视图中启动，先切换到一个 Project，见 [Project 范围](/air/sessions#project-范围)。
-
-</Accordion>
-
-<Accordion title="会话一启动就失败">
-
-页面显示 **Session did not start** 和原因，最常见的是 `webui.publicURL` 未设置、会话数达到 `air.maxSessions` 且没有空闲会话可以让出名额、CLI 未登录，见 [停止与结束](/air/sessions#停止与结束)。Pi 报 `has no order UID` 时，先在 Projects 页填写 [客户 UID](/projects#客户-uid)。
+主对话属于 Project。先从侧栏顶部的范围菜单进入一个 Project，或在 Projects 页点击 Project 名称，见 [开始排查](/air/sessions#开始排查)。
 
 </Accordion>
 
-<Accordion title="服务端重启后会话不见了">
+<Accordion title="升级到 v3.0.0 后以前的会话不见了">
 
-服务端关闭时结束所有运行中的会话，Provider 已保存的会话可从 **History** 继续，仍打开的视图中也可以点击 **Continue session**。继续后 Chat 中先显示之前的对话，见 [服务端重启](/air/sessions#服务端重启)。
+它们在各 Project 的 **History** 中：在 Agentic IR 页面的右栏点击 **Open a panel** → **History**。点击 **Continue** 可以把一个旧会话作为 Thread 接着查，见 [继续以前的会话](/air/sessions#继续以前的会话)。
 
 </Accordion>
 
-<Accordion title="会话自己停了">
+<Accordion title="主对话一发消息就失败">
 
-会话没有活动的时间达到 `air.idleTimeoutHours` 后，服务端自动停止它，浏览器打开着也一样。会话名额已满时，服务端也会停止空闲最久的会话，给新会话让出名额，见 [名额已满时](/air/sessions#名额已满时)。之后可点击 **Continue session** 或从 **History** 继续，见 [停止与结束](/air/sessions#停止与结束)。
+页面显示 **Session did not start** 和原因，最常见的是 `webui.publicURL` 未设置、会话数达到 `air.maxSessions` 且没有空闲会话可以让出名额、CLI 未登录，见 [停止与结束](/air/sessions#停止与结束)。Pi 报 `has no order UID` 时，先在 **Project settings** 中填写 [客户 UID](/projects#客户-uid)。
+
+</Accordion>
+
+<Accordion title="服务端重启后排查停了">
+
+服务端启动约 1 分钟后，会自动接上被重启打断的排查，一般不用操作。过了几分钟仍没有继续时，打开主对话发一条消息，Coordinator 在原来的对话上重新启动，再由它让 Thread 接着查。
+
+以下情况不会自动接上：关闭时 Coordinator 空闲、它的会话之前已被关闭或停止、同一个 Project 已连续自动启动 3 次，或运行中的会话数已达到 `air.maxSessions` 的一半。详见 [服务端重启](/air/sessions#服务端重启)。
+
+</Accordion>
+
+<Accordion title="Coordinator 或 Thread 自己停了">
+
+Thread 在回合之间空闲满 `air.threadIdleMinutes` 后，服务端停止它的进程；Coordinator 没有活动的时间达到 `air.idleTimeoutHours` 后也会停止。会话名额已满时，服务端还会停止空闲最久的会话，见 [名额已满时](/air/sessions#名额已满时)。它们的对话都保留，收到下一条消息时重新启动，不用手动继续。
 
 </Accordion>
 
@@ -190,9 +205,9 @@ AIR 会话只能在 Project 视图中启动，先切换到一个 Project，见 [
 
 <Accordions>
 
-<Accordion title="进程分析是灰的，或下拉框里没有目标客户端">
+<Accordion title="找不到 Recon、进程分析和 AccessKey 调查的页面">
 
-进程分析只支持在线的 Linux 客户端，且只列出当前范围内的客户端，见 [进程分析常见问题](/process#常见问题)。
+3.0 删除了 **Investigations** 页和这三个手动入口，改为在 Project 的主对话里让 AIR 做，见 [原来的三个手动工具](/upgrade#原来的三个手动工具)。
 
 </Accordion>
 
@@ -204,7 +219,7 @@ AIR 会话只能在 Project 视图中启动，先切换到一个 Project，见 [
 
 <Accordion title="找不到刚生成的文件">
 
-刷新文件树并确认范围：Recon 结果跟随客户端的 Project 归属，AccessKey 报告始终在 Global，见 [Artifacts 常见问题](/artifacts#常见问题)。
+刷新文件树并确认范围：Recon 结果跟随客户端的 Project 归属，见 [Artifacts 常见问题](/artifacts#常见问题)。
 
 </Accordion>
 
@@ -222,7 +237,7 @@ AIR 会话只能在 Project 视图中启动，先切换到一个 Project，见 [
 
 <Accordion title="目标是容器环境怎么办？">
 
-宿主机上的客户端能看到容器进程、网络和运行时信息：[进程分析](/process) 标出所属容器，`hunt` Profile 采集容器、镜像引用和容器相关日志，见 [Profile](/recon#profile)。容器内的命令历史、计划任务等，需要在 [Shell](/shells) 中进入容器查看，或在容器内运行客户端。
+宿主机上的客户端能看到容器进程、网络和运行时信息：`hunt` Profile 采集容器、镜像引用和容器相关日志，见 [Profile](/recon#profile)。容器内的命令历史、计划任务等，需要在 [Shell](/shells) 中进入容器查看，或在容器内运行客户端。
 
 </Accordion>
 

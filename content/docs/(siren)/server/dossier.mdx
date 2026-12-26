@@ -2,7 +2,7 @@
 title: 部署 Dossier
 description: 把 Dossier 报告编辑器部署到 SIREN 服务端，供 WebUI 打开和编辑报告
 icon: Upload
-verifiedAgainst: v2.64.0
+verifiedAgainst: v3.0.1
 dossierVerifiedAgainst: f3969b2
 sources:
   - cmd/server/root.go
@@ -123,14 +123,14 @@ webui:
 以下情况需要重启 `siren_server`：
 
 - 修改了 `webui.dossierDir`；
-- 服务端启动时该目录下还没有 `index.html`。此时 `/dossier/` 会一直返回 “Dossier runtime is not deployed at ...” 直到重启，即使 **Settings** 已显示可用。
+- 服务端启动时该目录下还没有 `index.html`。此时 `/dossier/` 会一直返回 “Dossier runtime is not deployed at ...” 直到重启，即使 **Global settings** 已显示可用。
 
 `dossierDir` 本身可以是符号链接，但 `make deploy` 的目标不能是。目录内部的符号链接和以 `.` 开头的路径不对外提供。`report.md` 必须是普通文件，解析符号链接后仍须位于该目录内。
 
 ## 验证
 
 1. 刷新 WebUI 页面。Dossier 状态在登录后只检查一次。
-2. **Settings** 页 **Server** 标签中的 **Dossier** 行应显示目录路径，不可用时显示原因：
+2. **Global settings** 页 **Server** 标签中的 **Dossier** 行应显示目录路径，不可用时显示原因：
 
    | 显示内容 | 含义 |
    | --- | --- |
@@ -143,7 +143,7 @@ webui:
 
 Dossier 的 [交付检查](/reports#交付检查) 由 SIREN 运行服务端用户的 dossier Skill 中的检查脚本 `~/.agents/skills/dossier/scripts/check_report.py`，与 AIR 交付报告前运行的是同一个脚本。前提：
 
-- 服务端用户的 `~/.agents/skills/` 下装有 dossier Skill，[Settings](/webui#settings) 的 **MCP & Skills** 标签中可以看到它。
+- 服务端用户的 `~/.agents/skills/` 下装有 dossier Skill，[Global settings](/webui#settings) 的 **MCP & Skills** 标签中可以看到它。
 - 控制主机上有 `python3`。
 
 SIREN 在临时目录中检查编辑器发来的文本，不读取也不改动报告文件。更新检查规则只需更新服务端的 dossier Skill，不需要重新发布 Dossier 或重启服务端。

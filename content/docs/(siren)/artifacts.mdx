@@ -2,7 +2,7 @@
 title: Artifacts
 description: 浏览、预览、上传和整理服务端上的调查产出与证据文件
 icon: Archive
-verifiedAgainst: v2.64.0
+verifiedAgainst: v3.0.1
 sources:
   - internal/server/webui/frontend/src/features/artifacts/ArtifactsPage.tsx
   - internal/server/webui/frontend/src/features/files/FileBrowser.tsx
@@ -26,7 +26,6 @@ sources:
   - internal/server/app.go
   - internal/server/core/handler.go
   - internal/server/recon/handler.go
-  - internal/server/cloud/operations.go
   - internal/server/webui/dossier.go
   - internal/server/artifacts/http_reports.go
   - internal/server/air/runtime.go
@@ -35,7 +34,7 @@ sources:
 import { Callout } from "fumadocs-ui/components/callout";
 import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 
-Artifacts 页管理服务端上的证据目录：Recon 快照、AccessKey 报告、AIR 产出和手工上传的文件都在这里预览、下载、上传和整理。
+Artifacts 页管理服务端上的证据目录：Recon 快照、AIR 产出和手工上传的文件都在这里预览、下载、上传和整理。
 
 ## 根目录
 
@@ -57,7 +56,6 @@ Artifacts 页管理服务端上的证据目录：Recon 快照、AccessKey 报告
 | 来源 | 文件 | 写入位置 |
 | --- | --- | --- |
 | [Recon](/recon) | `SIREN_<主机名>_<时间戳>_client-<ID>_req-<请求号>.recon.jsonl`（权威快照）和同名 `.md` | 客户端所属 Project 的根目录，未归属时为 Global；与当前视图无关 |
-| [AccessKey 调查](/ak) | `AK_<UID>_<AccessKey ID>_<时间>.md` | 始终为 Global |
 | [Agentic IR](/air/evidence#报告存放位置) | Agent 生成的报告和 `evidence/` 目录 | 启动会话的 Project 的根目录 |
 | [MCP](/reference/mcp#结果文件) `run` / `run_batch` | `runs/<audit_id>.txt`（命令输出） | 调用所用 Project 端点的 Project 根目录；Global 端点不保存 |
 | Dossier 粘贴图片 | `<报告名>.assets/pasted/paste-<时间>-<序号>.<扩展名>` | 报告所在目录，见 [报告](/reports#粘贴图片) |
@@ -78,7 +76,7 @@ Artifacts 页管理服务端上的证据目录：Recon 快照、AccessKey 报告
 
 文件树上方的搜索框（**Search...**）按名称在当前范围内查找文件和目录，包括尚未展开的目录，不区分大小写。结果以目录树显示，最多 200 条，超出时提示 `Showing the first matches only`。隐藏文件和服务端自身文件不会出现在结果中。在结果中打开文件后清空搜索，完整文件树会展开到该文件。
 
-![Artifacts 页：左侧为证据目录树，右侧渲染 Markdown 报告并显示 Contents 目录](../../img/artifacts-preview.png)
+![Artifacts 页：左侧为 Project 的文件树，右侧渲染 Markdown 文件并显示 Contents 目录](../../img/artifacts-preview.png)
 
 ## 文件操作
 
@@ -86,8 +84,8 @@ Artifacts 页管理服务端上的证据目录：Recon 快照、AccessKey 报告
 
 | 操作 | 说明 |
 | --- | --- |
-| **Download** | 单个文件不超过 100 MiB。目录打包为 `<目录名>.tar.gz`，排除点号开头的文件和子目录，内容合计不超过 100 MiB |
-| **Upload** | 点 **Upload** 选择文件或拖到页面任意位置，逐个上传到 **Upload to** 所示目录。单文件不超过 100 MiB，不支持目录。遇到同名文件时逐个弹出 **Overwrite existing artifact?**，选择 **Overwrite file** 或 **Skip file** |
+| **Download** | 单个文件不超过 2 GiB（`webui.upload.maxFileBytes`）。目录打包为 `<目录名>.tar.gz`，排除点号开头的文件和子目录，内容合计不超过 100 MiB |
+| **Upload** | 点 **Upload** 选择文件或拖到页面任意位置，逐个上传到 **Upload to** 所示目录。单文件不超过 2 GiB（`webui.upload.maxFileBytes`），不支持目录。超过 8 MiB 的文件分片上传，页面显示已发送的百分比和速度，连接中断后从断点继续。遇到同名文件时逐个弹出 **Overwrite existing artifact?**，选择 **Overwrite file** 或 **Skip file** |
 | **New folder** | 在 **Upload to** 所示目录下新建目录 |
 | **Rename** | 只改名称，不改所在目录。目标名称已存在时报错，不覆盖 |
 | **Move** | 把文件或目录拖到另一个目录上，拖到根目录下的文件上则移到根目录；悬停在折叠的目录上会自动展开。名称不变，目标目录中已有同名项时报错，不覆盖；目录不能移进自己或下级目录。正在预览的文件随之移动，预览不中断 |
@@ -137,10 +135,10 @@ Global 范围的文件没有 `?project=`。其他操作员登录后打开链接�
 
 <Accordions>
 <Accordion title="找不到刚生成的文件">
-切回 Artifacts 页时文件树会自动刷新；一直停在本页时点文件树上方的刷新按钮。还要确认页面顶部的范围：Recon 结果跟随客户端的 Project 归属，AccessKey 报告始终在 Global。
+切回 Artifacts 页时文件树会自动刷新；一直停在本页时点文件树上方的刷新按钮。还要确认页面顶部的范围：Recon 结果跟随客户端的 Project 归属，与发起它的范围无关。
 </Accordion>
 <Accordion title="下载失败，提示 file too large 或 directory too large">
-下载期间页面显示 `Downloading <名称>…`，失败时提示 `Download of <名称> failed` 和原因。原因含 `too large` 时，文件超过 100 MiB，或目录内普通文件合计超过 100 MiB。改为分别下载子目录或单个文件，或直接在控制主机上打包。
+下载期间页面显示 `Downloading <名称>…`，失败时提示 `Download of <名称> failed` 和原因。原因含 `too large` 时，文件超过 2 GiB，或目录内普通文件合计超过 100 MiB。改为分别下载子目录或单个文件，或直接在控制主机上打包。
 </Accordion>
 <Accordion title="上传或新建时报 hidden filenames not allowed">
 名称以 `.` 开头，Artifacts 不允许创建隐藏文件或目录，换一个名称。

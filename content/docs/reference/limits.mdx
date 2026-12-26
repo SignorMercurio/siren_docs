@@ -2,7 +2,7 @@
 title: 限制速查
 description: SIREN 的大小、数量和超时上限一览
 icon: Gauge
-verifiedAgainst: v2.64.0
+verifiedAgainst: v3.0.1
 dossierVerifiedAgainst: c8561e9
 sources:
   - internal/server/core/http_clients.go
@@ -23,9 +23,6 @@ sources:
   - dossier:src/source-panel.js
   - dossier:src/pages.js
   - dossier:src/export.js
-  - internal/protocol/info.go
-  - internal/server/core/info_requests.go
-  - internal/server/webui/frontend/src/features/investigations/InvestigationsPage.tsx
   - internal/server/shell/shell.go
   - internal/server/shell/http.go
   - internal/server/recon/operation.go
@@ -50,13 +47,14 @@ sources:
   - internal/client/cleanup.go
   - internal/server/clean/cleanup_history.go
   - internal/server/air/agent_session_table.go
-  - internal/server/air/delegate.go
+  - internal/server/air/thread_manager.go
+  - internal/server/air/thread_notice.go
   - internal/server/air/mcp_report.go
   - internal/server/core/client_session.go
   - internal/server/webui/frontend/src/lib/imagePaste.ts
   - internal/server/air/http_stream.go
   - internal/server/webui/frontend/src/lib/reconnectBudget.ts
-  - internal/server/webui/frontend/src/features/air/useAgentSessions.ts
+  - internal/server/webui/frontend/src/features/air/useAIRSession.ts
   - internal/server/webui/frontend/src/features/air/toolResults.ts
   - internal/server/webui/frontend/src/features/air/AIRToolResults.tsx
   - internal/server/webui/frontend/src/features/air/AIRMarkdown.tsx
@@ -122,9 +120,10 @@ SIREN 的大小、数量和超时上限，按功能分组。**配置项**为空�
 | --- | --- | --- | --- |
 | 文本预览 | 5 MiB；更大的文件显示首尾各约 256 KiB | | [Artifacts](/artifacts) |
 | 图片预览 | 100 MiB | | [Artifacts](/artifacts) |
-| 下载单个文件 | 100 MiB | | [Artifacts](/artifacts) |
+| 下载单个文件 | 2 GiB | `webui.upload.maxFileBytes` | [Artifacts](/artifacts) |
 | 下载目录（`.tar.gz`） | 普通文件合计 100 MiB | | [Artifacts](/artifacts) |
-| 上传单个文件 | 100 MiB | | [Artifacts](/artifacts) |
+| 上传单个文件 | 2 GiB；超过 8 MiB 时分片上传并可续传 | `webui.upload.maxFileBytes` | [Artifacts](/artifacts) |
+| 未传完的上传 | 合计 8 GiB；24 小时没有收到数据的上传被删除 | `webui.upload.stagingBytes` | [Artifacts](/artifacts) |
 | 按名称搜索 | 最多 200 条结果，遍历 100,000 个条目，搜索词 256 字节 | | [Artifacts](/artifacts) |
 
 ## Reports 与 Dossier
@@ -149,14 +148,6 @@ SIREN 的大小、数量和超时上限，按功能分组。**配置项**为空�
 | 控制台浏览器名称 | 32 个字符 | | [控制台浏览器](/consoles#添加浏览器) |
 | 添加、登录控制台浏览器 | 等待控制台 Mac 3 分钟 | | [控制台浏览器](/consoles#登录) |
 | AccessKey 名称 | 32 个字符 | | [控制台浏览器](/consoles#添加-accesskey) |
-
-## 进程分析
-
-| 限制 | 值 | 配置项 | 详见 |
-| --- | --- | --- | --- |
-| 按名称匹配的候选进程 | 50 个 | | [进程分析](/process) |
-| 每次查询等待客户端 | 30 秒 | | [进程分析](/process) |
-| 页面保留的查询结果 | 最近 10 条 | | [进程分析](/process) |
 
 ## Shells
 
@@ -212,12 +203,14 @@ Shell 没有空闲超时。
 | --- | --- | --- | --- |
 | 同时运行的会话 | 20 个，全服务端合计；满员时新会话让空闲最久的会话自动停止；`0` 或负数不限制 | `air.maxSessions` | [名额已满时](/air/sessions#名额已满时) |
 | 会话空闲自动停止 | 48 小时没有活动，浏览器打开着也一样；`0` 或负数不自动停止 | `air.idleTimeoutHours` | [停止与结束](/air/sessions#停止与结束) |
-| 每个 Lead 同时运行的 worker | 6 个 | | [多 Agent 分工](/air/sessions#多-agent-分工) |
-| worker 回合 | 45 分钟，结束后会话关闭 | | [多 Agent 分工](/air/sessions#多-agent-分工) |
-| worker 回复转给 Lead | 前 1,500 个字符，超出时注明显示和全文的字符数 | | [多 Agent 分工](/air/sessions#多-agent-分工) |
-| 会话名称 | 80 个字符 | | [重命名会话](/air/sessions#重命名会话) |
-| Settings 中的 AIR 默认模型 | 128 个字符 | | [Settings](/webui#settings) |
-| Settings 中的常用请求 | 12 项；名称 24 个字符，文本 4 KiB | | [Settings](/webui#settings) |
+| 每个 Project 同时跑回合的 Thread | 6 个 | | [Coordinator 与 Thread](/air/sessions#coordinator-与-thread) |
+| Thread 回合 | 45 分钟，到时前 5 分钟 SIREN 要求它把已有证据写回 Case Board；等待操作员回答的时间不计入 | | [Coordinator 与 Thread](/air/sessions#coordinator-与-thread) |
+| Thread 回合结束后保留进程 | 15 分钟；`0` 或负数时使用默认值 | `air.threadIdleMinutes` | [Coordinator 与 Thread](/air/sessions#coordinator-与-thread) |
+| Thread 的审批和提问等待操作员 | 10 分钟；`0` 或负数不等待 | `air.threadAskMinutes` | [回答 Thread 的审批和提问](/air/sessions#回答-thread-的审批和提问) |
+| Thread 回复转给 Coordinator | 一条消息中各 Thread 的回复合计 18,000 个字符，平均分配，每个 2,000–6,000 个字符，超出时截断 | | [Coordinator 与 Thread](/air/sessions#coordinator-与-thread) |
+| 列表中保留的已结束 Thread | 每个 Project 200 个；`0` 或负数时使用默认值 | `air.threadRecords` | [Coordinator 与 Thread](/air/sessions#coordinator-与-thread) |
+| Global settings 和 Project settings 中的模型 | 128 个字符 | | [Settings](/webui#settings) |
+| Global settings 和 Personal settings 中的常用请求 | 12 项；名称 24 个字符，文本 4 KiB | | [Settings](/webui#settings) |
 | 每个会话的回放缓存 | 4 MiB；`0` 或负数时使用默认值 | `air.replayBufferBytes` | [会话管理](/air/sessions) |
 | 粘贴图片 | PNG、JPEG、WebP、GIF；每条消息 4 张，单张 8 MiB | | [GUI](/air/gui) |
 | 每个 GUI 会话排队的消息 | 20 条 | | [排队消息](/air/gui#排队消息) |
@@ -248,7 +241,8 @@ Shell 没有空闲超时。
 | `save_evidence` 每次保存的结果 | 20 条 | | [MCP](/reference/mcp#save_evidence) |
 | `save_evidence` 的 `label` | 48 个字符，超出部分截掉 | | [MCP](/reference/mcp#save_evidence) |
 | `case_update` | 每次 50 个排查项、50 条事件、50 条报告；每个列表 50 条；文本 2,000 字节 | | [MCP](/reference/mcp#case_update) |
-| `delegate` 的 `prompt` | 2,000 个字符 | | [MCP](/reference/mcp#delegate) |
+| `open_thread`、`message_thread` 的 `message` | 2,000 个字符 | | [MCP](/reference/mcp#open_thread) |
+| `notify_coordinator` | 每个回合 2 条；`message` 600 个字符 | | [MCP](/reference/mcp#notify_coordinator) |
 | `start_report` 的 `request` | 1,000 个字符 | | [MCP](/reference/mcp#start_report) |
 | 同时有效的 MCP 访问凭证 | 10,000 个，含所有 AIR 会话凭证；满时拒绝签发 | | [MCP](/reference/mcp#鉴权) |
 

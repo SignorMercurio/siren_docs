@@ -2,7 +2,7 @@
 title: 工具对比
 description: SIREN 与常见主机排查和 DFIR 工具的适用场景对比
 icon: Scale
-verifiedAgainst: v2.64.0
+verifiedAgainst: v3.0.1
 sources:
   - internal/server/webui/frontend/src/app/nav.ts
   - internal/client/recon/profile.go
@@ -16,13 +16,13 @@ import { Callout } from "fumadocs-ui/components/callout";
   SIREN 适合短期接入目标主机，在 Web 控制台中快速完成信息收集、远程排查、Agentic IR 和报告整理。需要长期驻留、大规模终端取证、周期性 Hunt 或企业级权限治理时，Velociraptor、GRR 或配套平台更合适。
 </Callout>
 
-下文说 SIREN「低依赖」「轻量」，指目标主机上的客户端：一个静态编译的可执行文件，不需要运行时，Recon 只调用主机上已有的系统工具。远程模式另需一台 Linux 控制主机运行 SIREN Server；Agentic IR、Dossier、一键部署和 AccessKey 调查各有额外依赖，见 [前置条件与凭证](/server/prerequisites)。
+下文说 SIREN「低依赖」「轻量」，指目标主机上的客户端：一个静态编译的可执行文件，不需要运行时，Recon 只调用主机上已有的系统工具。远程模式另需一台 Linux 控制主机运行 SIREN Server；Agentic IR、Dossier 和一键部署各有额外依赖，见 [前置条件与凭证](/server/prerequisites)。
 
 ## 快速选型
 
 | 场景 | 更适合的工具 | 原因 |
 | --- | --- | --- |
-| 临时接入少量主机，快速生成应急报告 | SIREN | 客户端单文件部署，在 Web 控制台中完成 Recon、Shell、文件、报告和 Agentic IR |
+| 临时接入少量主机，快速生成应急报告 | SIREN | 客户端单文件部署，在 Web 控制台中完成 Agentic IR、Shell、文件和报告 |
 | Linux 主机本地 checklist 扫描 | GScan / SIREN | GScan 覆盖项较多；SIREN 跨平台、客户端低依赖、支持远程工作流 |
 | 用 SQL 查询主机状态，集成现有检测/监控平台 | osquery | 把操作系统状态暴露为 SQL 表，适合自定义查询和规模化编排 |
 | 多终端持续取证、Hunt 和集中证据采集 | Velociraptor | Artifact 与 VQL 生态完整，适合长期运行和批量调查 |
@@ -48,7 +48,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 |  | SIREN | osquery |
 | -------- | -------- | -------- |
 | 核心能力 | 内置应急信息收集和远程响应工作流 | SQL 化的系统情报查询 |
-| 使用方式 | 在 Web 控制台中选客户端和 Profile 运行 Recon，或由 Agentic IR 通过 MCP 执行命令 | 编写 SQL，或通过平台编排查询 |
+| 使用方式 | 由 Agentic IR 通过 MCP 运行 Recon 和执行命令，或在主机上直接运行 `siren recon` | 编写 SQL，或通过平台编排查询 |
 | 覆盖范围 | 聚焦常见安全排查项 | 系统信息表丰富，按需查询 |
 | 自动化 | Recon 结果自动存入 Artifacts，Agentic IR 辅助排查和写报告 | 取决于查询库和管理平台 |
 | 适合团队 | 需要快速排查和报告的应急人员 | 有查询工程化能力的安全运营团队 |
@@ -76,6 +76,6 @@ import { Callout } from "fumadocs-ui/components/callout";
 | 核心定位 | 快速应急响应 | 大规模远程 live forensics |
 | 部署形态 | 单二进制客户端 + 单台 SIREN Server | 客户端 + 服务端基础设施 |
 | 适用规模 | 少量主机或项目化应急 | 大量终端和长期调查 |
-| 调查能力 | Recon、Shell、客户端文件、进程分析、AccessKey 调查、Artifacts | 文件收集、进程/网络枚举、内存分析、osquery 等 |
+| 调查能力 | Recon、Shell、客户端文件、Artifacts、Agentic IR | 文件收集、进程/网络枚举、内存分析、osquery 等 |
 | AI 辅助 | 内置 MCP 与 Agentic IR 工作流 | 未内置同类工作流 |
 | 维护成本 | 低：单台服务端，客户端用完即清除 | 需要持续运维平台和客户端 |

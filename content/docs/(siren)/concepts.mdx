@@ -2,18 +2,20 @@
 title: 核心概念
 description: SIREN 的几个基本名词，以及它们在 WebUI 中的对应关系
 icon: Lightbulb
-verifiedAgainst: v2.64.0
+verifiedAgainst: v3.0.1
 sources:
   - internal/client/identity.go
   - internal/server/core/client_ids.go
   - internal/server/core/client_registry.go
   - internal/server/core/projects.go
   - internal/server/webui/frontend/src/app/Sidebar.tsx
-  - internal/server/webui/frontend/src/features/investigations/requestScope.ts
-  - internal/server/webui/frontend/src/features/air/AIRPage.tsx
+  - internal/server/webui/frontend/src/features/workspace/ProjectWorkspace.tsx
+  - internal/server/webui/frontend/src/app/pages.ts
+  - internal/server/air/coordinator.go
+  - internal/server/air/threads.go
   - internal/server/webui/frontend/src/features/usage/UsagePage.tsx
   - internal/server/recon/handler.go
-  - internal/server/cloud/operations.go
+  - internal/server/recon/mcp.go
   - internal/server/deploy/core.go
   - internal/server/artifacts/dossier.go
   - internal/server/deploy/http.go
@@ -24,7 +26,6 @@ sources:
   - internal/server/air/mcp_auth.go
   - internal/server/mcpkit/auth.go
   - internal/server/air/runtime.go
-  - internal/server/webui/frontend/src/features/air/startGuard.ts
   - internal/server/webui/frontend/src/features/case/CaseBoardPage.tsx
 ---
 
@@ -35,7 +36,7 @@ import conceptsLight from "../../img/concepts-light.webp";
 <ThemeImage
   light={conceptsLight}
   dark={conceptsDark}
-  alt="SIREN 概念关系：SIREN Server 提供 WebUI、MCP 和客户端接入；WebUI 下有 Clients、Agentic IR、Investigations 和包含 Reports 的 Artifacts；每台被调查主机上的 Client 主动回连服务端"
+  alt="SIREN 概念关系：SIREN Server 提供 WebUI、MCP 和客户端接入；WebUI 下有 Clients、Agentic IR、Tools（Shells、Host Files、Cloud Access）和包含 Reports 的 Artifacts；每台被调查主机上的 Client 主动回连服务端"
 />
 
 ## SIREN Server 与 Client
@@ -58,46 +59,41 @@ import conceptsLight from "../../img/concepts-light.webp";
 
 **Project** 是按事件划分的工作区，有名称、颜色、负责人、客户 UID、处置状态和服务端上的专用目录；每个客户端最多归属一个 Project。**Global** 是不选 Project 时的范围：能看到所有客户端，也是唯一能把客户端移出或转到其他 Project 的地方；Project 视图只能加入未归属的客户端。
 
-当前范围由侧栏顶部的 **Project scope** 菜单切换：
+当前范围由侧栏顶部的范围菜单切换，侧栏的导航随之变化，见 [导航](/webui#导航)：
 
-| 页面 | Global | Project 视图 |
+| 页面 | Global | Project |
 | --- | --- | --- |
+| Projects | 新建和管理 Project | 没有，回到 Global 查看 |
 | Clients | 全部客户端，可分配 Project | 只列本 Project 的客户端，可加入未归属的客户端 |
-| Shells、Host Files、Investigations 的 Recon 和 Process analysis | 可选任意在线客户端 | 只能选本 Project 的客户端 |
-| Agentic IR | 不能启动会话，左栏列出全部会话 | 工作目录是 Project 目录，只能操作本 Project 的客户端 |
-| Artifacts | 根目录是服务端工作目录 | 根目录是 Project 目录 |
-| Reports | 汇总服务端工作目录和所有 Project | 只扫描 Project 目录 |
-| Usage、Logs、Settings | 不受范围影响 | 不受范围影响 |
+| Shells、Host Files | 可选任意在线客户端 | 只能选本 Project 的客户端 |
+| Agentic IR | 没有 | 本 Project 的主对话、Thread 和 Case Board |
+| Artifacts | 根目录是服务端工作目录 | 在 Agentic IR 页面的右栏，根目录是 Project 目录 |
+| Reports | 汇总服务端工作目录和所有 Project | 在 Agentic IR 页面的右栏，只扫描 Project 目录 |
+| Usage、Logs | 全服务端的统计和日志 | 没有，回到 Global 查看 |
 
 完整规则和例外见 [Project 范围](/projects)。
 
 ## Agentic IR 会话
 
-**Agentic IR**（AIR）会话是在服务端运行的 AI 代理，Provider 可选 Claude 或 Pi。代理通过 SIREN MCP 操作客户端，需要审批或提问时停下等操作员回应，并把排查进度写入 [Case Board](/air/case-board)。AIR 只能在 WebUI 中使用，会话只能在 Project 中启动。
+**Agentic IR**（AIR）是在服务端运行的 AI 代理，Provider 可选 Claude 或 Pi。每个 Project 有一个主对话，Global 中没有对话：
 
-- **界面**：按轮次组织的结构化时间线，见 [GUI 时间线](/air/gui)。
-- **入口模式**：
-  - **Ask**：直接输入第一条消息，不绑定客户端。
-  - **Client**：选一个客户端并描述要调查的内容。
-  - **Account**：填写 UID 和告警时间范围，让代理从该账号的告警开始排查。
+- **Coordinator**：主对话中和你对话的代理。它把案情拆成 [Case Board](/air/case-board) 上的排查项，跟进和汇总，不亲自批量取证。
+- **Thread**：Coordinator 为一个排查项开的独立对话，负责入口（Entry）、主机侧（Host）或云侧（Cloud）取证，查完向 Coordinator 回报。你可以查看每个 Thread，也可以直接对它说话。
+- **报告会话**：你要求出报告时，Coordinator 另开的会话，只凭 findings 文件写正式报告。
 
-会话托管在服务端，刷新浏览器或切换页面不会中断，可以从左栏的 **Running** 重新接入；结束的会话可从 **History** 继续。详见 [Agentic IR](/air)。
+代理通过 SIREN MCP 操作客户端，需要审批或提问时停下等操作员回应。界面是按轮次组织的结构化时间线，见 [GUI 时间线](/air/gui)。
 
-## 调查工具
+会话托管在服务端，刷新浏览器或切换页面不会中断。升级前的会话在 Project 的 **History** 中，可以作为 Thread 接着查。详见 [Agentic IR](/air)。
 
-**Investigations** 页有三个不经过 AI 的确定性工具：
+## Recon
 
-| 工具 | 输入 | 产出 |
-| --- | --- | --- |
-| **Recon** | 客户端和 Profile | `.recon.jsonl` 快照和渲染后的 `.md` 报告，写入客户端所属 Project 的 Artifacts，未归属时写入 Global |
-| **Process analysis** | Linux 客户端，按 PID、Port 或 Name 查询 | 只显示在页面上，不写文件 |
-| **AccessKey** | UID、AccessKey ID、可选 Region，经 SOAR 查询云 API 调用记录 | `AK_*.md` 报告，任何范围下都写入 Global Artifacts |
+Recon 是不经过 AI 判断的确定性采集：输入客户端和 Profile，产出 `.recon.jsonl` 快照和渲染后的 `.md` 报告，写入客户端所属 Project 的 Artifacts，未归属时写入 Global。
 
-AIR 能通过 MCP 执行 Recon；Process analysis 和 AccessKey 只能在 WebUI 中运行。详见 [Recon](/recon)、[进程分析](/process) 和 [AccessKey 调查](/ak)。
+WebUI 没有手动发起 Recon 的页面。AIR 通过 MCP 工具 `recon` 运行它，也可以在主机上直接运行 `siren recon`。详见 [Recon](/recon)。
 
 ## Artifacts 与 Reports
 
-**Artifacts** 是服务端上按范围划分的证据目录：Global 对应服务端工作目录，Project 对应 Project 目录。Recon 结果、AccessKey 报告、AIR 产出和手工上传的文件都在这里。
+**Artifacts** 是服务端上按范围划分的证据目录：Global 对应服务端工作目录，Project 对应 Project 目录。Recon 结果、AIR 产出和手工上传的文件都在这里。
 
 **Reports** 不是另一个存储位置，而是 Artifacts 中 Dossier 格式报告的列表。`.md` 文件开头必须是 `---` frontmatter，且同时包含 `date`、`sir-seq`、`version` 和 `client` 四个字段，才会列在 Reports 页。在 Dossier 编辑器中打开报告需要服务端配置 `webui.dossierDir`。
 

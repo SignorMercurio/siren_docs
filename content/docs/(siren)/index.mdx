@@ -2,7 +2,7 @@
 title: 快速开始
 description: 从部署服务端到完成第一次排查
 icon: Rocket
-verifiedAgainst: v2.64.0
+verifiedAgainst: v3.0.1
 sources:
   - scripts/install/get_siren_server.sh
   - scripts/install/get_siren.sh
@@ -15,9 +15,8 @@ sources:
   - internal/server/webui/frontend/src/features/clients/Provisioning.tsx
   - internal/server/webui/frontend/src/features/clients/ConnectCommand.tsx
   - internal/server/webui/frontend/src/features/projects/ProjectsPage.tsx
-  - internal/server/webui/frontend/src/features/investigations/InvestigationsPage.tsx
-  - internal/server/webui/frontend/src/features/air/AIRPage.tsx
-  - internal/server/webui/frontend/src/features/air/startGuard.ts
+  - internal/server/webui/frontend/src/features/workspace/ProjectWorkspace.tsx
+  - internal/server/webui/frontend/src/lib/router.ts
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
@@ -63,9 +62,9 @@ systemctl enable --now siren
 
 浏览器打开 `https://<SIREN Server 域名>`，用刚创建的账号登录。见 [WebUI 导览](/webui)。
 
-![登录后的 Web 控制台，默认打开 Clients 页](../../img/webui-clients.png)
+![登录后的 Web 控制台，默认打开 Projects 页](../../img/projects-list.png)
 
-Project 按事件隔离主机和取证文件，Agentic IR 也只能在 Project 中启动。先在 [Projects](/projects) 页新建一个 Project，填写名称和客户 UID，WebUI 随即切换到它。之后在其中用 **Deploy SIREN** 部署的主机自动归属到它，其他主机在 Clients 页加入，见 [分配客户端](/projects#分配客户端)。
+Project 按事件隔离主机和取证文件，Agentic IR 的主对话也属于 Project。先在 [Projects](/projects) 页新建一个 Project，填写名称和客户 UID，WebUI 随即切换到它。之后在其中用 **Deploy SIREN** 部署的主机自动归属到它，其他主机在 Clients 页加入，见 [分配客户端](/projects#分配客户端)。
 
 </Step>
 <Step>
@@ -84,8 +83,8 @@ Project 按事件隔离主机和取证文件，Agentic IR 也只能在 Project �
 
 ### 开始排查
 
-- 在客户端行菜单选择 **Recon**，选好 Profile 后点击 **Start Recon** 收集系统基线快照。见 [Recon](/recon)。
-- 在 Project 中进入 **Agentic IR**，选择模型和 **Account** 模式，填写 UID 后启动，让 Agent 从该账号最近的告警开始，通过 SIREN 工具排查。见 [Agentic 应急响应](/air)。
+- 在 Project 的 **Agentic IR** 页面，把告警或工单原文发到主对话。Coordinator 把案情拆成排查项，开 Thread 通过 SIREN 工具排查，再向你汇总。见 [Agentic 应急响应](/air)。
+- 需要系统基线快照时，在主对话里让 AIR 对目标主机运行 Recon。见 [Recon](/recon)。
 - 进入 **Shells** 打开交互式终端，或在 **Host Files** 中浏览和下载可疑文件。
 
 结果保存在 **Artifacts** 中。结束后按 [清理与结案](/cleanup) 收尾。

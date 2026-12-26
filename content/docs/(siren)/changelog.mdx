@@ -11,6 +11,39 @@ export const DateTag = ({ children }) => (
   </span>
 );
 
+## v3.0.0 <DateTag>2026-12-26</DateTag>
+
+### Breaking Change
+
+- AIR 改为每个 Project 一个主对话，由 Coordinator 开 Thread 排查，不再手动新建会话，升级前的会话在 **History** 中，见 [主对话与 Thread](/air/sessions)
+- AIR 删除了 Ask、Client、Account 三种入口，以及多 Agent 分工、Fork 侧栏、编辑后重新发送和会话重命名，见 [升级到 v3.0.0](/upgrade#升级到-v300)
+- 删除了 **Investigations** 页和手动的 Recon、进程分析、AccessKey 调查入口，改为让 AIR 做，见 [原来的三个手动工具](/upgrade#原来的三个手动工具)
+- 侧栏导航分成 Global 和 Project 两组，Project 的 Case Board、Artifacts 和 Reports 改在 AIR 页面的右栏打开，见 [导航](/webui#导航)
+- 把 Project 改为 **Done** 会卸载它的客户端，并删除它的 AccessKey 和控制台浏览器配置，不能撤销，见 [完成 Project](/projects#完成-project)
+- 钉钉群不能再手动改挂，改为按 UID 自动挂到对应的 Project，见 [RAVEN 群](/projects#raven-群)
+- MCP 删除了 `delegate`，AIR 改用 `open_thread`、`message_thread` 和 `notify_coordinator`，见 [MCP](/reference/mcp#open_thread)
+- 服务端配置删除了 `air.prompt`，Claude 的内置默认模型从 `opus` 改为 `sonnet`，见 [升级到 v3.0.0](/upgrade#升级到-v300)
+
+### New Features
+
+- 可以直接对 Thread 说话，在 **Threads** 列表里回答它的审批和提问，见 [Threads](/air/sessions#threads)
+- Thread 的审批和提问 10 分钟没有人回答时，SIREN 代为回答，Thread 继续排查，见 [回答 Thread 的审批和提问](/air/sessions#回答-thread-的审批和提问)
+- 在 Thread 中输入 `/fork` 可以分出一个新 Thread 和一个新的排查项，见 [从 Thread 分出新 Thread](/air/sessions#从-thread-分出新-thread)
+- 每个 Project 可以分别选择 Coordinator 和新 Thread 的模型，见 [选择模型](/air/sessions#选择模型)
+- 以前的会话可以从 **History** 作为 Thread 接着查，见 [继续以前的会话](/air/sessions#继续以前的会话)
+- 服务端重启约 1 分钟后，自动接上被重启打断的排查，见 [服务端重启](/air/sessions#服务端重启)
+- 项目文件单个上传和下载的上限提高到 2 GiB，大文件分片上传，中断后可以续传，见 [Artifacts](/artifacts)
+
+### Improvement
+
+- Projects 页从看板改为按状态分组的列表，每行显示等待处理的数量、运行中的 Thread 和在线主机，见 [管理 Project](/projects#管理-project)
+- 设置分成 **Personal settings**、**Project settings** 和 **Global settings** 三处，见 [Settings](/webui#settings)
+- 系统通知按 Project 发出，只在 Coordinator 有回复或有事等你处理时通知，见 [系统通知](/air/sessions#系统通知)
+- 会话空闲 48 小时后自动停止，名额已满时服务端自动停止空闲最久的会话，见 [名额已满时](/air/sessions#名额已满时)
+- 客户端安装脚本逐步报告 Install、Start、Connect 的结果，连不上服务端时给出原因，见 [安装并在后台启动](/onboard/manual#安装并在后台启动)
+- 部署失败的原因按界面语言显示，见 [结果与记录](/onboard/provisioning#结果与记录)
+- Usage 新增 `qwen4-aegis-max` 的单价，DeepSeek V4.1 Flash 缓存读取的单价改为输入的 2%，见 [费用估算](/usage#费用估算)
+
 ## v2.64.0 <DateTag>2026-12-23</DateTag>
 
 ### Breaking Change
@@ -25,11 +58,11 @@ export const DateTag = ({ children }) => (
 - 一轮运行中，时间线末尾显示 Agent 当前的步骤和这一轮已用的时间，见 [时间线结构](/air/gui#时间线结构)
 - 钉钉客户群按云 UID 挂到已有的 Project 上，不再一个群建一个 Project，见 [RAVEN 群](/projects#raven-群)
 - 新建 Project 时可以接手 Raven 已为同一客户建的 Project，见 [接手 RAVEN Project](/projects#接手-raven-project)
-- Project 上的钉钉群可以改挂到另一个 Project，见 [改挂群](/projects#改挂群)
+- Project 上的钉钉群可以改挂到另一个 Project，见 [RAVEN 群](/projects#raven-群)
 
 ### Improvement
 
-- 左栏中跑完一轮的会话保留 **Completed** 或 **Failed** 标记，直到你打开它，刷新页面后也不丢失，见 [左栏](/air/sessions#左栏)
+- 左栏中跑完一轮的会话保留 **Completed** 或 **Failed** 标记，直到你打开它，刷新页面后也不丢失，见 [左栏](/air/sessions)
 - 部署时客户端的连接被客户云防火墙拦截的，错误信息指出拦截的规则和要放行的地址，见 [结果与记录](/onboard/provisioning#结果与记录)
 
 ### Bug Fixes
@@ -137,7 +170,7 @@ export const DateTag = ({ children }) => (
 ### New Features
 
 - Logs 页面新增操作记录，长期保存谁在何时对哪台主机、哪个 Project 或文件做了什么，包括 AIR 会话代用户执行的命令，可筛选并导出 CSV，见 [操作记录](/logs#操作记录)
-- 在 Claude 的 Chat 会话中可以编辑一条已发送的消息并重新发送，让 Claude 从这条消息之前的上下文重新回答，见 [编辑后重新发送](/air/gui#编辑后重新发送)
+- 在 Claude 的 Chat 会话中可以编辑一条已发送的消息并重新发送，让 Claude 从这条消息之前的上下文重新回答，见 [编辑后重新发送](/air/gui)
 
 ### Improvement
 
@@ -160,7 +193,7 @@ export const DateTag = ({ children }) => (
 
 ### Improvement
 
-- 客户端在 Recon 采集中途断开时，采集在主机上继续，重连后照常送回结果，见 [查看进度](/recon#查看进度)
+- 客户端在 Recon 采集中途断开时，采集在主机上继续，重连后照常送回结果，见 [等待结果](/recon#等待结果)
 - Recon 中单个慢模块或慢扫描不再耗尽整个采集预算，partial 报告开头列出未完整采集的模块和原因，见 [查看结果](/recon#查看结果)
 - 下载大文件时同一客户端的其他操作不再等待，持续传输的下载不再因 2 分钟时限失败，见 [Host Files](/files)
 - 覆盖上传先写临时文件再替换，写入失败时原文件不变，见 [上传](/files#上传)
@@ -194,7 +227,7 @@ export const DateTag = ({ children }) => (
 
 - 每个账号新增显示名称，用作账号菜单中的名称和 Project 负责人的候选，管理员用 `user set-name` 修改，见 [WebUI 账号](/server/security#webui-账号)
 - 可以在 **Settings** → **Account** 中修改自己的用户名和密码，改密码后其他浏览器中的登录会退出
-- AIR 会话菜单先列出当前会话的操作，再列出运行中的会话，见 [会话标题栏](/air/sessions#会话标题栏)
+- AIR 会话菜单先列出当前会话的操作，再列出运行中的会话，见 [会话标题栏](/air/sessions)
 - 在 Global 中打开某个 Project 的 AIR 会话时，标题栏显示该会话所属的 Project
 
 ### Bug Fixes
@@ -223,7 +256,7 @@ export const DateTag = ({ children }) => (
 ### Improvement
 
 - Case Board 可以记录没有接入 SIREN 的主机，按实例 ID、IP 或主机名识别，见 [Case Board](/air/case-board)
-- AIR 会话标题菜单列出全部运行中的会话，需要你处理的排在前面，见 [会话标题栏](/air/sessions#会话标题栏)
+- AIR 会话标题菜单列出全部运行中的会话，需要你处理的排在前面，见 [会话标题栏](/air/sessions)
 
 ### Bug Fixes
 
@@ -264,10 +297,10 @@ export const DateTag = ({ children }) => (
 
 ### Improvement
 
-- AIR Chat 会话是否把排查项交给 worker 改由模型判断，新建表单不再有 **Delegate to workers** 开关，见 [多 Agent 分工](/air/sessions#多-agent-分工)
+- AIR Chat 会话是否把排查项交给 worker 改由模型判断，新建表单不再有 **Delegate to workers** 开关，见 [多 Agent 分工](/air/sessions#coordinator-与-thread)
 - AIR 默认模型和推理强度改为内置值，不再沿用 CLI 自身的配置，见 [模型与推理强度](/air/providers#模型与推理强度)
 - worker 固定用 Pi 的 DeepSeek V4.1 Flash 1017 和 `high` 启动，Settings 不再有 **Delegate workers**
-- worker 的回复和 `run` 输出都标为不可信证据，worker 会话不能调用 `deploy`、`allow` 和 `egress`，见 [`delegate`](/reference/mcp#delegate)
+- worker 的回复和 `run` 输出都标为不可信证据，worker 会话不能调用 `deploy`、`allow` 和 `egress`，见 [`delegate`](/reference/mcp)
 - MCP 审计日志记录发起调用的 AIR 会话，见 [审计日志](/reference/mcp#审计日志)
 - WebUI 移除 `run_batch` 结果卡片和 Shell 标签页拖动排序
 
@@ -284,7 +317,7 @@ export const DateTag = ({ children }) => (
 ### New Features
 
 - AIR 新增 **Quick prompts** 菜单，在新建表单和 Chat 中一键填入常用请求，见 [Settings](/webui#settings)
-- 会话菜单新增 **Copy session ID**，复制 Provider 的会话 ID，见 [会话标题栏](/air/sessions#会话标题栏)
+- 会话菜单新增 **Copy session ID**，复制 Provider 的会话 ID，见 [会话标题栏](/air/sessions)
 - Dossier 新增版本历史、交付检查、简报、日志证据块和截图占位，需要重新发布 Dossier 运行时，见 [报告](/reports)
 
 ### Improvement
@@ -314,14 +347,14 @@ export const DateTag = ({ children }) => (
 
 - AIR Chat 支持排队消息，运行中按 Cmd+Enter（Windows 和 Linux 上为 Ctrl+Enter）把消息排到下一轮，见 [排队消息](/air/gui#排队消息)
 - AIR Chat 折叠已结束的轮次，并支持按 ↑ 取回发过的请求、选中文字后点 **Quote** 引用，见 [AIR GUI](/air/gui)
-- AIR 左栏显示会话状态，并按第一条消息自动生成中文标题，见 [左栏](/air/sessions#左栏)
+- AIR 左栏显示会话状态，并按第一条消息自动生成中文标题，见 [左栏](/air/sessions)
 - Artifacts 的文件预览显示大小、修改时间和 SHA-256，见 [浏览与预览](/artifacts#浏览与预览)
 
 ### Improvement
 
 - Clean 成功后自动恢复实例的出站规则，见 [出站恢复](/cleanup#出站恢复)
 - Case Board 只对照最新一份报告，各维度默认显示最新 3 条发现，见 [Case Board](/air/case-board)
-- 新建 Chat 会话默认打开 **Delegate to workers**，见 [多 Agent 分工](/air/sessions#多-agent-分工)
+- 新建 Chat 会话默认打开 **Delegate to workers**，见 [多 Agent 分工](/air/sessions#coordinator-与-thread)
 - Pi 新增百炼上的 Qwen4 Max 模型
 - 从 Global 视图启动 AIR 时自动切到客户端所属的 Project
 - Project 的 Clients 页可以加入未分配的客户端，见 [分配客户端](/projects#分配客户端)
@@ -381,14 +414,14 @@ export const DateTag = ({ children }) => (
 
 ### Breaking Change
 
-- 多 Agent 分工改为按会话开启：启动表单新增 **Delegate to workers** 开关，Settings 中的全局开关移除，见 [多 Agent 分工](/air/sessions#多-agent-分工)
+- 多 Agent 分工改为按会话开启：启动表单新增 **Delegate to workers** 开关，Settings 中的全局开关移除，见 [多 Agent 分工](/air/sessions#coordinator-与-thread)
 - 服务端和客户端不再从 `PORT`、`SERVER` 等环境变量读取配置，见 [服务端配置](/reference/server-config#优先级)
 - `egress.discovery` 不再有内置默认值，缺字段时不做出口发现，见 [出口发现](/server/prerequisites#出口发现-egressdiscovery)
 - `mcp.cmdBlacklist` 中有无法编译的正则时，`run` 和 `run_batch` 拦截全部命令，见 [命令黑名单](/reference/mcp#命令黑名单)
 
 ### New Features
 
-- 可以单独停止运行中的 worker，见 [多 Agent 分工](/air/sessions#多-agent-分工)
+- 可以单独停止运行中的 worker，见 [多 Agent 分工](/air/sessions#coordinator-与-thread)
 - MCP 新增 `allow` 和 `egress`，AIR 可以在你明确要求时放行客户端 IP、配置出站规则，见 [`allow`](/reference/mcp#allow)
 - Case Board 的文件、账号和资源实体可以带所在主机，见 [`case_update`](/reference/mcp#case_update)
 
@@ -415,7 +448,7 @@ export const DateTag = ({ children }) => (
 
 ### New Features
 
-- AIR 新增多 Agent 分工（beta）：会话用 `delegate` 把排查项交给 worker，worker 结束后结果自动发回，见 [多 Agent 分工](/air/sessions#多-agent-分工)
+- AIR 新增多 Agent 分工（beta）：会话用 `delegate` 把排查项交给 worker，worker 结束后结果自动发回，见 [多 Agent 分工](/air/sessions#coordinator-与-thread)
 
 ### Improvement
 
@@ -437,7 +470,7 @@ export const DateTag = ({ children }) => (
 ### New Features
 
 - Cloud Access 新增 **Open console**，在新标签页中直接操作客户云控制台，见 [直接操作控制台](/consoles#直接操作控制台)
-- AIR Chat 新增 **Fork** 侧边会话，见 [Fork 会话](/air/gui#fork-会话)
+- AIR Chat 新增 **Fork** 侧边会话，见 [Fork 会话](/air/sessions#从-thread-分出新-thread)
 - Case Board 显示攻击时间线，覆盖矩阵的单元格可以查看关联事件，见 [Case Board](/air/case-board)
 
 ### Improvement
@@ -479,13 +512,13 @@ export const DateTag = ({ children }) => (
 
 ### Breaking Change
 
-- AIR 入口模式改名为 **Ask**、**Client**、**Account**，原 Event 入口改为按账号 UID 和告警时间范围启动的 **Account**，见 [入口模式](/air/sessions#入口模式)
-- `air.prompt` 改为 UID 和时间范围两个占位符，旧模板须改写或删除，见 [Prompt 模板](/server/air-providers#prompt-模板)
+- AIR 入口模式改名为 **Ask**、**Client**、**Account**，原 Event 入口改为按账号 UID 和告警时间范围启动的 **Account**，见 [入口模式](/air/sessions#开始排查)
+- `air.prompt` 改为 UID 和时间范围两个占位符，旧模板须改写或删除，见 [Prompt 模板](/server/air-providers#已删除的-prompt-模板)
 
 ### New Features
 
-- AIR 左栏按 **Needs you**、**Running**、**Open**、**Today**、**Earlier** 分组，合并全部 Provider 的历史，见 [左栏](/air/sessions#左栏)
-- 会话上方的标题栏取代标签栏，可以重命名、复制链接、停止会话和切换 Chat 与 Terminal，见 [会话标题栏](/air/sessions#会话标题栏)
+- AIR 左栏按 **Needs you**、**Running**、**Open**、**Today**、**Earlier** 分组，合并全部 Provider 的历史，见 [左栏](/air/sessions)
+- 会话上方的标题栏取代标签栏，可以重命名、复制链接、停止会话和切换 Chat 与 Terminal，见 [会话标题栏](/air/sessions)
 - 新会话启动页直接选择模型，选中模型即选定 Provider，见 [选择模型](/air/sessions#选择模型)
 - 控制台账号用短信做 MFA 时也能登录，见 [登录](/consoles#登录)
 
@@ -544,7 +577,7 @@ export const DateTag = ({ children }) => (
 
 - Settings 新增 **AIR** 标签设置默认模型、推理强度和追加指令，新增 **MCP & Skills** 标签列出可用的 MCP 和 Skills，见 [Settings](/webui#settings)
 - **Usage** 新增汇总指标、按小时热力图和 **Top sessions**，并可导出 CSV，见 [AI 用量](/usage)
-- AIR 没有打开会话时列出历史会话及其 token 和费用，见 [历史表](/air/sessions#历史表)
+- AIR 没有打开会话时列出历史会话及其 token 和费用，见 [历史表](/air/sessions#history)
 - **Provisioning** 新增 **Or install manually**，给出已填好服务端地址的安装命令，见 [手动安装客户端](/onboard/manual#安装并在后台启动)
 - 登录过期时在当前页弹出登录框，已打开的会话保持不变
 
@@ -616,7 +649,7 @@ export const DateTag = ({ children }) => (
 
 - Projects 页改为看板，拖动卡片修改状态，见 [管理 Project](/projects#管理-project)
 - Project 可以设置负责人，见 [新建 Project](/projects#新建-project)
-- AIR 运行中的会话可以重命名，见 [重命名会话](/air/sessions#重命名会话)
+- AIR 运行中的会话可以重命名，见 [重命名会话](/air/sessions)
 
 ### Improvement
 

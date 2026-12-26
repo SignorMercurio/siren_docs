@@ -2,11 +2,12 @@
 title: GUI 时间线
 description: 在结构化时间线中跟踪 Agent 的操作、回答审批与提问、检索和导出会话
 icon: MessageSquareText
-verifiedAgainst: v2.64.0
+verifiedAgainst: v3.0.1
 sources:
   - internal/server/webui/frontend/src/features/air/AIRGUIChatPanel.tsx
-  - internal/server/webui/frontend/src/features/air/AIRForkPanel.tsx
-  - internal/server/webui/frontend/src/features/air/AIRPage.tsx
+  - internal/server/webui/frontend/src/features/air/AIRThreadSource.tsx
+  - internal/server/webui/frontend/src/features/air/threadMessages.ts
+  - internal/server/webui/frontend/src/features/air/AIRModelPicker.tsx
   - internal/server/webui/frontend/src/features/air/AIRTranscript.tsx
   - internal/server/webui/frontend/src/features/air/AIRTranscriptElements.tsx
   - internal/server/webui/frontend/src/features/air/AIRRequests.tsx
@@ -27,12 +28,11 @@ sources:
   - internal/server/air/history.go
   - internal/server/air/http_stream.go
   - internal/server/air/gui_claude_permissions.go
-  - internal/server/air/rewind.go
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-GUI 是 AIR 会话的默认界面：SIREN 把 Provider 的事件按轮次整理成调查时间线，操作员在同一处查看回复和操作、回答审批与提问、补充指令。各 Provider 的差异见 [Provider 差异](/air/providers)。
+主对话、Thread 的对话、报告会话和只读的历史记录都用同一种时间线：SIREN 把 Provider 的事件按轮次整理成调查时间线，操作员在同一处查看回复和操作、回答审批与提问、补充指令。主对话和 Thread 的关系见 [主对话与 Thread](/air/sessions)，各 Provider 的差异见 [Provider 差异](/air/providers)。
 
 ## 时间线结构
 
@@ -44,6 +44,17 @@ GUI 是 AIR 会话的默认界面：SIREN 把 Provider 的事件按轮次整理�
 
 离开 Chat 面板或切走浏览器标签页后再回来，第一个有新内容的轮次上方显示 **New since you left** 分隔线，它保持在原处，直到你再次离开。
 
+### Thread 的消息
+
+主对话中，不是你发出的轮次标明来源：
+
+| 标记 | 含义 |
+| --- | --- |
+| **Thread messages** | 一个或几个 Thread 的回合结束后，SIREN 发给 Coordinator 的回复。卡片按 Thread 列出排查项、结束方式和回复，回复被截断时点击 **Full text** 查看全文 |
+| **Mid-turn notice** | Thread 在回合中发给 Coordinator 的通知 |
+
+Thread 的对话中，Coordinator 发来的消息标为 **Coordinator**；在 Thread 回合中插入的标为 **Inserted mid-turn**。
+
 ## 发送请求与调整方向
 
 在底部输入框按 Enter 发送，Shift+Enter 换行。手机（触屏且宽度不超过 768px 或高度不超过 500px）的软键盘没有 Shift+Enter，Enter 只换行，点击输入框右侧的发送按钮发送。
@@ -52,7 +63,7 @@ Provider 给出提示建议时（见 [Provider 差异](/air/providers#对比总�
 
 - **空闲时**：开启新的一轮。
 - **运行中**：内容作为方向调整交给当前轮次，带 **Steered** 标签。各 Provider 的处理方式见 [Provider 差异](/air/providers#运行中调整方向)。要等这一轮结束后再发送，改用 [排队](#排队消息)。
-- **停止当前轮次**：点击输入框右侧的停止按钮，只停止这一轮，会话保持连接。Claude 中等待处理的审批与提问随之取消，记录为 `Cancelled`。结束整个会话见 [启动与管理会话](/air/sessions#停止与结束)。
+- **停止当前轮次**：点击输入框右侧的停止按钮，只停止这一轮，会话保持连接。Claude 中等待处理的审批与提问随之取消，记录为 `Cancelled`。会话何时结束见 [停止与结束](/air/sessions#停止与结束)。
 
 输入框中的 **Quick prompts** 按钮列出常用请求。选中一项，它的文字追加到输入框末尾，不直接发送。列表在 [Settings](/webui#settings) 中维护，没有常用请求时不显示这个按钮。
 
@@ -94,45 +105,25 @@ Provider 需要操作员决定时，Agent 暂停并在时间线中插入卡片�
 
 ## 状态条
 
-输入框底部的状态条显示：
+输入框底部的状态条在主对话和 Thread 中只显示需要你注意的项：
 
-| 项 | 说明 |
+| 项 | 何时显示 |
 | --- | --- |
-| **Model** | 当前模型和推理强度。支持切换的 Provider 空闲时可点击切换，见 [Provider 差异](/air/providers#模型与推理强度) |
-| **Context N% used** | 上下文占用百分比，Provider 未报告上限时不显示 |
-| 额度窗口 | 如 `5h 80% (2h13m)`：窗口、剩余百分比和重置倒计时。Provider 不提供可编程额度时显示原因，不做估算；登录凭据读不到额度时不显示这一项 |
-| **Stale** | 额度数据超过 10 分钟未更新 |
+| 连接状态 | 连接断开、正在重连或出错时 |
+| **Context N% used** | 上下文占用达到 80% 时 |
+| 额度窗口 | 某个窗口的剩余额度不超过 10% 时，如 `5h 8% (2h13m)`：窗口、剩余百分比和重置倒计时 |
 
-状态条右侧还有检索、导出 Markdown 和刷新额度按钮。各 Provider 能显示哪些项见 [Provider 差异](/air/providers#额度与上下文)。
+状态条右侧一直有检索和导出 Markdown 按钮。模型不在状态条中显示，见 [选择模型](/air/sessions#选择模型)；要查看当前模型、上下文占用和额度，输入 `/status`。
+
+报告会话和只读历史的状态条显示全部项：**Model**、**Context N% used**、额度窗口，以及额度数据超过 10 分钟未更新时的 **Stale**。各 Provider 能显示哪些项见 [Provider 差异](/air/providers#额度与上下文)。
 
 ## 斜杠命令
 
 在输入框键入 `/` 打开命令菜单。运行中，只能在空闲时执行的命令标记 `idle only`。
 
-所有 Provider 都提供 `/status`：显示连接、Provider、模型、SIREN 和 Provider 会话 ID、当前轮次、Project、上下文占用及额度。它随时可用，不发送给 Provider，也不写入 Provider 历史。其他命令见 [Provider 差异](/air/providers#gui-命令)。
+所有 Provider 都提供 `/status`：显示连接、Provider、模型、SIREN 和 Provider 会话 ID、当前轮次、Project、上下文占用及额度。它随时可用，不发送给 Provider，也不写入 Provider 历史。Thread 中另有 `/fork`，见 [从 Thread 分出新 Thread](/air/sessions#从-thread-分出新-thread)；在主对话中输入它时提示 `/fork only works inside a Thread`。其他命令见 [Provider 差异](/air/providers#gui-命令)。
 
-
-## 编辑后重新发送
-
-Claude 的 Chat 会话中，鼠标悬停在已发送的消息上，右侧出现 **Edit and resend** 按钮；触屏设备上按钮一直显示。Claude 拒绝回答或理解错了某条请求时，可以改写这条消息，让 Claude 从它之前的上下文重新回答。从 History 打开的 Claude 会话记录也可以这样做。
-
-- 点击按钮后，消息原地变成输入框。改完点击 **Resend** 或按 ⌘↩（Windows 和 Linux 为 Ctrl+Enter），按 Esc 或点击 **Cancel** 放弃。
-- SIREN 结束当前会话，复制这条消息之前的上下文，开启一个新会话并发送改后的内容。新会话沿用原会话的模型，入口模式显示 **Edited**，之前的轮次照常显示在时间线中。
-- 原会话保持不变，仍可在 History 中查看和继续。
-- 编辑第一条消息时，新会话不带任何上下文。
-- 只有会话空闲时可以编辑。带图片的消息、斜杠命令和 worker 会话不能编辑，Global 中也不提供。
-
-<Callout title="编辑不会撤销已完成的操作" type="warn">
-  被编辑的消息之后执行过的命令、文件修改和对客户端的远程操作不会回滚。新会话看不到这些轮次，必要时在新消息中说明。
-</Callout>
-
-## Fork 会话
-
-运行中的 Chat 会话标题旁有 **Fork** 按钮，点击后在右侧打开或关闭侧边会话，Agent 运行中也可使用。第一条消息会把主会话当时的上下文复制成一个新会话，主会话不受影响，也看不到侧边的对话。Fork 从主会话当时的模型和推理强度开始，包括会话中用 `/model` 切换后的值。
-
-Fork 是完整的 Chat 会话：可以多轮对话，继承工具（[`delegate`](/reference/mcp#delegate) 除外）和审批策略，用 Stop 按钮停止当前回合。它执行的操作是真实的。点击垃圾桶结束 Fork，下一条消息会重新从主会话复制。每个会话同时只有一个 Fork，结束后可在历史中查看。Fork 运行时不单独列在左栏；主会话先结束时，Fork 继续运行，并作为普通会话出现在 **Running** 中。
-
-Fork 等待审批或回答时，侧边面板自动打开，浏览器标签页标题和左栏中主会话的一行显示 [待处理提示](/air/sessions#待处理提示)，并发送标题为 `SIREN · Fork · <会话名>` 的 [系统通知](/air/sessions#系统通知)。
+已发出的消息不能编辑后重发。Agent 理解错了某条请求时，再发一条消息说明。
 
 ## 粘贴图片
 
@@ -145,14 +136,14 @@ Fork 等待审批或回答时，侧边面板自动打开，浏览器标签页标
 | 结果卡 | 来源 | 内容与操作 |
 | --- | --- | --- |
 | **Collected evidence** | SIREN MCP `recon` | Recon Profile、状态（`complete` 或 `partial`），以及报告和快照路径，点击在 Artifacts 中打开 |
-| **Security Center alerts** | 阿里云安全中心告警查询结果 | 告警名称、等级、Event ID、主机和时间。带进程 ID 的告警显示 **Inspect PID N**，跳到 [Investigations](/webui#investigations) 的进程分析；要求该会话所属工作区中恰好有一台匹配的在线 Linux 客户端 |
-| **Report** | Agent 交付的 Markdown 报告 | 见下文 |
+| **Security Center alerts** | 阿里云安全中心告警查询结果 | 告警名称、等级、Event ID、主机和时间 |
+| **Report**、**Findings draft**、**Document** | Agent 交付的 Markdown 文件 | 见下文 |
 
 告警卡只展示数据源返回的等级和字段，不代表 SIREN 判定主机已失陷。
 
 ### Report 卡
 
-一轮结束时，如果 Agent 在该轮成功写入或修改了 `.md` 文件，或在回复中用 Markdown 链接明确指向某个 `.md` 文件，且该文件存在于会话工作区中，该轮末尾出现 **Report** 卡：
+一轮结束时，如果 Agent 在该轮成功写入或修改了 `.md` 文件，或在回复中用 Markdown 链接明确指向某个 `.md` 文件，且该文件存在于会话工作区中，该轮末尾出现一张卡片。卡片标题按文件而定：[Reports](/reports) 页列出的报告为 **Report**，名为 `findings.md` 或以它结尾的文件为 **Findings draft**，其他为 **Document**。
 
 - **Preview**：在 Artifacts 中打开报告。
 - **Edit in Dossier**：在新标签页用 Dossier 继续编辑。Dossier 未部署或不可用时按钮置灰并显示原因，见 [部署 Dossier](/server/dossier)。

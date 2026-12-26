@@ -2,7 +2,7 @@
 title: SIREN 概述
 description: SIREN 是什么、由哪些部分组成、能做哪些事
 icon: BookOpen
-verifiedAgainst: v2.64.0
+verifiedAgainst: v3.0.1
 sources:
   - internal/server/webui/frontend/src/app/nav.ts
   - internal/server/webui/frontend/src/app/Sidebar.tsx
@@ -41,24 +41,22 @@ SIREN（**S**wift **I**ncident **R**esponse **E**vidence **N**avigator）是面�
 
 ## 能力地图
 
-分组与 WebUI 侧栏相同。Provisioning 在 Clients 页内，MCP 没有页面入口。
+WebUI 侧栏在 Global 和 Project 中各有一组导航，见 [导航](/webui#导航)。Provisioning 在 Clients 页内，Case Board 在 Agentic IR 页面的右栏，MCP 没有页面入口。
 
 ### Respond：接入与响应
 
 | 能力 | 用途 |
 | --- | --- |
-| [Clients](/clients) | 在线客户端列表：编辑 Note、分配 Project，打开 Shell、Files、Recon；结案时 [Clean & terminate](/cleanup) |
+| [Clients](/clients) | 在线客户端列表：编辑 Note、分配 Project，打开 Shell、Files；单独清理一台主机用 [Clean & terminate](/cleanup) |
 | Provisioning | 经 SOAR 操作阿里云 ECS：[Deploy SIREN](/onboard/provisioning)、**Allow access**、[Configure egress](/onboard/egress)，清理客户端后自动[恢复出站](/cleanup#出站恢复) |
-| [Agentic IR](/air) | 在服务端运行 Claude Code 或 Pi，经 SIREN MCP 排查客户端，操作员审批和控制 |
+| [Agentic IR](/air) | 每个 Project 一个主对话：Coordinator 拆分案情，Thread 在服务端用 Claude Code 或 Pi 经 SIREN MCP 排查，操作员审批和控制 |
 | [Case Board](/air/case-board) | 查看 AIR 记录的 Project 排查进度、攻击时间线和报告证据状态 |
+| [Recon](/recon) | 由 AIR 或本地命令按 Profile 采集有上限的主机快照，产出 `.recon.jsonl` 和 Markdown 报告；只记录事实，不下结论。WebUI 没有手动入口 |
 
 ### Tools：手工排查
 
 | 能力 | 用途 |
 | --- | --- |
-| [Recon](/recon) | 按 Profile 采集有上限的主机快照，产出 `.recon.jsonl` 和 Markdown 报告；只记录事实，不下结论 |
-| [Process analysis](/process) | 按 PID、监听端口或进程名查看 Linux 客户端的进程链、容器和 systemd 线索 |
-| [AccessKey](/ak) | 经 SOAR 查询泄露 AccessKey 的云上调用记录，生成 `AK_*.md` 报告 |
 | [Shells](/shells) | 多标签交互式终端，切换页面不断开 |
 | [Host Files](/files) | 浏览、预览、下载和上传客户端主机上的文件 |
 | [Cloud Access](/consoles) | 管理 AIR 访问客户阿里云账号的控制台浏览器和 AccessKey，也可以在 WebUI 中直接操作控制台 |
@@ -74,10 +72,10 @@ SIREN（**S**wift **I**ncident **R**esponse **E**vidence **N**avigator）是面�
 
 | 能力 | 用途 |
 | --- | --- |
-| [Projects](/projects) | 按事件隔离客户端、AIR 会话和证据目录，跟踪负责人和处置状态 |
+| [Projects](/projects) | 按事件隔离客户端、AIR 会话和证据目录，跟踪负责人和处置状态；完成时自动卸载客户端并收回云访问 |
 | [Usage](/usage) | 统计 AIR 的 token 用量、估算费用和活跃时间 |
 | [Logs](/logs) | 谁做了什么的操作记录，以及服务端内存中最近的运行日志 |
-| [Settings](/webui#settings) | 账号菜单中设置浏览器偏好、个人常用请求和 AIR 全局默认值（仅 `admin`），查看 MCP 与技能、鉴权、Dossier 和 AIR runtime 等服务端状态 |
+| [Settings](/webui#settings) | **Personal settings** 设置浏览器偏好和个人常用请求；**Project settings** 设置本 Project 的模型和客户 UID；**Global settings** 设置 AIR 全局默认值（仅 `admin`），查看 MCP 与技能、鉴权、Dossier 和 AIR runtime 等服务端状态 |
 | [MCP](/reference/mcp) | 供 AIR 和外部 MCP 客户端列出客户端、执行命令、运行 Recon |
 ## 架构
 

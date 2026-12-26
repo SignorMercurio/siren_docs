@@ -2,7 +2,7 @@
 title: 安装服务端
 description: 在控制主机上安装、启动、升级 SIREN Server
 icon: ServerCog
-verifiedAgainst: v2.64.0
+verifiedAgainst: v3.0.1
 sources:
   - scripts/install/get_siren_server.sh
   - config/server_config.yaml
@@ -69,7 +69,7 @@ cd /opt/siren
 ./siren_server user add admin 管理员
 ```
 
-两个参数是登录用的用户名和 WebUI 中显示的名称。命令打印一次随机初始密码，登录后在 **Settings** → **Account** 中修改。账号库默认为 `/opt/siren/data/users.db`。
+两个参数是登录用的用户名和 WebUI 中显示的名称。命令打印一次随机初始密码，登录后在账号菜单 → **Personal settings** → **Account** 中修改。账号库默认为 `/opt/siren/data/users.db`。
 
 <Callout title="先建账号，再启动" type="warn">
   服务端只在启动时检查用户库。启动时没有任何用户，本次运行期间 Web 控制台都不鉴权，任何能访问端口的人都能直接操作。已经以无账号状态启动的，创建账号后必须重启。详见 [账号与安全边界](/server/security#webui-账号)。
@@ -130,7 +130,7 @@ journalctl -u siren -f
 
 ### 打开 Web 控制台
 
-浏览器访问 `https://<控制主机域名或 IP>`，用刚创建的账号登录，从账号菜单打开 **Settings**，在 **Server** 标签中核对：
+浏览器访问 `https://<控制主机域名或 IP>`，用刚创建的账号登录，打开侧栏底部的 **Global settings**，在 **Server** 标签中核对：
 
 - **Authentication** 显示 `Signed in as <用户名>`。显示 **Disabled (local access)** 说明本次启动未启用鉴权，按上一步处理。
 - **Dossier** 和 **AIR runtime** 显示可用；否则按提示处理，或见 [部署 Dossier](/server/dossier)、[准备 AIR Provider](/server/air-providers)。
