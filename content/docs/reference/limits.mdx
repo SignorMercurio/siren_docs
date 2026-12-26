@@ -2,7 +2,7 @@
 title: 限制速查
 description: SIREN 的大小、数量和超时上限一览
 icon: Gauge
-verifiedAgainst: v3.0.1
+verifiedAgainst: v3.1.0
 dossierVerifiedAgainst: c8561e9
 sources:
   - internal/server/core/http_clients.go
@@ -207,7 +207,7 @@ Shell 没有空闲超时。
 | Thread 回合 | 45 分钟，到时前 5 分钟 SIREN 要求它把已有证据写回 Case Board；等待操作员回答的时间不计入 | | [Coordinator 与 Thread](/air/sessions#coordinator-与-thread) |
 | Thread 回合结束后保留进程 | 15 分钟；`0` 或负数时使用默认值 | `air.threadIdleMinutes` | [Coordinator 与 Thread](/air/sessions#coordinator-与-thread) |
 | Thread 的审批和提问等待操作员 | 10 分钟；`0` 或负数不等待 | `air.threadAskMinutes` | [回答 Thread 的审批和提问](/air/sessions#回答-thread-的审批和提问) |
-| Thread 回复转给 Coordinator | 一条消息中各 Thread 的回复合计 18,000 个字符，平均分配，每个 2,000–6,000 个字符，超出时截断 | | [Coordinator 与 Thread](/air/sessions#coordinator-与-thread) |
+| Thread 回复转给 Coordinator | 一条消息中各 Thread 的回复合计 18,000 个字符，平均分配，每个至少 2,000 个字符，只有一个回复时全部给它，超出时截断 | | [Coordinator 与 Thread](/air/sessions#coordinator-与-thread) |
 | 列表中保留的已结束 Thread | 每个 Project 200 个；`0` 或负数时使用默认值 | `air.threadRecords` | [Coordinator 与 Thread](/air/sessions#coordinator-与-thread) |
 | Global settings 和 Project settings 中的模型 | 128 个字符 | | [Settings](/webui#settings) |
 | Global settings 和 Personal settings 中的常用请求 | 12 项；名称 24 个字符，文本 4 KiB | | [Settings](/webui#settings) |
@@ -240,9 +240,9 @@ Shell 没有空闲超时。
 | `case_read` 内联的看板全文 | 16 KiB，更大时只返回概要，全文写入文件 | | [MCP](/reference/mcp#case_read) |
 | `save_evidence` 每次保存的结果 | 20 条 | | [MCP](/reference/mcp#save_evidence) |
 | `save_evidence` 的 `label` | 48 个字符，超出部分截掉 | | [MCP](/reference/mcp#save_evidence) |
-| `case_update` | 每次 50 个排查项、50 条事件、50 条报告；每个列表 50 条；文本 2,000 字节 | | [MCP](/reference/mcp#case_update) |
-| `open_thread`、`message_thread` 的 `message` | 2,000 个字符 | | [MCP](/reference/mcp#open_thread) |
-| `notify_coordinator` | 每个回合 2 条；`message` 600 个字符 | | [MCP](/reference/mcp#notify_coordinator) |
+| `case_update` | 每次 50 条要人办的事、50 条事件、50 个实体、50 条报告；每个列表 50 条；案情 12 KiB；其他文本 4,000 字节 | | [MCP](/reference/mcp#case_update) |
+| `open_thread`、`message_thread` 的 `message` | 20,000 个字符 | | [MCP](/reference/mcp#open_thread) |
+| `notify_coordinator` 的 `message` | 20,000 个字符 | | [MCP](/reference/mcp#notify_coordinator) |
 | `start_report` 的 `request` | 1,000 个字符 | | [MCP](/reference/mcp#start_report) |
 | 同时有效的 MCP 访问凭证 | 10,000 个，含所有 AIR 会话凭证；满时拒绝签发 | | [MCP](/reference/mcp#鉴权) |
 

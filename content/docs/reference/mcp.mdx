@@ -2,7 +2,7 @@
 title: MCP
 description: SIREN MCP 的端点、鉴权、工具参数、结果文件、命令黑名单与审计
 icon: Plug
-verifiedAgainst: v3.0.1
+verifiedAgainst: v3.1.0
 sources:
   - internal/server/mcpkit/session.go
   - internal/server/mcpkit/tooling.go
@@ -121,8 +121,8 @@ tool_timeout_sec = 330
 | `run_batch` | **`command`**、`client_ids`、`os`、`concurrency`、`timeout_seconds` | 在多台客户端上并发执行同一命令，按主机汇总 |
 | `save_evidence` | **`results`** | 仅 Project 端点：把一条或多条 `run` / `run_batch` 的输出从 [结果文件](#结果文件) 原样保存到 Project 的 `evidence/` 目录 |
 | `case_read` | 无 | 仅 Project 端点：读取 [Case Board](/air/case-board) |
-| `case_update` | `summary`、`items`、`events`、`reports` | 仅 Project 端点：更新当前结论、排查清单和攻击时间线，登记报告覆盖的证据版本 |
-| `open_thread` | **`item`**、**`message`**、`role`、`session` | 仅 Coordinator：在一个排查项上开一个 Thread，立即返回，见 [Coordinator 与 Thread](/air/sessions#coordinator-与-thread) |
+| `case_update` | `note`、`requests`、`events`、`entities`、`reports` | 仅 Project 端点：写案情、要人办的事、攻击时间线和实体，登记报告依据的证据版本 |
+| `open_thread` | **`title`**、**`message`**、`session` | 仅 Coordinator：开一个 Thread，立即返回，见 [Coordinator 与 Thread](/air/sessions#coordinator-与-thread) |
 | `message_thread` | **`thread`**、**`message`** | 仅 Coordinator：给本 Project 的一个 Thread 发消息，立即返回 |
 | `notify_coordinator` | **`kind`**、**`message`**、`evidence` | 仅 Thread：在回合中把一件事立即告诉 Coordinator |
 | `start_report` | **`findings`**、`request` | 仅 Coordinator：新开一个报告会话按 findings 文件写正式报告，立即返回 |
@@ -162,7 +162,7 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 | 参数 | 说明 |
 | --- | --- |
 | `client_id` | 目标客户端，见 [指定客户端](#指定客户端) |
-| `command` | 要执行的命令，最长 50 KiB |
+| `command` | 要执行的命令，最长 50 KiB。客户端把它当作脚本执行：Linux 和 macOS 用 bash（没有 bash 时用 sh），Windows 用 Windows PowerShell，不要再包一层 `powershell -Command` |
 | `output_mode` | `auto`（默认）或 `full`，见 [返回结果](#返回结果) |
 | `timeout_seconds` | 命令在客户端上最多运行的秒数，范围 1–120，见 [执行时限](#执行时限) |
 
@@ -223,46 +223,29 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 
 ### `case_read`
 
-只在 Project 端点提供，没有参数。结果第一行写明 revision 和 `evidence_version`，之后列出 [Case Board](/air/case-board) 的当前结论、排查项、攻击时间线事件、它们引用的实体和证据，以及已登记的报告。
+只在 Project 端点提供，没有参数。结果第一行写明 revision 和 `evidence_version`，之后列出 [Case Board](/air/case-board) 的案情、要人办的事、按时间排列的攻击时间线事件、实体、事件引用的证据，以及已登记的报告。
 
-全文超过 16 KiB 时，结果只给概要：当前结论、`open` 和 `blocked` 的排查项、各状态已结项的数量，以及已登记的报告。全文写入 Project 目录下的 `case/board-r<revision>.txt`，每行一条，概要末尾给出这个路径。已结项、时间线事件和证据路径按编号（如 `Q12`、`TL03`、`CE07`）在文件里查。同一 revision 的全文不变，文件写入后不再覆盖。
+全文超过 16 KiB 时，结果只给概要：案情、要人办的事和已登记的报告照常给出，事件每条只给时间和描述，放不下的只报数量。全文写入 Project 目录下的 `case/board-r<revision>.txt`，每行一条，概要末尾给出这个路径。事件的全部字段和证据路径按编号（如 `TL03`、`CE07`、`A01`）在文件里查。同一 revision 的全文不变，文件写入后不再覆盖。
 
 ### `case_update`
 
-只在 Project 端点提供。`summary`、`items`、`events` 和 `reports` 至少传一个。每一项单独生效：出错的项不保存，其余照常保存。结果开头列出没有保存的项和原因，每条带 `items[i]`、`events[i]` 这类位置，改好后只重新提交这些项；全部出错时以工具错误返回，看板不变。新建排查项按它在调用中的顺序编号。新建项出错时，它之后新建项的编号不变，所以排查项的编号可能不连续。结果末尾列出未结项和还没有排查项的方向。
+只在 Project 端点提供。`note`、`requests`、`events`、`entities` 和 `reports` 至少传一个。每一项单独生效：出错的项不保存，其余照常保存。结果开头列出没有保存的项和原因，每条带 `requests[i]`、`events[i]` 这类位置，改好后只重新提交这些项；全部出错时以工具错误返回，看板不变。结果列出这次保存的要人办的事、事件和实体，带各自的编号。
 
-`summary` 是当前结论，用一至三句写定性和影响。
+`note` 是案情，给案件相关的人看：一页 Markdown，用他们的语言，先写定性和影响，再写发生了什么、排除了什么、还有什么不清楚及原因。它整体替换已有的案情，所以每次传全文，最长 12 KiB。句子背后的证据写成链接 `[文字](evidence/<文件>#L<n>-L<m>)`；链接指不到证据文件的行时，案情照常保存，结果列出这些链接。只有 Coordinator 写案情，Thread 传 `note` 会被拒绝，它把结论写在回复里。
 
-`items` 每次最多 50 项，不传 `id` 时新建：
+`requests` 是只有人能做或能提供的事：确认、授权、提供日志、在主机上操作。Agent 自己能做的步骤不写在这里。每次最多 50 条，不传 `id` 时新建：
 
 | 字段 | 说明 |
 | --- | --- |
-| `id` | 已有排查项的编号，如 `Q01` |
-| `question` | 要回答的问题；新建时必填 |
-| `dimension` | `lead`、`entry`、`credentials`、`execution_persistence`、`lateral_assets`、`impact_data`、`response_status`；新建时必填 |
-| `owner` | 负责这一项的角色：`lead`、`entry`、`host`、`cloud`，不传表示 `lead`，即 Coordinator。[`open_thread`](#open_thread) 按它决定 Thread 的角色。Thread 只能改分给自己的那一项，它新建的项归 `lead`；Thread 不能写 `summary` |
-| `state` | `open`、`confirmed`、`refuted`、`gap`、`blocked`，默认 `open` |
-| `entities` | 已有实体的 `id`，或新实体的 `kind` 和 `value`。`kind` 为 `host`、`ip`、`domain`、`identity`、`file`、`resource`；`host` 的 `value` 是一台主机：本 Project 的在线客户端，写法同 `run` 的 `client_id`（Client ID、Instance ID、主机名或内网 IP）；没有接入 SIREN 的主机写一个实例 ID、IP 或主机名。文件路径、本机账号、本机资源可以加 `host`，值是它所在主机，写法相同：同一路径或账号在两台主机上是两个实体，Case Board 显示为 `主机名:路径`。文件哈希、IP 和域名加了 `host` 时忽略它 |
-| `evidence` | 证据列表，见下文 |
-| `remove_entities`、`remove_evidence` | 先从列表移除的实体、证据编号 |
-| `answer` | 证据查实的内容，Case Board 显示为发现。`confirmed`、`refuted`、`gap` 必填 |
-| `next_action` | 一个具体的下一步，Case Board 显示在 Next steps。`open`、`blocked` 必填，`blocked` 写明谁要提供什么；排查项关闭时清空 |
+| `id` | 已有条目的编号，如 `R01` |
+| `text` | 谁要做什么或提供什么；新建时必填 |
+| `reason` | 这件事能确定什么 |
+| `done` | `true` 关闭这一条，`false` 重新打开 |
+| `result` | 关闭时写结果 |
 
-`entities`、`evidence` 追加到已有列表。`summary`、`answer`、`next_action` 的上限分别是 200、120、80 个字符，SIREN 接受超出四分之一以内的文本，再长就拒绝。其他文本字段最长 2,000 字节，列表最多 50 条。部分状态有必填内容：
+条目只关闭，不删除。Thread 写的条目记下这个 Thread：条目没关闭时，这个 Thread 在 **Threads** 列表的 **Needs you** 分组中。
 
-| 状态 | 必须提供 |
-| --- | --- |
-| `confirmed`、`refuted` | `answer` 和证据 |
-| `gap` | `answer` |
-| `open`、`blocked` | `next_action` |
-
-每条证据只用下面一种写法：
-
-- `id`：复用已有证据，如 `CE01`。
-- `audit_id` 加 `label`（可选 `stream`）：SIREN 从结果文件把输出原样保存到 `evidence/`，规则同 [`save_evidence`](#save_evidence)，重复提交不会报错。
-- `path`：`evidence/` 下的文件，可带行号，如 `evidence/<文件>#L12-L30`。只写文件名时，SIREN 在 `evidence/` 下找它。结束行超出文件末尾时，SIREN 截到最后一行。文件头记录的 SHA-256 与正文不符时拒绝。
-
-`events` 记录攻击时间线，每次最多 50 条，不传 `id` 时新建。除 `clock_note`、`reason`、`attack`、`entities`、`evidence`、`items` 外，新建时都要提供。事件不能删除，`entities`、`evidence`、`remove_entities`、`remove_evidence` 的写法同 `items`，`attack` 和 `items` 传入时整体替换：
+`events` 记录攻击时间线，每次最多 50 条，不传 `id` 时新建。除 `clock_note`、`reason`、`attack`、`entities`、`evidence` 外，新建时都要提供。事件不能删除；`entities`、`evidence` 追加到已有列表，`attack` 传入时整体替换：
 
 | 字段 | 说明 |
 | --- | --- |
@@ -278,7 +261,9 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 | `outcome` | 攻击动作的结果，只用于 `kind` 为 `attack` 的事件，必填：`succeeded`（取得访问或产生了效果）、`failed`（被拦截或返回错误）、`unknown`（证据看不出结果）。它与 `status` 不同，`status` 表示事件本身是否成立 |
 | `reason` | 推断依据或撤回原因 |
 | `attack` | `tactic` 和 `technique` 的列表，只用于 `kind` 为 `attack` 的事件。`tactic` 是 ATT&CK v18 战术，如 `initial_access`；`technique` 形如 `T1059.004` |
-| `items` | 这条事件回答的排查项编号 |
+| `entities` | 已有实体的 `id`，或新实体的 `kind` 和 `value`。`kind` 为 `host`、`ip`、`domain`、`identity`、`file`、`resource`；`host` 的 `value` 是一台主机：本 Project 的在线客户端，写法同 `run` 的 `client_id`（Client ID、Instance ID、主机名或内网 IP）；没有接入 SIREN 的主机写一个实例 ID、IP 或主机名。文件路径、本机账号、本机资源可以加 `host`，值是它所在主机，写法相同：同一路径或账号在两台主机上是两个实体，Case Board 显示为 `主机名:路径`。文件哈希、IP 和域名加了 `host` 时忽略它 |
+| `evidence` | 证据列表，见下文 |
+| `remove_entities`、`remove_evidence` | 先从列表移除的实体、证据编号 |
 
 | 状态 | 必须提供 |
 | --- | --- |
@@ -286,15 +271,22 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 | `inferred` | 证据和 `reason` |
 | `withdrawn` | `reason` |
 
+要人办的事和事件的每个文本字段最长 4,000 字节，一个事件的实体和证据各最多 50 条。每条证据只用下面一种写法：
+
+- `id`：复用已有证据，如 `CE01`。
+- `audit_id` 加 `label`（可选 `stream`）：SIREN 从结果文件把输出原样保存到 `evidence/`，规则同 [`save_evidence`](#save_evidence)，重复提交不会报错。
+- `path`：`evidence/` 下的文件，可带行号，如 `evidence/<文件>#L12-L30`。只写文件名时，SIREN 在 `evidence/` 下找它。结束行超出文件末尾时，SIREN 截到最后一行。文件头记录的 SHA-256 与正文不符时拒绝。
+
+顶层的 `entities` 记录没有事件提到的案件对象，例如一台受影响的主机，写法同事件的 `entities`，每次最多 50 个。
+
 `reports` 登记报告写作时依据的证据版本，每次最多 50 条：
 
 | 字段 | 说明 |
 | --- | --- |
 | `path` | Project 内的 Dossier 报告路径 |
 | `evidence_version` | 写报告前 `case_read` 返回的 `evidence_version` |
-| `items` | 可选，报告覆盖的排查项编号，最多 50 个；不传时覆盖整个看板 |
 
-版本不能高于当前版本，同一份报告的版本不能回退。排查项的证据或状态变化、不在 `open` 状态的排查项回答变化，或事件内容变化时，证据版本加 1。报告覆盖的排查项，或关联这些排查项的事件，在登记的版本之后有变化时，报告显示为需要复核；不传 `items` 的报告看整个看板。编号不存在时这条报告不保存。修改事件的 `items` 不影响证据版本。
+版本不能高于当前版本，同一份报告的版本不能回退。案情的文字变化或事件内容变化时，证据版本加 1；要人办的事和顶层的 `entities` 不影响证据版本。一份报告覆盖整个看板：案情或任何事件在登记的版本之后有变化时，报告显示为需要复核。
 
 ### `open_thread`
 
@@ -302,12 +294,13 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 
 | 参数 | 说明 |
 | --- | --- |
-| **`item`** | 要调查的排查项编号，如 `Q01`。该项必须是 `open`，`owner` 为 `entry`、`host` 或 `cloud`，且还没有 Thread |
-| **`message`** | Thread 的第一条消息：要查清什么，以及调查对象、时间窗、已知关键事实和用户定的限制，最多 2,000 个字符 |
-| `role` | 期望 Thread 使用的角色：`entry`、`host` 或 `cloud`。与该项的 `owner` 不同时拒绝调用 |
+| **`title`** | 用几个词说明 Thread 的任务，用用户的语言。它是 Thread 在列表中的名称，超过 80 个字符时截断 |
+| **`message`** | Thread 的第一条消息：要查清什么或做什么，以及调查对象、时间窗、已知关键事实和用户定的限制，最多 20,000 个字符 |
 | `session` | 本 Project History 中一个旧会话的完整 ID。Thread 从这个会话的副本接着做，原会话不变。只在用户要求并给出会话 ID 时传 |
 
-调用立即返回 Thread 编号、排查项和角色。Thread 看得到 `message`、Case Board 和用户在主对话中的原话（第一条和最近几条）；`message` 与原话不一致时以原话为准。一个排查项只有一个 Thread，后续要求用 [`message_thread`](#message_thread) 发给它。同一 Project 同时最多 6 个 Thread 在跑回合，超过时调用报错。Thread 的回合结束后，SIREN 把它的回复作为一条新消息发给 Coordinator。
+调用立即返回 Thread 编号和标题。开几个 Thread、每个查什么，由 Coordinator 决定。Thread 看得到 `message`、Case Board 和用户在主对话中的原话（第一条和最近几条）；`message` 与原话不一致时以原话为准。后续要求用 [`message_thread`](#message_thread) 发给原来的 Thread。同一 Project 同时最多 6 个 Thread 在跑回合，超过时调用报错。Thread 的回合结束后，SIREN 把它的回复作为一条新消息发给 Coordinator。
+
+用户在 History 中打开旧会话并直接发消息时，SIREN 不经过这个工具就开出同样的 Thread，见 [继续以前的会话](/air/sessions#继续以前的会话)。
 
 ### `message_thread`
 
@@ -316,9 +309,9 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 | 参数 | 说明 |
 | --- | --- |
 | **`thread`** | Thread 编号，如 `as_1a2b3c` |
-| **`message`** | Thread 接下来在它那一项上要做什么，以及上一回合之后的新情况，最多 2,000 个字符 |
+| **`message`** | Thread 接下来要做什么或要知道什么，最多 20,000 个字符 |
 
-Thread 的排查项必须是 `open`；已有结论或受阻的项要先用 `case_update` 改回 `open` 并写 `next_action`。调用立即返回，结果说明消息的去向：
+调用立即返回，结果说明消息的去向：
 
 | 结果 | 含义 |
 | --- | --- |
@@ -326,7 +319,7 @@ Thread 的排查项必须是 `open`；已有结论或受阻的项要先用 `case
 | `Queued` | 消息在排队，SIREN 在用户回答 Thread 的提问之后，或在下一回合交给 Thread |
 | `Continued` | Thread 空闲，消息开启了新的一回合；进程已停止的 Thread 在新进程中接着原来的对话 |
 
-Coordinator 把一个 Thread 的发现转给另一个 Thread，最多 3 条；用户再次发言后重新计数。
+同一条消息还在排队时，再发一次会被拒绝。
 
 ### `notify_coordinator`
 
@@ -334,11 +327,11 @@ Coordinator 把一个 Thread 的发现转给另一个 Thread，最多 3 条；�
 
 | 参数 | 说明 |
 | --- | --- |
-| **`kind`** | `fact`：已确认、会改变另一个排查项结论或范围的事实；`user`：用户现在就要知道的事；`stuck`：缺少某样东西，无法继续 |
-| **`message`** | 事实、要告知用户的内容或缺少的东西，最多 600 个字符 |
+| **`kind`** | `fact`：已确认的事实，会改变其他 Thread 或 Coordinator 的结论或正在做的事；`user`：用户现在就要知道的事；`stuck`：缺少某样东西，无法继续 |
+| **`message`** | 事实、要告知用户的内容或缺少的东西，最多 20,000 个字符 |
 | `evidence` | 证据位置，如 `evidence/auth.log#L12` |
 
-每个回合最多 2 条，同一条不能重复发。
+同一条通知不能重复发。
 
 ### `start_report`
 

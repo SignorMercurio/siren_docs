@@ -2,7 +2,7 @@
 title: 主对话与 Thread
 description: 在 Project 的主对话中开始排查，查看和回答 Thread，选择模型，并从 History 继续以前的会话
 icon: Workflow
-verifiedAgainst: v3.0.1
+verifiedAgainst: v3.1.0
 sources:
   - internal/server/webui/frontend/src/features/workspace/ProjectWorkspace.tsx
   - internal/server/webui/frontend/src/features/workspace/RailThreads.tsx
@@ -28,6 +28,7 @@ sources:
   - internal/server/air/thread_manager.go
   - internal/server/air/thread_answers.go
   - internal/server/air/thread_fork.go
+  - internal/server/air/thread_past.go
   - internal/server/air/thread_notice.go
   - internal/server/air/project_models.go
   - internal/server/air/project_close.go
@@ -66,10 +67,10 @@ sources:
 
 和你对话的是 Coordinator。它拆分工作、跟进和汇总，调查由 Thread 做：
 
-- Coordinator 把案情写成 [Case Board](/air/case-board) 上的排查项，把每项的负责角色设为 Entry、Host 或 Cloud，再为这一项开一个 Thread。一个排查项只有一个 Thread，后续要求都发给它。
-- Thread 是一个独立的对话，只负责自己那一项，也只能改这一项。它把这一项涉及的实体和确认的攻击时间线事件写回 Case Board；发现的新线索建成新项，归 Coordinator。
+- Coordinator 给每个 Thread 一个标题和一项任务。开几个 Thread、每个查什么，由它决定。后续要求发给原来的 Thread。
+- Thread 是一个独立的对话。它自己读取需要的证据，把查到的内容写回 [Case Board](/air/case-board)。Thread 之间不直接对话，只通过 Coordinator。
 - Thread 的一个回合结束后，SIREN 把它的回复作为一条消息发给 Coordinator。几个 Thread 在 8 秒内先后结束时合成一条。主对话中这类消息显示为 **Thread messages** 卡片。
-- Thread 在回合中确认了会改变另一个排查项的事实、遇到你需要马上知道的事或卡住时，不等回合结束，立即通知 Coordinator。这类通知在主对话中标为 **Mid-turn notice**。
+- Thread 在回合中确认了会改变其他 Thread 或 Coordinator 结论的事实、遇到你需要马上知道的事或卡住时，不等回合结束，立即通知 Coordinator。这类通知在主对话中标为 **Mid-turn notice**。
 - Coordinator 核对 Thread 引用的证据，再把结论告诉你。需要新证据时，它把要求发回原来的 Thread。Coordinator 在 Thread 回合中发出的消息插入当前回合，在 Thread 的对话中标为 **Inserted mid-turn**。
 
 限制：
@@ -81,7 +82,10 @@ sources:
 
 ## 右栏
 
-右栏默认打开 **Threads** 和 **Case Board** 两个标签。点击标签栏的 **Open a panel** 打开其他面板：**Artifacts**、**Reports**、**History**、**Shells** 和 **Host Files**；有报告会话在运行时还有 **Report session**。标签栏右端的按钮可以把右栏最大化、把当前面板在整页中打开，或隐藏右栏。拖动右栏左边缘调整宽度。
+右栏默认打开 **Threads**、**Case Board** 和 **Artifacts** 三个标签。点击标签栏的 **Open a panel** 打开其他面板：**Reports**、**History**、**Shells** 和 **Host Files**；有报告会话在运行时还有 **Report session**。标签栏右端的按钮可以把右栏最大化、把当前面板在整页中打开，或隐藏右栏。拖动右栏左边缘调整宽度。右栏是否最大化按 Project 记住。
+
+- **Artifacts**：右栏宽度达到 720 像素时，文件树和预览左右并排；达到 1100 像素时，Markdown 文件旁再显示 **Contents** 目录。
+- **Shells** 和 **Host Files**：Project 有多台在线主机时先选主机。主机按名称排列，旁边显示用来区分它们的地址；超过 8 台时列表上方有 **Search hosts** 搜索框。
 
 ### Threads
 
@@ -89,20 +93,20 @@ sources:
 
 | 分组 | 内容 |
 | --- | --- |
-| **Needs you** | 等待审批或回答的 Thread，问题直接显示在这一行下面；排查项受阻、等你提供内容的 Thread 也在这里，标为 **Blocked** |
+| **Needs you** | 等待审批或回答的 Thread，问题直接显示在这一行下面；在 [Case Board](/air/case-board) 上写了要你办的事、这件事还没关闭的 Thread 也在这里，标为 **Blocked** |
 | **Working** | 正在跑回合的 Thread |
-| **Idle** | 回合已结束、排查项还没有结论的 Thread |
-| **Resolved** | 排查项已有结论的 Thread，默认折叠 |
+| **Idle** | 回合已结束、还没有了结的 Thread：回合没有正常完成，或结果还没交给 Coordinator |
+| **Resolved** | 回合正常完成、结果已交给 Coordinator 的 Thread，默认折叠 |
 
-回复或通知已经发出、Coordinator 还没处理时，行上显示 **Reported; the Coordinator has not handled it** 或 **Notified; the Coordinator has not handled it**。
+每行在标题下面显示这个 Thread 最近写到 Case Board 的一条内容。回复或通知已经发出、Coordinator 还没处理时，行上显示 **Reported; the Coordinator has not handled it** 或 **Notified; the Coordinator has not handled it**。
 
-点击一行打开这个 Thread 的完整对话，界面与主对话相同，见 [GUI 时间线](/air/gui)。Thread 有自己的输入框，可以直接对它说话；你写给 Thread 的话，SIREN 会在它的下一条回复中转告 Coordinator。
+点击一行打开这个 Thread 的完整对话，界面与主对话相同，见 [GUI 时间线](/air/gui)。Thread 有自己的输入框，可以直接对它说话。你在 Thread 中发起的回合，结果直接看这个 Thread，回合正常结束时不通知 Coordinator；这个 Thread 下一次给 Coordinator 发消息时，SIREN 附上你写的话。
 
 列表保留每个 Project 最近 200 个已结束的 Thread（`air.threadRecords`），更早的从列表移除，对话记录保留。
 
 ### 从 Thread 分出新 Thread
 
-在 Thread 的输入框中输入 `/fork` 加一句要查什么，SIREN 新开一个 Thread，带着当前 Thread 的全部对话继续，并在 Case Board 上新建一个排查项。原 Thread 不受影响。`/fork` 只在 Thread 中可用，消息最多 2,000 个字符。
+在 Thread 的输入框中输入 `/fork` 加一句要查什么，SIREN 新开一个 Thread，带着当前 Thread 的全部对话继续。原 Thread 不受影响。`/fork` 只在 Thread 中可用。
 
 ## 回答审批和提问
 
@@ -114,7 +118,7 @@ sources:
 | Thread | 右栏 **Threads** 的 **Needs you** 分组，卡片在该行下面，不用打开 Thread |
 | 报告会话 | 右栏的 **Report session** 标签 |
 
-卡片的用法见 [审批与提问](/air/gui#审批与提问)。Thread 查到一半受阻、等你提供内容的排查项也计入这个数量；没有 Thread 查过的受阻项只在 Case Board 上显示。Global 的 [Projects](/projects) 页有 **Needs you** 一列，列出各 Project 等你处理的数量。
+卡片的用法见 [审批与提问](/air/gui#审批与提问)。Thread 写在 Case Board 上、还没关闭的要你办的事也计入这个数量，点击 Case Board 的 **To do** 中这一行打开对应的 Thread；Coordinator 写的要办的事只在 Case Board 上显示。Global 的 [Projects](/projects) 页有 **Needs you** 一列，列出各 Project 等你处理的数量。
 
 ### 回答 Thread 的审批和提问
 
@@ -139,7 +143,7 @@ Thread 的审批或提问最多等 10 分钟（`air.threadAskMinutes`）。没�
 | Coordinator 的一轮失败 | `Failed: <失败原因>` |
 | Coordinator、Thread 或报告会话等待审批 | `Approve: <要执行的命令或路径>` |
 | Coordinator、Thread 或报告会话等待回答 | `Question: <问题>` |
-| Thread 的排查项受阻，等你提供内容 | `Waits for you: <这一项的下一步>` |
+| Thread 在 Case Board 上写了要你办的事 | `Waits for you: <这件事的内容>` |
 
 - Thread 的一个回合结束不通知，它的回复由 Coordinator 阅读。
 - 引用的内容超过 120 个字符时截断。
@@ -167,6 +171,8 @@ Pi 会话的模型费用记在 Project 的客户 UID 上，见 [客户 UID](/pro
 调查过程中，Coordinator 把核对过的结论写进 findings 文件。主对话中出现 **Findings draft** 卡片，**Preview** 在 Artifacts 中打开它，**Edit in Dossier** 用 Dossier 编辑。
 
 要正式报告时，在主对话里提出。Coordinator 调用 [`start_report`](/reference/mcp#start_report) 新开一个报告会话，只凭 findings 文件写报告，主对话的长上下文不带过去。右栏自动出现 **Report session** 标签；报告会话结束后标签关闭，对话记录留在 **History** 中。
+
+**Quick prompts** 中内置的“写正式报告”一项可以不经过主对话：Project 目录下已有 findings 文件，并且每一份都不早于 Case Board 的最后一次改动时，点它直接新开报告会话。否则它和其他常用请求一样，把文字填进主对话的输入框，由 Coordinator 先更新 findings。
 
 写好的报告在右栏的 **Reports** 中，点击一行在旁边阅读，行尾的 **Open in Dossier** 用 Dossier 编辑。全部 Project 的报告在 Global 的 [Reports](/reports) 页。核对方法见 [证据与报告](/air/evidence)。
 
@@ -237,20 +243,21 @@ Project 的状态改为 **Done** 时，SIREN 停止它的 Coordinator、Thread �
 
 右栏的 **History** 面板列出本 Project 以前的会话，包括升级到 v3.0.0 之前启动的会话和已结束的报告会话。Thread 的对话不在这里，在 **Threads** 中查看。
 
-- 每行显示会话标题、Provider、时间和主要模型，以及该会话的 token 数和估算费用，计算方法同 [AI 用量](/usage)。
-- 用 Provider 按钮筛选，**All** 显示全部。搜索框按空格拆分关键词，要求全部命中，匹配会话 ID、时间、标题、输入和消息。
-- 点击行首展开，查看最后一条消息和会话 ID（可复制）。
-- **Transcript** 以只读时间线打开会话。
+- 每行显示会话标题、Provider 和时间。
+- 搜索框按空格拆分关键词，要求全部命中，匹配会话 ID、时间、标题、输入和消息。
+- 点击一行，在右栏打开这个会话的对话。
 
-在 [Usage](/usage) 页面的 **Top sessions** 中点击会话标题，也会以只读时间线打开该会话。
+在 [Usage](/usage) 页面的 **Top sessions** 中点击会话标题，也会打开该会话的对话。
 
 ### 继续以前的会话
 
-以前的会话不能直接续接，要让它作为一个 Thread 接着查：
+以前的会话作为一个 Thread 接着查：
 
-1. 在 **History** 中点击该行的 **Continue**，或在只读时间线中点击 **Continue session**。
-2. 主对话的输入框中填入 `Go on from the past session "<标题>" (session ID <ID>): `。在后面写接下来要查什么，然后发送。
-3. Coordinator 开一个 Thread，从这个会话的副本接着做。原会话的记录不变。
+1. 在 **History** 中点击一行，打开这个会话的对话。
+2. 在对话下面的输入框中写接下来要查什么，然后发送。第一条消息只能是文字。
+3. SIREN 开一个 Thread，从这个会话的副本接着做，标签页换成这个 Thread。Thread 沿用这个会话的标题，原会话的记录不变。
+
+这个 Thread 不经过主对话就开始工作。它下一次给 Coordinator 发消息时，SIREN 说明它是你从旧会话开的，并附上你写的话。Project 是 **Done** 时，旧会话的对话下面没有输入框。
 
 旧记录很长时，这个 Thread 启动较慢。
 

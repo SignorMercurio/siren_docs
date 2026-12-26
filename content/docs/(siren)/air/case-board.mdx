@@ -1,8 +1,8 @@
 ---
 title: Case Board
-description: 查看 AIR 的当前结论、等你处理的事项、排查进度和攻击时间线，以及报告写完后证据是否有变化
+description: 查看 AIR 写的案情、要你办的事、攻击时间线和实体，以及报告写完后案情是否有变化
 icon: ListChecks
-verifiedAgainst: v3.0.1
+verifiedAgainst: v3.1.0
 sources:
   - internal/server/casework/mcp.go
   - internal/server/casework/store.go
@@ -10,43 +10,54 @@ sources:
   - internal/server/casework/http_board.go
   - internal/server/webui/frontend/src/features/case/CaseBoardPage.tsx
   - internal/server/webui/frontend/src/features/workspace/RailBoard.tsx
+  - internal/server/webui/frontend/src/features/case/CaseRequests.tsx
   - internal/server/webui/frontend/src/features/case/CaseAttackTimeline.tsx
+  - internal/server/webui/frontend/src/features/case/CaseEntities.tsx
   - internal/server/webui/frontend/src/features/case/CaseDetail.tsx
-  - internal/server/webui/frontend/src/features/case/CaseProgressList.tsx
   - internal/server/webui/frontend/src/features/case/CaseReportCoverage.tsx
   - internal/server/webui/frontend/src/features/case/caseBoard.ts
   - internal/server/webui/frontend/src/features/case/caseTimeline.ts
 ---
 
-**Case Board** 是一个 Project 的排查进度看板。Coordinator 和 Thread 在排查时写入，你在这里查看，页面本身不能修改。它在 Project 的 **Agentic IR** 页面右栏，默认打开；点击右栏标签栏的 **Open the full page** 在整页中查看。Global 中没有看板。
+**Case Board** 是一个 Project 的案情看板。Coordinator 和 Thread 在排查时写入，你在这里查看，页面本身不能修改。Global 中没有看板。
 
-每个排查项由一个角色负责：Coordinator，或 Entry、Host、Cloud 三种 Thread 之一。Thread 只能改分给自己的那一项，见 [Coordinator 与 Thread](/air/sessions#coordinator-与-thread)。
+看板记录四样内容：
 
-页面顶部显示 AIR 写的当前结论和各类排查项的数量。AIR 还没写结论时，这里显示未结项数量。
+| 内容 | 谁写 | 说明 |
+| --- | --- | --- |
+| 案情 | Coordinator | 一页 Markdown：先写定性和影响，再写发生了什么、排除了什么、还有什么不清楚及原因 |
+| 要办的事 | Coordinator 和 Thread | 只有人能做或能决定的事，例如确认、授权、提供日志、在主机上操作 |
+| 攻击时间线 | Coordinator 和 Thread | 攻击者动作、客户侧发现和处置 |
+| 实体 | Coordinator 和 Thread | 案件涉及的主机、IP、域名、账号、文件和资源 |
 
-下方分为 **Progress** 和 **Timeline** 两个标签页。
+Thread 不写案情，它把查到的结论写在回复里，由 Coordinator 汇总。SIREN 会检查 AIR 的写入，例如只有文件时间的事件不能标为已确认，参数见 [`case_update`](/reference/mcp#case_update)。
 
-SIREN 会检查 AIR 的写入：没有证据或回答的排查项不能标为 Confirmed 或 Ruled out，未结项必须写下一步，只有文件时间的事件不能标为已确认，参数见 [`case_update`](/reference/mcp#case_update)。
+## 在右栏看
 
-## 排查中：看进度
+Project 的 **Agentic IR** 页面右栏默认打开 **Case Board** 标签。它先列出 **To do**（要办的事），再显示案情。
 
-这部分在 **Progress** 标签页，左边是发现，右边是下一步。
+- **To do** 按等待时间排列，等得最久的在前。每行写谁要做什么，下面一行写这件事能确定什么。默认显示 5 条，点击 **Show N more** 查看其余。
+- 点击一行，打开等这件事的 Thread，在那里回答。Coordinator 写的要办的事没有对应的 Thread，在主对话里回答。
+- 事情办完或不再需要时，AIR 把它关闭，它从列表中消失。
+- 案情中带证据链接的句子，点击链接在右栏打开对应的证据文件并定位到引用的行。
 
-左边按排查方向分组，列出 AIR 已查实和已排除的内容。每组先显示结论最新的 3 条，点击 **Show N more** 查看其余。分组标题前的节点颜色取这个方向最需要处理的状态：红色是有受阻项，灰色是还在排查，黄色是只剩证据缺口，绿色是全部已有结论。标题右侧显示已结项数和总项数。还没有排查项的方向显示 **not started**，排在最后。
+AIR 还没写案情时显示 **No note yet**。
 
-查不实的内容（证据缺口）不放在各方向中，统一列在最后的 **Closed without a finding** 组，同样先显示最新的 3 条。
+## 在整页看
 
-**Hosts with no items** 列出 Project 里还没有排查项或事件提到的主机。
+点击右栏标签栏的 **Open the full page**，在整页中查看。页面顶部显示看板的最后更新时间，下方分为三个标签页：
 
-右边的栏在页面滚动时保持可见。**Waiting on you** 列出需要你提供的内容。**Queued** 是 AIR 接下来要做的事。
+| 标签页 | 内容 |
+| --- | --- |
+| **Case** | **To do** 和案情，与右栏相同。这里不能打开 Thread |
+| **Timeline** | 攻击时间线，标签上的数字是未撤回的事件数 |
+| **Entities** | 实体，标签上的数字是实体数 |
 
-点击一条可以展开，看到它对应的问题和涉及的实体。文件路径、账号和资源带有所在主机时显示为 `主机名:值`，两台主机上的同名路径是两个实体。主机可以是 Project 的客户端，也可以是没有接入 SIREN 的主机，例如只从云日志看到的实例，这时按实例 ID、IP 或主机名记录。主机有实例 ID 时按实例 ID 识别，接入 SIREN 前后是同一个实体。证据显示为原文摘录，点击 **Open file** 在 [Artifacts](/artifacts) 中打开完整文件。
+登记过报告时，标签页上方显示报告是否落后，见 [交报告前：看报告是否落后](#交报告前看报告是否落后)。
 
-写报告前先看是否还有 Blocked、Open 或 Gap，再决定继续排查，还是在报告中说明缺口。
+### 攻击时间线
 
-## 排查中：看攻击时间线
-
-这部分在 **Timeline** 标签页，记录这次事件本身发生了什么，包括攻击者动作、客户侧发现和处置。AIR 的排查动作不进时间线。
+**Timeline** 标签页记录这次事件本身发生了什么，包括攻击者动作、客户侧发现和处置。AIR 的排查动作不进时间线。
 
 | 标记 | 含义 |
 | --- | --- |
@@ -56,21 +67,29 @@ SIREN 会检查 AIR 的写入：没有证据或回答的排查项不能标为 Co
 | 实心点 | 已确认 |
 | 空心点加 **Inferred** | 推断，只有文件时间或由其他事件推出 |
 
-**Time** 视图按时间排列，相隔一天以上时显示间隔。**Tactic** 视图按 ATT&CK 战术分组，一个行为涉及多个战术时会出现在每一组，发现和处置不显示。
+**Time** 视图按时间排列，相隔一天以上时显示间隔。**Tactic** 视图按 ATT&CK 战术分组，一个行为涉及多个战术时会出现在每一组，没有标注战术的攻击者动作归入 **No tactic**，发现和处置不显示。
 
-时间按浏览器时区显示，只精确到来源给出的程度。只知道边界时显示 `Not before` 或 `Not after`。点击事件可以看到来源原文时间、时间依据、时钟说明和证据摘录；点击其中的排查项编号，跳到 Progress 并展开该项。
+时间按浏览器时区显示，只精确到来源给出的程度。只知道边界时显示 `Not before` 或 `Not after`。点击事件可以看到来源原文时间、时间依据、时钟说明、ATT&CK 技术、涉及的实体和证据摘录。证据显示为原文摘录，点击 **Open file** 在 [Artifacts](/artifacts) 中打开完整文件。
 
 被推翻、重复或误写的事件不会删除，AIR 把它们标为撤回。点击 **Show N withdrawn** 可以查看。
 
+### 实体
+
+**Entities** 标签页按类型分组列出实体：**Hosts**、**IP addresses**、**Domains**、**Files**、**Accounts** 和 **Resources**。每行右侧显示提到它的事件数，事件多的排在前面。没有事件提到的实体也会列出，例如只记为受影响的主机。
+
+文件路径、账号和资源带有所在主机时显示为 `主机名:值`，两台主机上的同名路径是两个实体。主机可以是 Project 的客户端，也可以是没有接入 SIREN 的主机，例如只从云日志看到的实例，这时按实例 ID、IP 或主机名记录。主机有实例 ID 时按实例 ID 识别，接入 SIREN 前后是同一个实体。
+
 ## 交报告前：看报告是否落后
 
-AIR 写完报告后会登记它，同时登记报告覆盖的排查项。报告显示在标签页上方。之后如果它覆盖的排查项的证据、结论或回答有变化，或关联这些排查项的时间线事件有变化，报告会变成橙色提示。没有登记排查项的报告覆盖整个看板：
+写报告前先看 **To do** 是否还有没办的事，再决定继续排查，还是在报告中说明缺口。
+
+AIR 写完报告后会登记它。报告显示在整页的标签页上方。一份报告覆盖整个看板，之后案情或时间线事件有变化时，报告变成橙色提示：
 
 | 状态 | 含义 |
 | --- | --- |
-| Up to date | 报告写完后证据、结论和事件没有变化 |
-| Evidence changed | 有变化，右侧显示 **N items to review**，点击后按 Progress 和 Timeline 列出变化的编号和内容摘要 |
+| Up to date | 报告写完后案情和事件没有变化 |
+| Evidence changed | 有变化，右侧显示 **N items to review**，点击后列出变化的内容：案情显示为 **Case**，事件显示它的描述 |
 
-点击编号可以跳到对应内容并展开。看到 Evidence changed 时，让 AIR 按这些内容修订报告。修订后重新登记，状态回到 Up to date。点击报告文件名可以打开报告，鼠标悬停显示完整路径。
+点击其中一项可以跳到对应的标签页，事件会展开。看到 Evidence changed 时，让 AIR 按这些内容修订报告。修订后重新登记，状态回到 Up to date。点击报告文件名可以打开报告，鼠标悬停显示完整路径。
 
-一个看板里有几起事件、各有报告时，每份报告只和自己覆盖的排查项比对，另一起事件的变化不会让它显示 Evidence changed。较新的报告覆盖了某份旧报告的全部排查项时，旧报告列在 **Earlier reports** 一行，点击可以打开，不再提示复核。
+登记过几份报告时，只有依据的版本最新的一份和看板比对，其余列在 **Earlier reports** 一行，点击可以打开。

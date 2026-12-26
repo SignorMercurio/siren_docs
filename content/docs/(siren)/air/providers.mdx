@@ -2,7 +2,7 @@
 title: Provider 差异
 description: Claude Code 和 Pi 在 AIR GUI 中的审批、提问、命令、模型、额度和图片支持差异
 icon: Boxes
-verifiedAgainst: v3.0.1
+verifiedAgainst: v3.1.0
 sources:
   - internal/server/air/provider.go
   - internal/server/air/gui_provider.go
@@ -15,7 +15,6 @@ sources:
   - internal/server/air/gui_pi_models.go
   - internal/server/air/settings.go
   - internal/server/air/project_models.go
-  - internal/server/webui/frontend/src/features/air/AIRModelPicker.tsx
   - internal/server/webui/frontend/src/features/air/AIRStatusline.tsx
 ---
 
@@ -29,7 +28,6 @@ sources:
 | 审批选项 | **Allow once**、**Allow for session**、**Decline** | — |
 | 提问卡 | 有 | 有（由 Pi 扩展发起） |
 | 运行中调整方向 | 中断当前轮次后作为新消息发送 | 追加到当前轮次 |
-| `/model` | 模型 + 推理强度 | 模型 + 思考等级 |
 | 提示建议 | 有，由 Claude Code 的 `promptSuggestionEnabled` 设置决定 | 无 |
 
 ## 审批
@@ -49,14 +47,11 @@ Claude Code 收到运行中的消息时，SIREN 先中断当前轮次再发送�
 
 Coordinator 和新 Thread 使用的模型在 **Project settings** 中指定，没有指定时用 **Global settings** 中的 AIR 默认值，再没有时用 SIREN 的内置默认值，见 [选择模型](/air/sessions#选择模型)。
 
-空闲时输入 `/model` 可以为当前这一个对话临时切换，不写入 Provider 配置，也不改 Project settings。主对话和 Thread 的状态条不显示模型名称；报告会话的状态条显示，点击也能切换。
-
-- **Claude Code**：读取模型菜单失败时会话照常可用，只是没有模型选择器。
-- **Pi**：列出服务器上 Pi 已配置的模型；只有当前模型列出可选思考等级，切换模型后先沿用 Pi 自动调整的等级。
+对话中不能切换模型，没有 `/model` 命令。主对话、Thread 和报告会话的状态条都不显示模型名称，要查看当前模型，输入 `/status`。
 
 ## GUI 命令
 
-除 `/status`（见 [GUI 时间线](/air/gui#斜杠命令)）和 `/model` 外：
+除 `/status`（见 [GUI 时间线](/air/gui#斜杠命令)）外：
 
 | Provider | 命令 | 可用时机 |
 | --- | --- | --- |

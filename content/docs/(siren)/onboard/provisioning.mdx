@@ -2,7 +2,7 @@
 title: 一键部署
 description: 通过 WebUI Provisioning 向阿里云 ECS 批量安装并接入 SIREN 客户端
 icon: CloudUpload
-verifiedAgainst: v3.0.1
+verifiedAgainst: v3.1.0
 sources:
   - internal/server/webui/frontend/src/features/clients/Provisioning.tsx
   - internal/server/webui/frontend/src/features/clients/ConnectCommand.tsx
@@ -68,7 +68,7 @@ i-demo0004,203.0.113.11,db-1
 
 ## 部署流程
 
-未手动指定出口 IP 时，SIREN 在目标主机安装客户端并探测一次出站连接，等云防火墙日志关联出该连接的公网出口 IP（日志迟迟不到会超时失败），为该 IP 的 `/32` 放行服务端回连端口，再等待客户端上线（最长 30 秒）。
+未手动指定出口 IP 时，SIREN 在目标主机安装客户端并探测一次出站连接，等云防火墙日志关联出该连接的公网出口 IP（日志迟迟不到会超时失败），为该 IP 的 `/32` 放行服务端回连端口，再等待客户端上线（最长 30 秒）。安装命令返回时客户端已经连上服务端的，SIREN 不再探测和放行，直接把它认作这个目标。
 
 客户端实际连上才算成功，面板显示 `connected`。安装成功但未按时连上则以超时失败结束，并提示可能需要配置出站。
 

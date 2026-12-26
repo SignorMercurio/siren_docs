@@ -2,7 +2,7 @@
 title: Agentic 应急响应
 description: 在 Project 的主对话中让 Claude Code 或 Pi 通过 SIREN 排查在线主机和云账号
 icon: Brain
-verifiedAgainst: v3.0.1
+verifiedAgainst: v3.1.0
 sources:
   - internal/server/air/runtime.go
   - internal/server/air/coordinator.go
@@ -40,7 +40,7 @@ AIR 是交互式对话，不是无人值守的自动处置：操作员需要盯�
 ## 工作方式
 
 - **一个 Project 一个主对话**：进入 Project 后，**Agentic IR** 页面中间就是主对话，Project 里的所有人看到的是同一份。Global 中没有对话。
-- **Coordinator 分工，Thread 调查**：和你对话的是 Coordinator。它把案情拆成 [Case Board](/air/case-board) 上的排查项，每项开一个 Thread 去查主机或云账号。Thread 查完向 Coordinator 回报，Coordinator 核对证据后把结论告诉你，见 [Coordinator 与 Thread](/air/sessions#coordinator-与-thread)。
+- **Coordinator 分工，Thread 调查**：和你对话的是 Coordinator。它把调查拆成几项任务，开 Thread 去查主机或云账号。Thread 查完向 Coordinator 回报，Coordinator 核对证据后把结论告诉你，并把案情写到 [Case Board](/air/case-board)，见 [Coordinator 与 Thread](/air/sessions#coordinator-与-thread)。
 - **Provider 跑在服务端**：SIREN 以 `siren_server` 进程的系统用户启动对应 CLI。刷新或离开页面不会中断对话。
 - **范围是 Project**：每个会话都注入名为 `siren` 的 MCP Server，只能访问本 Project 的客户端，工作目录是 Project 目录。
 - **界面**：按轮次组织的结构化时间线，见 [GUI 时间线](/air/gui)。
@@ -60,7 +60,7 @@ AIR 是交互式对话，不是无人值守的自动处置：操作员需要盯�
 
 ### 进入 Project
 
-在 Global 的 **Projects** 页点击 Project 名称，或从侧栏顶部的 Project 菜单进入。WebUI 打开 **Agentic IR** 页面：中间是主对话，右栏默认打开 **Threads** 和 **Case Board**。
+在 Global 的 **Projects** 页点击 Project 名称，或从侧栏顶部的 Project 菜单进入。WebUI 打开 **Agentic IR** 页面：中间是主对话，右栏默认打开 **Threads**、**Case Board** 和 **Artifacts**。
 
 </Step>
 <Step>
@@ -80,7 +80,7 @@ Coordinator 在你发出第一条消息时启动。
 
 ### 看 Thread 和 Case Board
 
-Coordinator 把案情拆成排查项，并为每项开一个 Thread。右栏 **Threads** 按 **Needs you**、**Working**、**Idle** 和 **Resolved** 分组列出它们，点击一行查看这个 Thread 的完整对话，也可以直接对它说话。**Case Board** 显示当前结论、排查进度和攻击时间线。
+Coordinator 把调查拆成几项任务，交给 Thread 去查。右栏 **Threads** 按 **Needs you**、**Working**、**Idle** 和 **Resolved** 分组列出它们，点击一行查看这个 Thread 的完整对话，也可以直接对它说话。**Case Board** 显示要你办的事和 Coordinator 写的案情，攻击时间线和实体在它的整页中。
 
 ![Project 的 Agentic IR 页面：中间是主对话，右栏 Threads 标签按 Needs you、Working、Resolved 分组，等待处理的 Thread 下面直接显示它的提问](../../../img/air-workspace.png)
 
@@ -96,7 +96,7 @@ Coordinator 把案情拆成排查项，并为每项开一个 Thread。右栏 **T
 
 ### 生成报告并在 Dossier 中编辑
 
-在主对话中要求写报告时，Coordinator 调用 [`start_report`](/reference/mcp#start_report) 新开一个报告会话，只凭 findings 文件写正式报告。右栏自动出现 **Report session** 标签，写好的报告在右栏的 **Reports** 中，见 [报告](/air/sessions#报告)。
+在主对话中要求写报告时，Coordinator 调用 [`start_report`](/reference/mcp#start_report) 新开一个报告会话，只凭 findings 文件写正式报告。右栏自动出现 **Report session** 标签，写好的报告在右栏的 **Reports** 中。findings 已是最新时，**Quick prompts** 中的“写正式报告”直接新开报告会话，见 [报告](/air/sessions#报告)。
 
 写入报告前，请逐条核对 Agent 引用的证据，见 [证据与报告](/air/evidence)。
 
@@ -113,8 +113,8 @@ Agent 通过 SIREN MCP 操作客户端，参数和限制见 [MCP 集成](/refere
 | `run` | 在一台客户端上执行命令 |
 | `run_batch` | 在多台客户端上并发执行同一命令并按主机汇总；Coordinator 没有 |
 | `save_evidence` | 把 `run` / `run_batch` 的原始输出原样保存到 `evidence/` 目录，供脚注引用 |
-| `case_read`、`case_update` | 维护 [Case Board](/air/case-board) 上的排查清单和攻击时间线 |
-| `open_thread`、`message_thread` | 仅 Coordinator：在一个排查项上开 Thread，给 Thread 发后续要求 |
+| `case_read`、`case_update` | 读写 [Case Board](/air/case-board) 上的案情、要人办的事、攻击时间线和实体 |
+| `open_thread`、`message_thread` | 仅 Coordinator：开 Thread，给 Thread 发后续要求 |
 | `notify_coordinator` | 仅 Thread：在回合中把一件事立即告诉 Coordinator |
 | `start_report` | 仅 Coordinator：新开报告会话写正式报告 |
 | `recon` | 在客户端上触发一次 [Recon](/recon)，结果保存到 Artifacts；Coordinator 没有 |
@@ -150,7 +150,7 @@ Project 配置了 [云访问](/consoles) 时，Agent 还可以用 `aliyun` 查�
     证据脚注、来源卡片、报告位置和核对方法
   </Card>
   <Card title="Case Board" href="/air/case-board" icon={<ListChecks />}>
-    当前结论、等你处理的事项、排查进度和攻击时间线
+    案情、要你办的事、攻击时间线和实体
   </Card>
   <Card title="示例报告" href="/air/example" icon={<FileText />}>
     一份 Agentic 应急响应生成的报告

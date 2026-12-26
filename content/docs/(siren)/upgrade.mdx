@@ -2,7 +2,7 @@
 title: 升级与数据
 description: 升级服务端和客户端、支持的平台、升级后要核对的配置，以及服务端数据的备份与迁移
 icon: CircleFadingArrowUp
-verifiedAgainst: v3.0.1
+verifiedAgainst: v3.1.0
 sources:
   - internal/server/air/settings.go
   - internal/server/air/threads.go
@@ -129,6 +129,15 @@ Global settings 中服务端的 **Version** 应与 Clients 页每台客户端的
 以下状态只在服务端内存中，重启后清空：Logs 页面的服务器日志、签发的 MCP 会话凭证、运行中的 Agentic IR 会话、近期部署与清理记录。WebUI 登录会话保存在账号库中，重启后无需重新登录。
 
 客户端会自动重连并恢复原 Client ID、Note 和 Project 归属，但连续 10 次重连失败（约 5 分钟）后退出，见 [重连行为](/onboard/manual#重连行为)，所以停机时间要尽量短。运行中的 AIR 会话在关闭时结束。服务端启动约 1 分钟后，自动接上被重启打断的排查；关闭时空闲的 Coordinator 和已完成的 Project 不启动，见 [服务端重启](/air/sessions#服务端重启)。
+
+### 升级到 v3.1.0
+
+v3.1.0 把 Case Board 的排查清单换成案情和要办的事，见 [Case Board](/air/case-board)。升级时注意：
+
+- **旧看板要先转换**：升级前写的看板带排查清单，要转换成新格式才能用。升级时先停止服务端并 [备份](#备份)，转换 `data/case/` 中的看板，再启动新版本。没有转换的看板，v3.1.0 的服务端拒绝读写：这个 Project 的 Case Board 打不开，AIR 的 `case_read` 和 `case_update` 报 `case board of <Project ID> still has checklist items: convert it before SIREN reads it`。文件不会被改动，转换后恢复正常。
+- **调用 MCP 的外部程序**：`case_update` 不再接受 `summary` 和 `items`，改用 `note`、`requests` 和顶层的 `entities`；`open_thread` 改为传 `title` 和 `message`，见 [`case_update`](/reference/mcp#case_update)。
+- **对话中的模型切换**：`/model` 和状态条上的模型选择器已删除。模型在 **Project settings** 中选，见 [选择模型](/air/sessions#选择模型)。
+- **History**：不再有 **Continue** 按钮。打开旧会话直接发消息，就把它作为 Thread 接着查，见 [继续以前的会话](/air/sessions#继续以前的会话)。
 
 ### 升级到 v3.0.0
 

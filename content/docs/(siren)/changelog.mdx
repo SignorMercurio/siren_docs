@@ -11,6 +11,39 @@ export const DateTag = ({ children }) => (
   </span>
 );
 
+## v3.1.0 <DateTag>2026-12-26</DateTag>
+
+### Breaking Change
+
+- Case Board 去掉排查清单，改为案情、要办的事、攻击时间线和实体，升级前的看板要先转换才能打开，见 [升级到 v3.1.0](/upgrade#升级到-v310)
+- `case_update` 删除 `summary` 和 `items`，改用 `note`、`requests` 和顶层的 `entities`，报告一律覆盖整个看板，见 [`case_update`](/reference/mcp#case_update)
+- `open_thread` 改为传 `title` 和 `message`，Thread 不再分 Entry、Host、Cloud 角色，也不再绑定排查项，见 [`open_thread`](/reference/mcp#open_thread)
+- 对话中删除了 `/model` 和模型选择器，模型只在 **Project settings** 中选，见 [选择模型](/air/sessions#选择模型)
+- History 删除了 Provider 筛选、用量列和 **Continue** 按钮，见 [History](/air/sessions#history)
+
+### New Features
+
+- 在 History 中打开旧会话直接发消息，SIREN 就开一个 Thread 接着查，不用再经过主对话，见 [继续以前的会话](/air/sessions#继续以前的会话)
+- findings 已是最新时，常用请求“写正式报告”直接新开报告会话，见 [报告](/air/sessions#报告)
+- 点击 Case Board 上要办的事，直接打开等这件事的 Thread，见 [在右栏看](/air/case-board#在右栏看)
+- 右栏加宽后 **Artifacts** 面板左右并排显示文件树和预览，并成为默认标签，见 [右栏](/air/sessions#右栏)
+- 在线主机超过 8 台时，右栏的 **Shells** 和 **Host Files** 可以搜索主机，见 [右栏](/air/sessions#右栏)
+
+### Improvement
+
+- 取消了 Coordinator 转告 3 条、Thread 每回合通知 2 条的上限，消息长度上限从 2,000 提高到 20,000 个字符，见 [MCP](/reference/limits#mcp)
+- 你在 Thread 中发起的回合正常结束时不再唤醒 Coordinator，见 [Threads](/air/sessions#threads)
+- **Threads** 列表按标题显示 Thread，并在标题下显示它最近写到 Case Board 的内容，见 [Threads](/air/sessions#threads)
+- 完成 Project 时提示 Case Board 上还没关闭的要办的事，见 [完成 Project](/projects#完成-project)
+- `run` 和 `run_batch` 的 `command` 参数写明各平台用什么 shell 执行，见 [`run`](/reference/mcp#run)
+
+### Bug Fixes
+
+- 修复 Linux 主机流量大时，一键部署的出站探测误报失败的问题，见 [部署流程](/onboard/provisioning#部署流程)
+- 修复有多个出口 IP 的 NAT 后面的主机，部署后被转成手工确认的问题，见 [部署流程](/onboard/provisioning#部署流程)
+- 修复升级前一直开着的页面在 Coordinator 旁边另起一个会话的问题
+- 修复分隔行列数与表头不一致的 Markdown 表格不渲染的问题
+
 ## v3.0.0 <DateTag>2026-12-26</DateTag>
 
 ### Breaking Change
@@ -153,7 +186,7 @@ export const DateTag = ({ children }) => (
 
 ### Bug Fixes
 
-- Case Board 的 **Hosts with no items** 不再把已有排查项的主机也列进去，见 [排查中：看进度](/air/case-board#排查中看进度)
+- Case Board 的 **Hosts with no items** 不再把已有排查项的主机也列进去，见 [Case Board](/air/case-board)
 
 ## v2.60.0 <DateTag>2026-12-09</DateTag>
 

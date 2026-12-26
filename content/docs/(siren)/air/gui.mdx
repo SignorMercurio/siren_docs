@@ -2,12 +2,11 @@
 title: GUI 时间线
 description: 在结构化时间线中跟踪 Agent 的操作、回答审批与提问、检索和导出会话
 icon: MessageSquareText
-verifiedAgainst: v3.0.1
+verifiedAgainst: v3.1.0
 sources:
   - internal/server/webui/frontend/src/features/air/AIRGUIChatPanel.tsx
   - internal/server/webui/frontend/src/features/air/AIRThreadSource.tsx
   - internal/server/webui/frontend/src/features/air/threadMessages.ts
-  - internal/server/webui/frontend/src/features/air/AIRModelPicker.tsx
   - internal/server/webui/frontend/src/features/air/AIRTranscript.tsx
   - internal/server/webui/frontend/src/features/air/AIRTranscriptElements.tsx
   - internal/server/webui/frontend/src/features/air/AIRRequests.tsx
@@ -50,7 +49,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 
 | 标记 | 含义 |
 | --- | --- |
-| **Thread messages** | 一个或几个 Thread 的回合结束后，SIREN 发给 Coordinator 的回复。卡片按 Thread 列出排查项、结束方式和回复，回复被截断时点击 **Full text** 查看全文 |
+| **Thread messages** | 一个或几个 Thread 的回合结束后，SIREN 发给 Coordinator 的回复。卡片按 Thread 列出标题、轮次和结束方式，点击一行打开这个 Thread，点击 **Full text** 查看 SIREN 发给 Coordinator 的全文 |
 | **Mid-turn notice** | Thread 在回合中发给 Coordinator 的通知 |
 
 Thread 的对话中，Coordinator 发来的消息标为 **Coordinator**；在 Thread 回合中插入的标为 **Inserted mid-turn**。
@@ -65,7 +64,7 @@ Provider 给出提示建议时（见 [Provider 差异](/air/providers#对比总�
 - **运行中**：内容作为方向调整交给当前轮次，带 **Steered** 标签。各 Provider 的处理方式见 [Provider 差异](/air/providers#运行中调整方向)。要等这一轮结束后再发送，改用 [排队](#排队消息)。
 - **停止当前轮次**：点击输入框右侧的停止按钮，只停止这一轮，会话保持连接。Claude 中等待处理的审批与提问随之取消，记录为 `Cancelled`。会话何时结束见 [停止与结束](/air/sessions#停止与结束)。
 
-输入框中的 **Quick prompts** 按钮列出常用请求。选中一项，它的文字追加到输入框末尾，不直接发送。列表在 [Settings](/webui#settings) 中维护，没有常用请求时不显示这个按钮。
+输入框中的 **Quick prompts** 按钮列出常用请求。选中一项，它的文字追加到输入框末尾，不直接发送；内置的“写正式报告”在 findings 已是最新时直接新开报告会话，见 [报告](/air/sessions#报告)。列表在 [Settings](/webui#settings) 中维护，没有常用请求时不显示这个按钮。
 
 输入框为空时按 ↑ 取回上一条发送过的请求，继续按 ↑ 或 ↓ 在历史请求之间切换，修改后再发送。
 
@@ -115,7 +114,7 @@ Provider 需要操作员决定时，Agent 暂停并在时间线中插入卡片�
 
 状态条右侧一直有检索和导出 Markdown 按钮。模型不在状态条中显示，见 [选择模型](/air/sessions#选择模型)；要查看当前模型、上下文占用和额度，输入 `/status`。
 
-报告会话和只读历史的状态条显示全部项：**Model**、**Context N% used**、额度窗口，以及额度数据超过 10 分钟未更新时的 **Stale**。各 Provider 能显示哪些项见 [Provider 差异](/air/providers#额度与上下文)。
+只读历史的状态条显示全部项：**Model**、**Context N% used**、额度窗口，以及额度数据超过 10 分钟未更新时的 **Stale**。各 Provider 能显示哪些项见 [Provider 差异](/air/providers#额度与上下文)。
 
 ## 斜杠命令
 

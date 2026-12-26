@@ -2,7 +2,7 @@
 title: Project 范围
 description: 按事件隔离客户端、AIR 会话和证据目录
 icon: FolderKanban
-verifiedAgainst: v3.0.1
+verifiedAgainst: v3.1.0
 sources:
   - internal/server/core/projects.go
   - internal/server/core/project_names.go
@@ -108,7 +108,7 @@ Projects 页是一个按状态分组的列表，每组标题带 Project 数量�
 | 列 | 内容 |
 | --- | --- |
 | **Project** | 名称，点击即进入该 Project 的主对话。挂了钉钉群的 Project 名称后带 **RAVEN** 标记 |
-| **Needs you** | 等你处理的数量：审批、提问和 Thread 查到一半受阻的排查项，见 [回答审批和提问](/air/sessions#回答审批和提问)。**Done** 分组中是回收需要你处理的数量，点击打开回收记录 |
+| **Needs you** | 等你处理的数量：审批、提问和 Thread 写在 Case Board 上要你办的事，见 [回答审批和提问](/air/sessions#回答审批和提问)。**Done** 分组中是回收需要你处理的数量，点击打开回收记录 |
 | **Threads running** | 正在跑回合的 Thread 数量 |
 | **Hosts online** | 在线客户端数量 |
 | **Owner** | 负责人，点击修改（未设置时显示 **No owner**），最多 64 个字符，可从账号显示名称中选择；清空即取消负责人。负责人是自由文本，不关联 WebUI 账号，账号改名后不会跟着变 |
@@ -142,7 +142,7 @@ Projects 页是一个按状态分组的列表，每组标题带 Project 数量�
 | Project key | 作废，旧的手动安装命令不能再把主机带进这个 Project |
 | Case Board、文件、报告和对话记录 | 保留，可以照常查看 |
 
-对话框还提示未结的排查项数量，以及这个 Project 是否还没有报告。
+对话框还提示 Case Board 上还没关闭的要办的事的数量，以及这个 Project 是否还没有报告。
 
 <Callout title="回收不能撤销" type="warn">
   卸载客户端、删除 AccessKey 和控制台浏览器配置都不能撤销。把状态改回其他值可以重新打开 Project：它得到一个新的 Project key，还没卸载的客户端回到这个 Project，已经卸载的主机要重新部署，删掉的云访问要重新添加。客户还可能要求继续排查时，先用 **Wrapping up** 或 **On hold**，这两个状态不回收任何内容。
@@ -221,7 +221,7 @@ Projects 页是一个按状态分组的列表，每组标题带 Project 数量�
 | Clients | 只列本 Project 的客户端，不能改归属；**Unassigned clients** 列出未归属的在线客户端，可加入本 Project；**Recent activity** 只显示本 Project 的记录 |
 | Shells | 只能对本 Project 的客户端开 Shell；有打开的 Shell 时，切换范围前先确认，确认后这些 Shell 关闭 |
 | Agentic IR | 只在 Project 中有，Global 侧栏没有这一页。中间是本 Project 的主对话，右栏是 Threads、Case Board、文件和报告，见 [主对话与 Thread](/air/sessions)。会话的工作目录是 Project 目录，MCP 端点是 `/mcp/project/<id>`。切换到其他 Project 不影响这里的 Coordinator 和 Thread，它们继续运行。链接带 `?project=<id>`，打开时自动切换到该 Project |
-| Case Board | 在 Agentic IR 页面的右栏，显示本 Project 的排查进度；Global 中没有看板 |
+| Case Board | 在 Agentic IR 页面的右栏，显示本 Project 的案情和要你办的事；Global 中没有看板 |
 | Host Files | 只能选本 Project 的客户端 |
 | Artifacts | 在 Agentic IR 页面的右栏打开，可以在整页中查看；根目录是 Project 目录，链接形如 `#/artifacts/<路径>?project=<id>`，打开时自动切换到该 Project。Global 侧栏的 Artifacts 以服务端工作目录为根 |
 | Reports | 在 Agentic IR 页面的右栏打开，只扫描 Project 目录；Global 侧栏的 Reports 汇总服务端工作目录和所有 Project |

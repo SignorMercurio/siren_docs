@@ -2,7 +2,7 @@
 title: 核心概念
 description: SIREN 的几个基本名词，以及它们在 WebUI 中的对应关系
 icon: Lightbulb
-verifiedAgainst: v3.0.1
+verifiedAgainst: v3.1.0
 sources:
   - internal/client/identity.go
   - internal/server/core/client_ids.go
@@ -77,13 +77,13 @@ import conceptsLight from "../../img/concepts-light.webp";
 
 **Agentic IR**（AIR）是在服务端运行的 AI 代理，Provider 可选 Claude 或 Pi。每个 Project 有一个主对话，Global 中没有对话：
 
-- **Coordinator**：主对话中和你对话的代理。它把案情拆成 [Case Board](/air/case-board) 上的排查项，跟进和汇总，不亲自批量取证。
-- **Thread**：Coordinator 为一个排查项开的独立对话，负责入口（Entry）、主机侧（Host）或云侧（Cloud）取证，查完向 Coordinator 回报。你可以查看每个 Thread，也可以直接对它说话。
-- **报告会话**：你要求出报告时，Coordinator 另开的会话，只凭 findings 文件写正式报告。
+- **Coordinator**：主对话中和你对话的代理。它把调查拆成任务交给 Thread，跟进和汇总，不亲自批量取证。
+- **Thread**：Coordinator 为一项任务开的独立对话，在主机和云上取证，把查到的内容写到 [Case Board](/air/case-board)，查完向 Coordinator 回报。你可以查看每个 Thread，也可以直接对它说话。
+- **报告会话**：你要求出报告时另开的会话，只凭 findings 文件写正式报告。
 
 代理通过 SIREN MCP 操作客户端，需要审批或提问时停下等操作员回应。界面是按轮次组织的结构化时间线，见 [GUI 时间线](/air/gui)。
 
-会话托管在服务端，刷新浏览器或切换页面不会中断。升级前的会话在 Project 的 **History** 中，可以作为 Thread 接着查。详见 [Agentic IR](/air)。
+会话托管在服务端，刷新浏览器或切换页面不会中断。以前的会话在 Project 的 **History** 中，打开后直接发消息，就作为一个 Thread 接着查。详见 [Agentic IR](/air)。
 
 ## Recon
 
