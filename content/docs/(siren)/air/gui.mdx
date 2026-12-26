@@ -1,8 +1,8 @@
 ---
 title: GUI 时间线
-description: 在结构化时间线中跟踪 Agent 的操作、回答审批与提问、检索和导出会话
+description: 在结构化时间线中跟踪 Agent 的操作、回答审批与提问、检索会话
 icon: MessageSquareText
-verifiedAgainst: v3.1.0
+verifiedAgainst: v3.2.0
 sources:
   - internal/server/webui/frontend/src/features/air/AIRGUIChatPanel.tsx
   - internal/server/webui/frontend/src/features/air/AIRThreadSource.tsx
@@ -20,7 +20,6 @@ sources:
   - internal/server/webui/frontend/src/lib/imagePaste.ts
   - internal/server/webui/frontend/src/features/air/AIRToolResults.tsx
   - internal/server/webui/frontend/src/features/air/toolResults.ts
-  - internal/server/webui/frontend/src/features/air/transcriptExport.ts
   - internal/server/air/gui_runtime.go
   - internal/server/air/gui_queue.go
   - internal/server/webui/frontend/src/features/air/composerText.ts
@@ -31,7 +30,7 @@ sources:
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-主对话、Thread 的对话、报告会话和只读的历史记录都用同一种时间线：SIREN 把 Provider 的事件按轮次整理成调查时间线，操作员在同一处查看回复和操作、回答审批与提问、补充指令。主对话和 Thread 的关系见 [主对话与 Thread](/air/sessions)，各 Provider 的差异见 [Provider 差异](/air/providers)。
+主对话、Thread 的对话、报告会话和只读的历史记录都用同一种时间线：SIREN 把 Provider 的事件按轮次整理成调查时间线，操作员在同一处查看回复和操作、回答审批与提问、补充指令。主对话和 Thread 的关系见 [主对话与 Thread](/air/sessions)，各 Provider 的差异见 [会话能力](/air/providers)。
 
 ## 时间线结构
 
@@ -58,10 +57,10 @@ Thread 的对话中，Coordinator 发来的消息标为 **Coordinator**；在 Th
 
 在底部输入框按 Enter 发送，Shift+Enter 换行。手机（触屏且宽度不超过 768px 或高度不超过 500px）的软键盘没有 Shift+Enter，Enter 只换行，点击输入框右侧的发送按钮发送。
 
-Provider 给出提示建议时（见 [Provider 差异](/air/providers#对比总览)），会话空闲且输入框为空时以占位文字显示建议的下一条请求，按 Tab 或 → 填入输入框，可修改后再发送。
+Provider 给出提示建议时（见 [会话能力](/air/providers#对比总览)），会话空闲且输入框为空时以占位文字显示建议的下一条请求，按 Tab 或 → 填入输入框，可修改后再发送。
 
 - **空闲时**：开启新的一轮。
-- **运行中**：内容作为方向调整交给当前轮次，带 **Steered** 标签。各 Provider 的处理方式见 [Provider 差异](/air/providers#运行中调整方向)。要等这一轮结束后再发送，改用 [排队](#排队消息)。
+- **运行中**：内容作为方向调整交给当前轮次，带 **Steered** 标签。各 Provider 的处理方式见 [会话能力](/air/providers#运行中调整方向)。要等这一轮结束后再发送，改用 [排队](#排队消息)。
 - **停止当前轮次**：点击输入框右侧的停止按钮，只停止这一轮，会话保持连接。Claude 中等待处理的审批与提问随之取消，记录为 `Cancelled`。会话何时结束见 [停止与结束](/air/sessions#停止与结束)。
 
 输入框中的 **Quick prompts** 按钮列出常用请求。选中一项，它的文字追加到输入框末尾，不直接发送；内置的“写正式报告”在 findings 已是最新时直接新开报告会话，见 [报告](/air/sessions#报告)。列表在 [Settings](/webui#settings) 中维护，没有常用请求时不显示这个按钮。
@@ -92,7 +91,7 @@ Provider 给出提示建议时（见 [Provider 差异](/air/providers#对比总�
 
 Provider 需要操作员决定时，Agent 暂停并在时间线中插入卡片，输入框上方出现提示条（**Approval required** 或 **Agent question**），点击 **Review approval** 或 **Answer question** 跳到对应卡片。
 
-**审批卡**（Approval required）显示请求摘要，以及 Provider 提供的路径、命令、写入内容和其他参数。写入内容超过 20 行时只显示前 20 行，复制按钮可得到全文。底部按钮是 Provider 提供的选项，例如 **Allow once**、**Allow for session**、**Decline**，差异见 [Provider 差异](/air/providers#审批)。
+**审批卡**（Approval required）显示请求摘要，以及 Provider 提供的路径、命令、写入内容和其他参数。写入内容超过 20 行时只显示前 20 行，复制按钮可得到全文。底部按钮是 Provider 提供的选项，例如 **Allow once**、**Allow for session**、**Decline**，差异见 [会话能力](/air/providers#审批)。
 
 **提问卡**显示问题、选项和选项说明，点击选项即作答，或点击 **Answer in your own words** 自由回答。Claude Code 的一次提问可以包含多个问题，每个问题一张卡片，全部回答后 Agent 才继续。
 
@@ -112,21 +111,21 @@ Provider 需要操作员决定时，Agent 暂停并在时间线中插入卡片�
 | **Context N% used** | 上下文占用达到 80% 时 |
 | 额度窗口 | 某个窗口的剩余额度不超过 10% 时，如 `5h 8% (2h13m)`：窗口、剩余百分比和重置倒计时 |
 
-状态条右侧一直有检索和导出 Markdown 按钮。模型不在状态条中显示，见 [选择模型](/air/sessions#选择模型)；要查看当前模型、上下文占用和额度，输入 `/status`。
+状态条右侧一直有检索按钮。模型不在状态条中显示，见 [选择模型](/air/sessions#选择模型)；要查看当前模型、上下文占用和额度，输入 `/status`。
 
-只读历史的状态条显示全部项：**Model**、**Context N% used**、额度窗口，以及额度数据超过 10 分钟未更新时的 **Stale**。各 Provider 能显示哪些项见 [Provider 差异](/air/providers#额度与上下文)。
+只读历史的状态条显示全部项：**Model**、**Context N% used**、额度窗口，以及额度数据超过 10 分钟未更新时的 **Stale**。各 Provider 能显示哪些项见 [会话能力](/air/providers#额度与上下文)。
 
 ## 斜杠命令
 
 在输入框键入 `/` 打开命令菜单。运行中，只能在空闲时执行的命令标记 `idle only`。
 
-所有 Provider 都提供 `/status`：显示连接、Provider、模型、SIREN 和 Provider 会话 ID、当前轮次、Project、上下文占用及额度。它随时可用，不发送给 Provider，也不写入 Provider 历史。Thread 中另有 `/fork`，见 [从 Thread 分出新 Thread](/air/sessions#从-thread-分出新-thread)；在主对话中输入它时提示 `/fork only works inside a Thread`。其他命令见 [Provider 差异](/air/providers#gui-命令)。
+所有 Provider 都提供 `/status`：显示连接、Provider、模型、SIREN 和 Provider 会话 ID、当前轮次、Project、上下文占用及额度。它随时可用，不发送给 Provider，也不写入 Provider 历史。Thread 中另有 `/fork`，见 [从 Thread 分出新 Thread](/air/sessions#从-thread-分出新-thread)；在主对话中输入它时提示 `/fork only works inside a Thread`。其他命令见 [会话能力](/air/providers#gui-命令)。
 
 已发出的消息不能编辑后重发。Agent 理解错了某条请求时，再发一条消息说明。
 
 ## 粘贴图片
 
-在输入框中直接粘贴截图，随下一条消息发送，数量和大小限制见 [限制](/reference/limits#air)。当前会话不接受图片时提示 "This provider session does not accept pasted images"，各 Provider 的支持见 [Provider 差异](/air/providers#图片输入)。
+在输入框中直接粘贴截图，随下一条消息发送，数量和大小限制见 [限制](/reference/limits#air)。当前会话不接受图片时提示 "This provider session does not accept pasted images"，各 Provider 的支持见 [会话能力](/air/providers#图片输入)。
 
 ## 结构化结果卡
 
@@ -148,11 +147,3 @@ Provider 需要操作员决定时，Agent 暂停并在时间线中插入卡片�
 - **Edit in Dossier**：在新标签页用 Dossier 继续编辑。Dossier 未部署或不可用时按钮置灰并显示原因，见 [部署 Dossier](/server/dossier)。
 
 报告位置和证据链接的解析规则见 [证据与报告](/air/evidence)。
-
-## 导出 Markdown
-
-点击状态条中的导出按钮，把当前时间线下载为 Markdown 文件，运行中的会话和只读历史都可导出。文件包含会话信息和每轮的请求、回复、操作记录（命令原文和输出）、审批与提问及决策记录。单个输出超过 200 行时只保留前 200 行。脚注处理见 [证据与报告](/air/evidence#导出会话)。
-
-<Callout title="导出内容以已加载的时间线为准" type="info">
-  只读历史初次打开时只加载最近 200 条事件，更早的内容需点击顶部的 **Load earlier activity** 加载后才会导出。运行中会话重新接入后，超出回放缓存的早期内容同样不会导出，见 [重新接入与回放](/air/sessions#重新接入与回放)。
-</Callout>

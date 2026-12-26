@@ -2,7 +2,7 @@
 title: 清理与结案
 description: 从受害主机移除 SIREN 客户端，并按清单收尾一次应急响应
 icon: ClipboardCheck
-verifiedAgainst: v3.1.0
+verifiedAgainst: v3.2.0
 sources:
   - internal/server/webui/frontend/src/features/clients/ClientsTable.tsx
   - internal/server/webui/frontend/src/features/clients/ClientsPage.tsx
@@ -121,7 +121,7 @@ Linux 和 macOS 客户端在退出前删除全部目标。Windows 客户端立�
 
 按顺序完成：
 
-1. **完成报告并导出材料**。在 [Reports](/reports) 中完成事件报告；需要保留 AIR 会话过程时在 GUI 中[导出 Markdown](/air/gui#导出-markdown)。还要从受害主机取回的文件用 [Host Files](/files) 下载，清理后无法再访问。
+1. **完成报告并导出材料**。在 [Reports](/reports) 中完成事件报告。还要从受害主机取回的文件用 [Host Files](/files) 下载，清理后无法再访问。
 2. **完成 Project**。在 [Projects](/projects) 页把它的状态改为 **Done**，核对对话框列出的内容后确认。SIREN 卸载这个 Project 的客户端并恢复出站规则，删除它保存的 AccessKey 和控制台浏览器配置，停止 AIR 会话；离线的主机在下次连上时卸载。这一步不能撤销，见 [完成 Project](/projects#完成-project)。只想先清理个别主机时，用 [Clean & terminate](#在-webui-中清理)。
 3. **确认回收完成**。**Done** 分组中该行的 **Needs you** 列有数量时，点击它打开回收记录，对失败的项点 **Retry**，其余按提示登录主机或云端核对。
 4. **处理 SIREN 不收回的内容**。**Allow access**（包括一键部署自动执行的那一步）添加的入方向放行不会撤销，不再需要时到云端手动移除。请客户在 RAM 中禁用或删除本次用过的 AccessKey：SIREN 只删除自己保存的那份，它在客户账号中仍然有效。

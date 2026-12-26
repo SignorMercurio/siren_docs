@@ -2,7 +2,7 @@
 title: Clients 页
 description: 查看在线客户端，编辑 Note，分配 Project，并从客户端行发起各种操作
 icon: Users
-verifiedAgainst: v3.1.0
+verifiedAgainst: v3.2.0
 sources:
   - internal/server/webui/frontend/src/features/clients/ClientsPage.tsx
   - internal/server/webui/frontend/src/features/clients/ClientsTable.tsx
@@ -50,7 +50,7 @@ Clients 页（`#/clients`）列出当前范围内的在线客户端，Shell、�
 
 点击 **Note** 单元格输入备注（最多 256 个字符），按 Enter 或失焦保存，Esc 放弃；清空后保存即删除。保存失败提示 "Couldn't save note. Press Enter to retry."。
 
-Note 按客户端稳定身份保存，重连或服务端重启后仍在。客户端选择器、Shell 标签名和 MCP `ls` 输出（AIR 也能看到）都会显示它。
+Note 按客户端稳定身份保存，重连或服务端重启后仍在。客户端选择器和 MCP `ls` 输出（AIR 也能看到）都会显示它；客户端没有主机名时，Shell 标签也用它命名。
 
 ## 行内操作
 

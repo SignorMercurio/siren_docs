@@ -1,8 +1,8 @@
 ---
 title: Agentic 应急响应
-description: 在 Project 的主对话中让 Claude Code 或 Pi 通过 SIREN 排查在线主机和云账号
+description: 在 Project 的主对话中让 Claude Code 通过 SIREN 排查在线主机和云账号
 icon: Brain
-verifiedAgainst: v3.1.0
+verifiedAgainst: v3.2.0
 sources:
   - internal/server/air/runtime.go
   - internal/server/air/coordinator.go
@@ -33,7 +33,7 @@ import { Card, Cards } from "fumadocs-ui/components/card";
 import { Step, Steps } from "fumadocs-ui/components/steps";
 import { FileSearch, FileText, ListChecks, PanelsTopLeft, Scale, Workflow } from 'lucide-react';
 
-Agentic 应急响应（Agentic IR，简称 AIR）让 Claude Code 或 Pi 通过 SIREN MCP 在在线客户端上执行排查命令、触发 Recon、查询客户云账号，并协助整理 Markdown 报告。
+Agentic 应急响应（Agentic IR，简称 AIR）让 Claude Code 通过 SIREN MCP 在在线客户端上执行排查命令、触发 Recon、查询客户云账号，并协助整理 Markdown 报告。
 
 AIR 是交互式对话，不是无人值守的自动处置：操作员需要盯着执行过程、回答审批和提问、随时补充方向或停止当前回合，并在写入报告前核对结论。
 
@@ -141,7 +141,7 @@ Project 配置了 [云访问](/consoles) 时，Agent 还可以用 `aliyun` 查�
     开始排查、Coordinator 与 Thread、回答审批和提问、选择模型和 History
   </Card>
   <Card title="GUI 时间线" href="/air/gui" icon={<PanelsTopLeft />}>
-    时间线、审批与提问、检索、状态条和导出
+    时间线、审批与提问、检索和状态条
   </Card>
   <Card title="Provider 差异" href="/air/providers" icon={<Scale />}>
     各 Provider 的审批、命令、模型和额度对照

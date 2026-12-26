@@ -2,7 +2,7 @@
 title: Project 范围
 description: 按事件隔离客户端、AIR 会话和证据目录
 icon: FolderKanban
-verifiedAgainst: v3.1.0
+verifiedAgainst: v3.2.0
 sources:
   - internal/server/core/projects.go
   - internal/server/core/project_names.go
@@ -59,7 +59,7 @@ Projects 页（`#/projects`）在 Global 侧栏的 **Work** 分组。在 Project
 
 填写 **Project name**（必填，最多 128 个字符）。**Folder name (optional)** 可留空，由服务端按名称生成；**Owner (optional)** 填负责人，默认是你的显示名称，下拉列出所有账号的显示名称，也可以填其他名字，最多 64 个字符，之后也能在列表中改。
 
-填写 **Billing UID**（必填）：客户下单所用阿里云账号的 UID，只能是数字，最多 32 位。该 Project 中的 Pi 会话按这个 UID 计费，见 [客户 UID](#客户-uid)。
+填写 **Billing UID**（必填）：客户下单所用阿里云账号的 UID，只能是数字，最多 32 位。该 Project 中的百炼模型会话按这个 UID 计费，见 [客户 UID](#客户-uid)。
 
 Raven 已经为这个 UID 的客户群建过 Project 时，对话框显示 `RAVEN already has a project for this customer.` 和 **Take over &lt;名称&gt;** 按钮，见 [接手 RAVEN Project](#接手-raven-project)。
 
@@ -156,14 +156,14 @@ Projects 页是一个按状态分组的列表，每组标题带 Project 数量�
 
 ### 客户 UID
 
-阿里云百炼按 Project 的客户 UID 为 Pi 会话计费，界面上叫 **Billing UID**。SIREN 在启动 Pi 会话时读取当前 Project 的客户 UID。Claude Code 会话不使用客户 UID。
+阿里云百炼按 Project 的客户 UID 为百炼模型的会话计费，界面上叫 **Billing UID**。SIREN 在启动这类会话时读取当前 Project 的客户 UID。Anthropic 模型的会话不使用客户 UID。
 
 - **修改**：在该 Project 侧栏底部的 **Project settings** 中点击 **Billing UID** 一行的 **Change**，不能清空。
 - **只用于计费**：要排查另一个账号，在主对话里写明它的 UID，不用改这里。
-- **没有客户 UID 时不能启动 Pi**：报 `project <名称> has no order UID; set it on the Projects page before starting Pi`。Raven 为钉钉群自动创建的 Project 没有客户 UID，在 **RAVEN** 分组中点击 **No billing UID** 补填后即可启动。
-- **修改只影响之后启动的会话**：运行中的 Pi 会话继续按启动时的 UID 计费。
+- **没有客户 UID 时不能启动百炼模型**：报 `the project has no order UID; set it on the Projects page before starting bailian models`。Raven 为钉钉群自动创建的 Project 没有客户 UID，在 **RAVEN** 分组中点击 **No billing UID** 补填后即可启动。
+- **修改只影响之后启动的会话**：运行中的百炼模型会话继续按启动时的 UID 计费。
 
-服务端的 Pi 配置也要支持按 Project 计费，见 [Pi](/server/air-providers#pi)。
+服务端的百炼网关配置也要支持按 Project 计费，见 [百炼模型](/server/air-providers#百炼模型)。
 
 ### RAVEN 群
 

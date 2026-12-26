@@ -2,7 +2,7 @@
 title: 核心概念
 description: SIREN 的几个基本名词，以及它们在 WebUI 中的对应关系
 icon: Lightbulb
-verifiedAgainst: v3.1.0
+verifiedAgainst: v3.2.0
 sources:
   - internal/client/identity.go
   - internal/server/core/client_ids.go
@@ -75,7 +75,7 @@ import conceptsLight from "../../img/concepts-light.webp";
 
 ## Agentic IR 会话
 
-**Agentic IR**（AIR）是在服务端运行的 AI 代理，Provider 可选 Claude 或 Pi。每个 Project 有一个主对话，Global 中没有对话：
+**Agentic IR**（AIR）是在服务端运行的 AI 代理，在 Claude Code 中运行 Anthropic 模型或百炼模型。每个 Project 有一个主对话，Global 中没有对话：
 
 - **Coordinator**：主对话中和你对话的代理。它把调查拆成任务交给 Thread，跟进和汇总，不亲自批量取证。
 - **Thread**：Coordinator 为一项任务开的独立对话，在主机和云上取证，把查到的内容写到 [Case Board](/air/case-board)，查完向 Coordinator 回报。你可以查看每个 Thread，也可以直接对它说话。

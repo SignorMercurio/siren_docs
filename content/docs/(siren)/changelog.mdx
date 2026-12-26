@@ -11,6 +11,33 @@ export const DateTag = ({ children }) => (
   </span>
 );
 
+## v3.2.0 <DateTag>2026-12-26</DateTag>
+
+### Breaking Change
+
+- 对话状态条删除了导出 Markdown 按钮，回看、检索和复制对话不变
+- 删除了 Pi，AIR 会话只由 Claude Code 运行，Qwen、DeepSeek 等百炼模型也在 Claude Code 中运行，Pi 的历史会话仍在 **History** 中，见 [选择模型](/air/sessions#选择模型)
+- 升级后，用 Pi 的 Coordinator 在下次打开时开始新的对话，Pi 的 Thread 不能再继续，需要重新开 Thread
+- 服务端配置的 `air.provider` 默认改为 `claude`，百炼模型改由 `air.providers.claude.gateways` 配置，见 [air](/reference/server-config#air)
+- **Usage** 页删除了提供方筛选和提供方列，同一个模型的用量合为一行，见 [查看与筛选](/usage#查看与筛选)
+
+### New Features
+
+- **Shells** 页和 AIR 右栏显示同一批 Shell，在一处打开、关闭或撤销关闭，另一处随之变化，见 [打开 Shell](/shells#打开-shell)
+- AIR 右栏的 **Host Files** 标签可以上传文件，见 [上传](/files#上传)
+- 模型菜单把百炼模型单列为“百炼”分组，所有用户都能选，Anthropic 的模型只有 `admin` 和 **Global settings** 中列出的用户能选，见 [选择模型](/air/sessions#选择模型)
+
+### Improvement
+
+- Shell 标签以主机名命名，同一台主机的第二个 Shell 起带序号，见 [打开 Shell](/shells#打开-shell)
+- `case_update` 的 `status` 写明攻击事件标为已确认还要求证据能说明这是攻击者的动作，可能是客户自己的操作时标为推断，见 [`case_update`](/reference/mcp#case_update)
+
+### Bug Fixes
+
+- 修复右栏打不开编号为 0 的客户端的 Shell 和 Host Files 标签的问题
+- 修复切换到某个 Shell 后要再点一下终端才能输入的问题
+- 修复服务端重启后，Coordinator 收不到用户对 Thread 提问的回答的问题
+
 ## v3.1.0 <DateTag>2026-12-26</DateTag>
 
 ### Breaking Change
@@ -212,7 +239,7 @@ export const DateTag = ({ children }) => (
 - 成功的 WebUI 修改请求和 `mcp.run.requested` 改为 Debug 级日志，日志中的命令只保留前 200 个字符，完整命令见操作记录，见 [审计日志](/reference/mcp#审计日志)
 - Allow access 和 MCP `allow` 只放行服务端回连端口，不再放行全部 TCP 端口，见 [Allow access](/onboard/egress#allow-access)
 - MCP 命令黑名单能识别带路径、`timeout` 和 `xargs` 等前缀以及 `find -exec` 中的命令，Agent 可以删除自己在 `/tmp/air-<名称>` 下的临时文件，拒绝信息引用命中的命令片段而非规则，见 [命令黑名单](/reference/mcp#命令黑名单)
-- Pi 压缩长上下文时的摘要请求关闭思考，速度更快，重新运行 Pi 安装脚本生效，见 [Pi](/server/air-providers#pi)
+- Pi 压缩长上下文时的摘要请求关闭思考，速度更快，重新运行 Pi 安装脚本生效，见 [百炼模型](/server/air-providers#百炼模型)
 
 ### Bug Fixes
 
@@ -247,7 +274,7 @@ export const DateTag = ({ children }) => (
 - Claude 重试失败的 API 请求时，会话中显示重试状态
 - 从列表打开运行中的 AIR 会话时替换已打开的会话面板，不再叠加新面板
 - 文件树靠近窗口底部时，右键菜单不再被遮住
-- Pi 的长上下文外部摘要不再超时，失败时换一个目标重试，重新运行 Pi 安装脚本生效，见 [Pi](/server/air-providers#pi)
+- Pi 的长上下文外部摘要不再超时，失败时换一个目标重试，重新运行 Pi 安装脚本生效，见 [百炼模型](/server/air-providers#百炼模型)
 
 ## v2.57.0 <DateTag>2026-12-03</DateTag>
 
@@ -265,7 +292,7 @@ export const DateTag = ({ children }) => (
 
 ### Bug Fixes
 
-- Pi 压缩上下文时不再编造对话内容，也不再频繁自动压缩，重新运行 Pi 安装脚本生效，见 [Pi](/server/air-providers#pi)
+- Pi 压缩上下文时不再编造对话内容，也不再频繁自动压缩，重新运行 Pi 安装脚本生效，见 [百炼模型](/server/air-providers#百炼模型)
 - 自动登录停在短信验证页后，SIREN 关闭这个登录标签页，之后的 AIR 会话不会拿到卡住的页面
 
 ## v2.56.0 <DateTag>2026-12-03</DateTag>
@@ -284,7 +311,7 @@ export const DateTag = ({ children }) => (
 ### Breaking Change
 
 - Case Board 改用新的主机识别方式，进行中的案件再次记录升级前的主机时会生成一个新实体
-- Pi 的 `mcp.json` 中有名为 `siren` 的 MCP Server 时，SIREN 拒绝启动 Pi 会话，删除这个条目后恢复，见 [Pi](/server/air-providers#pi)
+- Pi 的 `mcp.json` 中有名为 `siren` 的 MCP Server 时，SIREN 拒绝启动 Pi 会话，删除这个条目后恢复，见 [百炼模型](/server/air-providers#百炼模型)
 
 ### Improvement
 
@@ -293,7 +320,7 @@ export const DateTag = ({ children }) => (
 
 ### Bug Fixes
 
-- 一个 Pi 会话遇到百炼限流后，其他 Pi 会话不再一起报错，重新运行 Pi 安装脚本生效，见 [Pi](/server/air-providers#pi)
+- 一个 Pi 会话遇到百炼限流后，其他 Pi 会话不再一起报错，重新运行 Pi 安装脚本生效，见 [百炼模型](/server/air-providers#百炼模型)
 
 ## v2.54.0 <DateTag>2026-11-30</DateTag>
 
@@ -359,7 +386,7 @@ export const DateTag = ({ children }) => (
 - 一个 Case Board 有多份报告时，每份报告只和自己覆盖的排查项比对是否过期，见 [Case Board](/air/case-board)
 - AIR Chat 队列暂停时可以点 **Resume queue** 恢复，回到 Chat 时标出离开后的新内容，见 [排队消息](/air/gui#排队消息)
 - AIR 会话空闲自动停止的默认时长改为 48 小时，已有服务端需手动修改 `air.idleTimeoutHours`，见 [服务端配置](/reference/server-config#air)
-- Pi 的 Kimi 模型换成 Kimi K3.1 Pro Prime，重新运行 Pi 安装脚本生效，Usage 单价需从安装包模板复制，见 [Pi](/server/air-providers#pi)
+- Pi 的 Kimi 模型换成 Kimi K3.1 Pro Prime，重新运行 Pi 安装脚本生效，Usage 单价需从安装包模板复制，见 [百炼模型](/server/air-providers#百炼模型)
 - MCP `recon` 和 `case_read` 的结果过长时只返回概要，全文写入文件，见 [MCP 参考](/reference/mcp)
 - MCP `case_update` 被拒时一次列出全部错误，`host` 实体也接受实例 ID、内网 IP 和主机名，见 [`case_update`](/reference/mcp#case_update)
 - MCP `run` 超时时，结果第二行给出处理办法，见 [结果首行](/reference/mcp#结果首行)
@@ -571,7 +598,7 @@ export const DateTag = ({ children }) => (
 
 - 新建 Project 必须填写客户 UID，没有 UID 的 Project 不能启动 Pi，见 [客户 UID](/projects#客户-uid)
 - AIR 会话只能在 Project 视图中启动，见 [会话](/air/sessions)
-- Pi 新会话默认使用百炼上的 Kimi K3，见 [Pi](/server/air-providers#pi)
+- Pi 新会话默认使用百炼上的 Kimi K3，见 [百炼模型](/server/air-providers#百炼模型)
 
 ### New Features
 
@@ -583,7 +610,7 @@ export const DateTag = ({ children }) => (
 
 ### Breaking Change
 
-- AIR 默认 Provider 改为 Pi，默认模型为百炼上的 DeepSeek V4.1 Flash，安装脚本用 `BAILIAN_API_KEY` 写入密钥，见 [Pi](/server/air-providers#pi)
+- AIR 默认 Provider 改为 Pi，默认模型为百炼上的 DeepSeek V4.1 Flash，安装脚本用 `BAILIAN_API_KEY` 写入密钥，见 [百炼模型](/server/air-providers#百炼模型)
 - Dossier 的节号和阶段号一律按顺序自动分配，见 [报告语法](/reports/syntax)
 
 ### New Features
@@ -642,7 +669,7 @@ export const DateTag = ({ children }) => (
 
 ### Breaking Change
 
-- Pi 固定为 1.0.0 并改用内置 MCP 支持，不再提供子 Agent 和跨会话记忆，已安装的服务端需重新运行安装脚本并删除旧扩展包，见 [Pi](/server/air-providers#pi)
+- Pi 固定为 1.0.0 并改用内置 MCP 支持，不再提供子 Agent 和跨会话记忆，已安装的服务端需重新运行安装脚本并删除旧扩展包，见 [百炼模型](/server/air-providers#百炼模型)
 
 ### New Features
 

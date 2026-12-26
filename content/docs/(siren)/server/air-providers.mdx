@@ -1,8 +1,8 @@
 ---
 title: 准备 AIR Provider
-description: 在服务端安装并登录 Claude Code 或 Pi，供 WebUI 启动 Agentic IR 会话
+description: 在服务端安装并登录 Claude Code，配置百炼网关，供 WebUI 启动 Agentic IR 会话
 icon: Bot
-verifiedAgainst: v3.1.0
+verifiedAgainst: v3.2.0
 sources:
   - config/server_config.yaml
   - cmd/server/root.go
@@ -10,15 +10,12 @@ sources:
   - internal/server/air/runtime.go
   - internal/server/air/gui_probe.go
   - internal/server/air/gui_provider.go
-  - internal/server/air/pi_config.go
+  - internal/server/air/claude_gateway.go
   - internal/server/air/provider_args.go
   - internal/server/air/settings.go
   - internal/server/air/history.go
   - internal/server/air/mcp.go
   - internal/server/mcpkit/auth.go
-  - scripts/pi/install_pi_provider.sh
-  - scripts/pi/merge_pi_provider_config.mjs
-  - config/pi-agent/
   - internal/server/webui/frontend/src/features/settings/SettingsPage.tsx
   - internal/server/webui/frontend/src/features/settings/SettingsAIR.tsx
   - internal/server/webui/frontend/src/features/settings/SettingsProject.tsx
@@ -31,53 +28,75 @@ import { Callout } from "fumadocs-ui/components/callout";
 import { Step, Steps } from "fumadocs-ui/components/steps";
 import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 
-Agentic IR（AIR）会话运行在服务端上：`siren_server` 以自身系统用户启动 Provider CLI。响应人员使用 **Agentic IR** 页面前，运维人员需先完成本页准备；会话用法见 [Agentic 应急响应](/air)。
+Agentic IR（AIR）会话运行在服务端上：`siren_server` 以自身系统用户启动 Claude Code。Anthropic 的模型和百炼模型都在 Claude Code 中运行。响应人员使用 **Agentic IR** 页面前，运维人员需先完成本页准备；会话用法见 [Agentic 应急响应](/air)。
 
 ## 前置条件
 
 - 服务端运行在 Linux 上。
-- 已配置 `SIREN_MCP_ADMIN_TOKEN` 并设置 `webui.publicURL`，见 [前置条件与凭证](/server/prerequisites)。`webui.publicURL` 缺失或无效时，Provider 状态仍可能显示可用，但任何会话都会启动失败，报 `webui.publicURL is required for AIR MCP` 或 `webui.publicURL must ...`。
+- 已配置 `SIREN_MCP_ADMIN_TOKEN` 并设置 `webui.publicURL`，见 [前置条件与凭证](/server/prerequisites)。`webui.publicURL` 缺失或无效时，状态仍可能显示可用，但任何会话都会启动失败，报 `webui.publicURL is required for AIR MCP` 或 `webui.publicURL must ...`。
 
-## 支持的 Provider
+## 模型来源
 
-| Provider | 配置名 | 默认 `cliPath` | 认证 | 历史会话目录 |
-| --- | --- | --- | --- | --- |
-| Claude Code | `claude` | `claude` | Claude Code 自身登录 | `~/.claude/projects` |
-| Pi | `pi` | `pi` | `<agentDir>/auth.json` 中的阿里云百炼密钥 | `<agentDir>/sessions` |
+| 模型 | 模型 ID | 认证 | 计费 |
+| --- | --- | --- | --- |
+| Anthropic 的模型 | Claude Code 的模型名，如 `sonnet` | Claude Code 自身登录 | Claude Code 订阅 |
+| 百炼模型 | `bailian/<模型>`，如 `bailian/deepseek-v4.1-flash-1214` | `authTokenFile` 中的百炼 key | Project 的 [客户 UID](/projects#客户-uid) |
 
-`~` 指 `siren_server` 进程用户的主目录。
+历史会话目录：Claude Code 为 `~/.claude/projects`，v3.2.0 之前的 Pi 会话为 `air.providers.pi.agentDir` 下的 `sessions`。`~` 指 `siren_server` 进程用户的主目录。
 
 ## 操作步骤
 
 <Steps>
 <Step>
 
-### 安装 CLI 并以服务端用户登录
+### 安装 Claude Code 并以服务端用户登录
 
-在服务端安装 CLI，并以运行 `siren_server` 的系统用户登录或认证；登录状态、模型、权限、沙箱和已有 MCP 都从该用户的主目录读取。
+在服务端安装 Claude Code，并以运行 `siren_server` 的系统用户登录；登录状态、权限、沙箱和已有 MCP 都从该用户的主目录读取。只用百炼模型时也要安装 Claude Code，但不需要登录。
 
-`cliPath` 写命令名时，必须能在 `siren_server` 进程的 `PATH` 中找到，否则改为绝对路径。使用 Pi 时另按下文 [Pi](#pi) 准备。
+`cliPath` 写命令名时，必须能在 `siren_server` 进程的 `PATH` 中找到，否则改为绝对路径。
+
+</Step>
+<Step>
+
+### 写入百炼 key
+
+把百炼的 API Key 写入一个只有服务端用户能读的文件：
+
+```bash title="服务端（root）"
+install -d -m 700 /opt/siren/secrets
+install -m 600 /dev/null /opt/siren/secrets/bailian.key
+printf '%s' '<百炼 API Key>' > /opt/siren/secrets/bailian.key
+```
+
+文件权限不是 `0600` 时，百炼模型的会话不能启动。
 
 </Step>
 <Step>
 
 ### 写入服务端配置
 
-在 `server_config.yaml` 的 `air` 段只写与默认值不同的项：
+在 `server_config.yaml` 的 `air` 段只写与默认值不同的项。安装包自带的配置已经包含下面的百炼网关：
 
 ```yaml title="server_config.yaml"
 air:
-  provider: pi
+  provider: claude
   maxSessions: 20
   idleTimeoutHours: 48
-  replayBufferBytes: 4194304
   providers:
     claude:
       cliPath: claude
       args: []
+      defaultModel: bailian/deepseek-v4.1-flash-1214
+      gateways:
+        bailian:
+          baseUrl: https://<百炼应用地址>/apps/anthropic
+          authTokenFile: /opt/siren/secrets/bailian.key
+          headers:
+            x-dashscope-euid: '{"bizType":"B2B","moduleType":"Third-partyproducts","moduleCode":"sos_aimss_public_cn","accountType":"Aliyun","accountId":"${SIREN_ORDER_UID}"}'
+          models:
+            - {id: deepseek-v4.1-flash-1214, label: DeepSeek V4.1 Flash 1214, contextWindow: 400000}
+            - {id: qwen4-max, label: Qwen4 Max, contextWindow: 1000000}
     pi:
-      cliPath: pi
-      args: []
       agentDir: /root/.pi/agent
 ```
 
@@ -88,76 +107,48 @@ air:
 
 ### 确认状态
 
-重启后按 [检查可用性](#检查可用性) 查看各 Provider 状态，再进入一个 Project，在主对话中发一条消息，验证登录状态和 MCP 注入。要验证另一个 Provider，先在 **Project settings** 中把 **Coordinator model** 换成它的模型。
+重启后按 [检查可用性](#检查可用性) 查看状态，再进入一个有客户 UID 的 Project，在主对话中发一条消息，验证百炼模型和 MCP 注入。要验证 Anthropic 的模型，用 `admin` 账号在 **Project settings** 中把 **Coordinator model** 换成它。
 
 </Step>
 </Steps>
 
-## Pi
+## 百炼模型
 
-Pi 复用服务端用户的全局 Pi 安装、插件、Skills 和配置。Coordinator 和 Thread 用哪个模型见 [选择模型](/air/sessions#选择模型)；都没有指定时，Pi 使用阿里云百炼上的 DeepSeek V4.1 Flash 1214。安装脚本和默认目录都按 root 设计。
+百炼模型经百炼的 Anthropic 兼容接口在 Claude Code 中运行。SIREN 启动这类会话时：
 
-1. 在 SIREN 源码仓库中以 root 运行安装脚本（需要 Node.js 24）。脚本全局安装 Pi CLI 及其插件，并把 SIREN 的 Pi 配置合并进 Agent 目录：
+- 把 `baseUrl`、`authTokenFile` 中的 key 和 `headers` 传给 Claude Code，key 不写入命令行参数。
+- 用 `--settings` 覆盖服务端用户 Claude Code 配置中的模型和认证设置，使会话只用所选的百炼模型，子 Agent 和后台请求也一样。
+- 把 `contextWindow` 设为 Claude Code 自动压缩上下文的窗口。
+- 把 `headers` 中的 `${SIREN_ORDER_UID}` 换成当前 Project 的客户 UID。百炼按 `x-dashscope-euid` 中的 `accountId` 计费；不要改成固定 UID，否则所有 Project 都记到同一个账号。Project 没有客户 UID 时，百炼模型的会话不能启动。
 
-   ```bash title="SIREN 源码仓库（root）"
-   BAILIAN_API_KEY=<百炼 API Key> bash scripts/pi/install_pi_provider.sh
-   ```
+会话标题也由百炼模型生成：`defaultModel` 是百炼模型时用它，否则用网关中的第一个模型。
 
-   Agent 目录默认 `/root/.pi/agent`，可用 `SIREN_PI_AGENT_DIR` 指定。设置了 `BAILIAN_API_KEY` 时脚本把密钥写入 `auth.json`，否则只提示百炼暂不可用。要同时使用 Qwen Aegis，再加上 `QWEN_AEGIS_API_KEY=<Qwen Aegis API Key>`。
+`models` 中的模型出现在模型菜单的 **百炼** 分组中，所有用户都能选。增删模型后重启 `siren_server`；要按模型计费，在 `air.usage.prices` 中按 `id` 写单价。
 
-   脚本还安装并启用 systemd 服务 `siren-summary-relay`。Pi 压缩长上下文时，摘要请求经它转发到百炼并关闭思考，因此更快；这个服务停止时，摘要改为直连百炼，只是变慢。
-
-2. 确认 `<agentDir>/auth.json` 权限为 `0600`，且含 `type` 为 `api_key`、`key` 非空的 `bailian` 条目，否则 Pi 不可用：
-
-   ```json title="/root/.pi/agent/auth.json"
-   {
-     "bailian": { "type": "api_key", "key": "<百炼 API Key>" }
-   }
-   ```
-
-   安装脚本配置了百炼上的 DeepSeek V4.1 Flash、Kimi K3、Kimi K3.1 Pro Prime、GLM 5.3 Prime 和 Qwen4 Max，以及可选的 Qwen Aegis。要在会话中切换到 Qwen Aegis，在 `auth.json` 中按同样格式加一条 `qwen-aegis`。
-
-   百炼按请求头 `x-dashscope-euid` 中的 `accountId` 计费。安装脚本写入的 `models.json` 中，`bailian` 的 `accountId` 为 `${SIREN_ORDER_UID}`；SIREN 启动 Pi 时把这个环境变量设为当前 Project 的 [客户 UID](/projects#客户-uid)。v2.40.4 之前安装的 Pi 仍写死旧账号，重新运行安装脚本即可更新。不要在 `models.json` 中改回固定 UID，否则所有 Project 都记到同一个账号。
-
-3. SIREN 通过 Pi 内置的 MCP 支持为每个会话注册 SIREN MCP：
-
-   - 不要在 `<agentDir>/mcp.json` 中手工添加名为 `siren` 的 MCP Server。Pi 中 `mcp.json` 的同名条目优先于 SIREN 为每个会话注册的 MCP，会话会连到错误的地址或使用错误的凭证。存在这个条目时，SIREN 拒绝启动 Pi 会话，并提示删除它。
-   - 不要安装 `pi-mcp-adapter` 等 MCP 适配插件，它会取代 Pi 内置的 MCP 支持，使 SIREN MCP 无法接入。安装脚本不会删除 `<agentDir>/settings.json` 的 `packages` 中已有的插件，需要手工移除。
-
-<Callout title="不要只改 agentDir" type="warn">
-  安装脚本写入的 `models.json` 中，Qwen Aegis 固定从 `/root/.pi/agent/auth.json` 读取密钥，而 SIREN 只检查 `air.providers.pi.agentDir` 下 `auth.json` 的 `bailian` 条目。改了 Agent 目录却不同步 `models.json` 的读取路径，状态检查会通过，切换到 Qwen Aegis 后请求仍认证失败。
+<Callout title="服务端上的 Pi" type="info">
+  v3.2.0 不再启动 Pi。服务端上已安装的 Pi、`siren-summary-relay` 服务和 `/root/.pi/agent` 不影响 SIREN，可以保留用来查看旧会话的原始文件，也可以按需卸载；`air.providers.pi.agentDir` 只用于在 History 和 Usage 中读取旧会话。
 </Callout>
-
-Pi 的文件、Shell 和 MCP 操作直接执行，不产生权限审批。
 
 ## 检查可用性
 
-| Provider | 可用条件 |
-| --- | --- |
-| Claude Code | `cliPath` 可执行。不检查 CLI 是否兼容，不兼容时会话启动后报错 |
-| Pi | `cliPath` 可执行，`auth.json` 通过检查，且与 CLI 的协议握手成功 |
+Claude Code 的 `cliPath` 可执行时状态显示可用。检查不验证 CLI 是否兼容、是否已登录，也不验证百炼 key；这些问题在会话启动时报错。升级或安装 CLI 后重新检查即可，不需要重启 SIREN。
 
-升级或安装 CLI 后重新检查即可，不需要重启 SIREN。
-
-<Callout title="状态不代表已登录" type="warn">
-  Claude Code 的检查不验证登录状态。CLI 未登录时，会话启动后由 CLI 自己报错。
-</Callout>
-
-**Global settings** 页 **Server** 标签中的 **AIR runtime** 显示 AIR 不可用的原因，并列出各 Provider 是否可用和不可用原因；每次打开这个页面都会重新检查。
+**Global settings** 页 **Server** 标签中的 **AIR runtime** 显示 AIR 不可用的原因；每次打开这个页面都会重新检查。
 
 | 显示内容 | 处理 |
 | --- | --- |
-| `Claude CLI was not found`（Pi 同理） | 安装 CLI，或把 `cliPath` 改为绝对路径后重启 |
-| `Pi bailian authentication is missing: ...` | 按上文写入 `auth.json` |
-| `Pi authentication file ... has mode ...; expected 0600` | `chmod 600 /root/.pi/agent/auth.json` |
-| `Pi bailian/deepseek-v4.1-flash-1214 model is not configured or authenticated` | 重新运行 Pi 安装脚本，确认 `settings.json` 的 `defaultModel` 是 `deepseek-v4.1-flash-1214`，且 `models.json` 的 `bailian` 中有 `deepseek-v4.1-flash-1214` |
-| Pi 握手请求失败 | 升级 Pi CLI |
+| `Claude CLI was not found` | 安装 Claude Code，或把 `cliPath` 改为绝对路径后重启 |
+| `Claude gateway bailian has no authTokenFile` | 在网关配置中写 `authTokenFile` 后重启 |
+| `Claude gateway bailian key file ... has mode ...; expected 0600` | `chmod 600 /opt/siren/secrets/bailian.key` |
+| `Claude gateway bailian key file ... is empty` | 按上文写入 key |
+| `the project has no order UID; ...` | 在 Projects 页填写客户 UID，见 [客户 UID](/projects#客户-uid) |
 
 ## 配置项
 
 各键的类型和默认值见 [配置文件](/reference/server-config#air)。以下是需要额外说明的行为：
 
-- **`air.provider`**：Coordinator 默认使用的 Provider。Project 或 Global settings 为 Coordinator 另选了模型时，以所选模型的 Provider 为准。Thread 不看这个键，默认用 Pi。
+- **`air.provider`**：只能是 `claude`。升级到 v3.2.0 时把旧配置中的 `pi` 改为 `claude`。
+- **`air.providers.claude.defaultModel`**：Coordinator 和 Thread 都没有选择模型时使用的模型，见 [选择模型](/air/sessions#选择模型)。
 - **`air.maxSessions`**（默认 `20`）：全服务端 AIR 会话上限，所有 Project 的 Coordinator、有进程的 Thread 和报告会话合计；达到上限时，新会话启动前服务端自动停止空闲最久的会话，见 [名额已满时](/air/sessions#名额已满时)；没有会话可停时页面提示 `all N session slots are in use`。`0` 或负数表示不限制。
 - **`air.idleTimeoutHours`**（默认 `48`）：会话没有活动的时间达到该小时数后，服务端自动停止它，浏览器打开着也一样，原因显示为 `session stopped after a long idle period`。Coordinator 被停止后，在主对话中再发一条消息即接着原来的对话。`0` 或负数表示不自动停止。
 - **`air.threadIdleMinutes`**（默认 `15`）、**`air.threadAskMinutes`**（默认 `10`）、**`air.threadRecords`**（默认 `200`）：Thread 的进程保留时间、审批和提问的等待时间、列表中保留的已结束 Thread 数量，见 [Coordinator 与 Thread](/air/sessions#coordinator-与-thread)。
@@ -165,10 +156,9 @@ Pi 的文件、Shell 和 MCP 操作直接执行，不产生权限审批。
 
 ### Provider 参数
 
-- **Claude Code**：SIREN MCP 配置、会话 ID 和 GUI 传输参数由 SIREN 加入，不要写进 `args`。
-- **Pi**：`args` 中的 `--session`、`--resume`、`--session-id`、`--provider`、`--model`、`--thinking`、`--mode` 会被丢弃，由 SIREN 决定。
+SIREN MCP 配置、会话 ID、GUI 传输参数和百炼模型的 `--settings` 由 SIREN 加入，不要写进 `args`。百炼模型的会话中，`args` 里的 `--settings` 会被 SIREN 的设置替换。
 
-权限、沙箱、Shell 审批和工具限制写进对应 CLI 的用户配置或 `args`，SIREN 不配置。模型在 WebUI 的 **Project settings** 和 **Global settings** 中指定，都没有指定时用 SIREN 的内置默认值，不沿用 CLI 配置，见 [选择模型](/air/sessions#选择模型)。
+权限、沙箱、Shell 审批和工具限制写进 Claude Code 的用户配置或 `args`，SIREN 不配置。模型在 WebUI 的 **Project settings** 和 **Global settings** 中指定，都没有指定时用 SIREN 的内置默认值，不沿用 CLI 配置，见 [选择模型](/air/sessions#选择模型)。
 
 ### 已删除的 Prompt 模板
 
@@ -181,10 +171,10 @@ v3.0.0 起主对话直接发送操作员的消息，不再用模板生成开场�
   - 加入 **Project settings** 或 **Global settings** 中为 Coordinator 和 Thread 指定的模型。
   - 服务端配置了控制台 Mac 或安装了 aliyun CLI 时，让会话中的 `opencli` 和 `aliyun` 只使用当前 Project 的 [云访问](/consoles) 配置。
   - 在 CLI 已配置的追加提示后，说明 `opencli` 和 `aliyun` 的用法，并告知会话启动时本 Project 的控制台浏览器名称、AccessKey 名称和在线客户端数量。
-  - 启动 Pi 时把 `SIREN_ORDER_UID` 设为当前 Project 的客户 UID。
-  - GUI 只展示 Provider 主动返回的审批和提问；“本会话允许”不写入 CLI 的用户级配置。
+  - 启动百炼模型的会话时，传入网关地址、key 和带客户 UID 的计费请求头。
+  - GUI 只展示 Claude Code 主动返回的审批和提问；“本会话允许”不写入 CLI 的用户级配置。
   - 不修改 Claude Code 的全局设置，也不替它跳过权限确认。
-  - 会话凭证随会话结束或服务端重启失效；长期 MCP 管理凭证不会注入 Provider。
+  - 会话凭证随会话结束或服务端重启失效；长期 MCP 管理凭证不会注入 Claude Code。
 </Callout>
 
 ## 常见问题
@@ -195,14 +185,9 @@ v3.0.0 起主对话直接发送操作员的消息，不再用模板生成开场�
 
 - `webui.publicURL is required for AIR MCP`：未设置 `webui.publicURL`，见 [前置条件与凭证](/server/prerequisites)。
 - `all N session slots are in use`：已达 `air.maxSessions`，而且没有可以自动停止的空闲会话，等一个会话跑完回合后重试，见 [名额已满时](/air/sessions#名额已满时)。
-- `project ... has no order UID`：当前 Project 没有客户 UID，Pi 不能启动。在 Projects 页填写，见 [客户 UID](/projects#客户-uid)。
-- CLI 自身的登录或认证错误：用 `siren_server` 的系统用户重新登录该 CLI。
-
-</Accordion>
-
-<Accordion title="Pi 会话中 SIREN 工具不可用或范围不对">
-
-删除 `<agentDir>/mcp.json`（默认 `/root/.pi/agent/mcp.json`）中名为 `siren` 的静态条目，SIREN 会为每个会话动态注册；`<agentDir>/settings.json` 的 `packages` 中有 `pi-mcp-adapter` 时也将其删除，见 [Pi](#pi)。
+- `the project has no order UID`：当前 Project 没有客户 UID，百炼模型不能启动。在 Projects 页填写，见 [客户 UID](/projects#客户-uid)。
+- `Model not exist` 等百炼返回的错误：确认 `models` 中的 `id` 是百炼上的模型名，且 key 有效。
+- Anthropic 模型的登录或认证错误：用 `siren_server` 的系统用户重新登录 Claude Code。
 
 </Accordion>
 

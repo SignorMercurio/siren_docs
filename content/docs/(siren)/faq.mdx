@@ -2,7 +2,7 @@
 title: 常见问题
 description: 按使用流程整理的常见问题，每条指向负责说明的页面
 icon: BadgeQuestionMark
-verifiedAgainst: v3.1.0
+verifiedAgainst: v3.2.0
 sources:
   - cmd/server/root.go
   - cmd/server/upgrade.go
@@ -169,7 +169,7 @@ SIREN 在下发安装命令前先查询该实例的云助手状态。云助手�
 
 <Accordion title="主对话一发消息就失败">
 
-页面显示 **Session did not start** 和原因，最常见的是 `webui.publicURL` 未设置、会话数达到 `air.maxSessions` 且没有空闲会话可以让出名额、CLI 未登录，见 [停止与结束](/air/sessions#停止与结束)。Pi 报 `has no order UID` 时，先在 **Project settings** 中填写 [客户 UID](/projects#客户-uid)。
+页面显示 **Session did not start** 和原因，最常见的是 `webui.publicURL` 未设置、会话数达到 `air.maxSessions` 且没有空闲会话可以让出名额、CLI 未登录，见 [停止与结束](/air/sessions#停止与结束)。报 `has no order UID` 时，先在 **Project settings** 中填写 [客户 UID](/projects#客户-uid)。
 
 </Accordion>
 

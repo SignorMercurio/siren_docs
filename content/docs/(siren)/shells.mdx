@@ -1,10 +1,14 @@
 ---
 title: 浏览器 Shell
-description: 在 Shells 页面打开客户端的交互式终端：多标签、复制粘贴，以及会话何时保持、何时结束
+description: 在 Shells 页面或 Agentic IR 的右栏打开客户端的交互式终端：多标签、复制粘贴，以及会话何时保持、何时结束
 icon: SquareTerminal
-verifiedAgainst: v3.1.0
+verifiedAgainst: v3.2.0
 sources:
   - internal/server/webui/frontend/src/features/shells/ShellsPage.tsx
+  - internal/server/webui/frontend/src/features/shells/ShellTerminals.tsx
+  - internal/server/webui/frontend/src/features/workspace/ProjectWorkspace.tsx
+  - internal/server/webui/frontend/src/features/workspace/railTabs.ts
+  - internal/server/webui/frontend/src/lib/sessionLabel.ts
   - internal/server/webui/frontend/src/features/shells/TerminalPanel.tsx
   - internal/server/webui/frontend/src/features/shells/SessionTabBar.tsx
   - internal/server/webui/frontend/src/lib/clipboard.ts
@@ -31,6 +35,10 @@ import { Callout } from "fumadocs-ui/components/callout";
 
 在 [Clients](/clients#行内操作) 页点击目标客户端行内的 Shell 图标，WebUI 会新开一个标签并跳到 Shells 页面。还没有打开的 Shell 时，也可以在 Shells 页选择客户端后点 **Open shell**。
 
+在 Project 中，还可以从 **Agentic IR** 页面右栏的 **Open a panel** 中选 **Shells**，Shell 在右栏的标签中打开，不离开主对话，见 [右栏](/air/sessions#右栏)。Shells 页和右栏显示的是同一批 Shell：在一处打开、关闭或撤销关闭，另一处随之变化；输出相同，终端按所在位置的宽度重新排版。右栏标签栏的整页按钮在 Shells 页显示同一个 Shell。
+
+标签以主机名命名，同一台主机的第二个 Shell 起带序号，如 `web-prod-03 2`。
+
 Shell 走服务端主 TLS 端口（见 [单一 TLS 端口](/server#单一-tls-端口)），不需要额外开放端口。每个 Shell 是独立终端，不与其他浏览器共享。
 
 ## 客户端上运行的 Shell
@@ -46,7 +54,7 @@ Shell 以客户端进程的用户身份运行，继承其环境变量和工作�
 
 | 操作 | 结果 |
 | --- | --- |
-| 切换到 WebUI 其他页面 | Shell 继续运行，回到 Shells 页可接着输入 |
+| 切换到 WebUI 其他页面 | Shell 继续运行，回到 Shells 页或右栏的 Shell 标签可接着输入 |
 | 在 Global 与 Project、或不同 Project 之间切换（包括打开指向其他范围的 Artifacts 或 AIR 会话链接） | 先弹出确认；确认后关闭当前范围的全部 Shell，取消则留在原范围 |
 | 刷新页面或关闭浏览器标签页 | 浏览器先询问是否离开；离开后全部 Shell 关闭，无法恢复 |
 | 退出登录 | 全部 Shell 关闭，无法恢复 |

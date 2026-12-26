@@ -2,7 +2,7 @@
 title: MCP
 description: SIREN MCP 的端点、鉴权、工具参数、结果文件、命令黑名单与审计
 icon: Plug
-verifiedAgainst: v3.1.0
+verifiedAgainst: v3.2.0
 sources:
   - internal/server/mcpkit/session.go
   - internal/server/mcpkit/tooling.go
@@ -267,7 +267,7 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 
 | 状态 | 必须提供 |
 | --- | --- |
-| `confirmed` | 实体和证据；`time_basis` 不能是 `file_time` 或 `derived` |
+| `confirmed` | 实体和证据；`time_basis` 不能是 `file_time` 或 `derived`。攻击事件还要求证据能说明这是攻击者的动作，不必认出攻击者是谁；可能是客户自己的操作时用 `inferred`，并在 `reason` 中说明 |
 | `inferred` | 证据和 `reason` |
 | `withdrawn` | `reason` |
 

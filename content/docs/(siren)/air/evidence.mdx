@@ -2,7 +2,7 @@
 title: 证据与报告
 description: AIR 会话如何为结论标注证据来源、保存原始材料和交付报告，以及操作员如何核验
 icon: FileCheck
-verifiedAgainst: v3.1.0
+verifiedAgainst: v3.2.0
 sources:
   - internal/server/air/runtime.go
   - internal/server/air/gui_evidence.go
@@ -14,7 +14,6 @@ sources:
   - internal/server/webui/frontend/src/lib/markdownLinks.ts
   - internal/server/webui/frontend/src/features/files/FilePreview.tsx
   - internal/server/webui/frontend/src/features/air/toolResults.ts
-  - internal/server/webui/frontend/src/features/air/transcriptExport.ts
   - internal/server/core/projects.go
 ---
 
@@ -22,7 +21,7 @@ sources:
 
 ## SIREN 对 Agent 的要求
 
-Coordinator、Thread 和报告会话启动时，SIREN 在 Provider 的系统提示后附加一段证据说明。操作者已有的追加提示都保留，排在证据说明之前。Pi 会话还多一条要求：在工具调用之间用一句正文说明进展，不只写在推理里。证据说明的要点：
+Coordinator、Thread 和报告会话启动时，SIREN 在 Provider 的系统提示后附加一段证据说明。操作者已有的追加提示都保留，排在证据说明之前。证据说明的要点：
 
 - **用脚注引用**：实质性结论用 Markdown 脚注（`[^1]`）标注来源，普通提问和进度更新不需要。
 - **多步结论先列时间线**：攻击链或事件时间线开头用表格逐步列出时间（含时区）、阶段、资产、发现和对应脚注；多个来源印证同一事件时，写明共同的 IP、路径或账号以及时间差。
@@ -65,10 +64,6 @@ Coordinator、Thread 和报告会话启动时，SIREN 在 Provider 的系统提�
 报告和 `evidence/` 目录位于 Provider 的工作目录，即会话所在 Project 的目录，在 Agentic IR 页面右栏的 Artifacts 中查看。v3.0.0 之前在 Global 中启动的会话，产出留在 `siren_server` 进程的工作目录，在 Global 侧栏的 Artifacts 中查看。
 
 Agent 写入或明确链接 `.md` 文件后，该轮末尾出现 **Report**、**Findings draft** 或 **Document** 卡，见 [GUI 时间线](/air/gui#report-卡)。在 Dossier 中编辑和导出报告见 [Dossier 工作流](/reports)，成品示例见 [示例报告](/air/example)。
-
-## 导出会话
-
-[导出](/air/gui#导出-markdown) 的 Markdown 文件保留回复中的脚注，不同回复的脚注编号自动加前缀以免冲突。
 
 ## 核验结论
 

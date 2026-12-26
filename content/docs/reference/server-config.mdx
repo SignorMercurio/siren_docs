@@ -2,7 +2,7 @@
 title: 服务端配置
 description: server_config.yaml 的全部配置项、默认值、命令行覆盖和环境变量
 icon: FileCog
-verifiedAgainst: v3.1.0
+verifiedAgainst: v3.2.0
 sources:
   - config/server_config.yaml
   - cmd/server/root.go
@@ -122,20 +122,26 @@ mcp:
   cmdBlacklist: []             # 无内置默认值；安装包自带 38 条
 
 air:
-  provider: pi                 # claude / pi
+  provider: claude             # 只能是 claude
   maxSessions: 20
   idleTimeoutHours: 48
   replayBufferBytes: 4194304
-  prompt: 启动安全应急响应，UID：%s。请先获取该账号%s的告警，作为排查起点。
   customPromptPrefix: 在 SIREN Client %d 上启动安全应急响应。
   providers:
     claude:
       cliPath: claude
       args: []
+      defaultModel: bailian/deepseek-v4.1-flash-1214
+      gateways:
+        bailian:
+          baseUrl: https://<百炼应用地址>/apps/anthropic
+          authTokenFile: /opt/siren/secrets/bailian.key
+          headers:
+            x-dashscope-euid: '{"bizType":"B2B","moduleType":"Third-partyproducts","moduleCode":"sos_aimss_public_cn","accountType":"Aliyun","accountId":"${SIREN_ORDER_UID}"}'
+          models:
+            - {id: deepseek-v4.1-flash-1214, label: DeepSeek V4.1 Flash 1214, contextWindow: 400000}
     pi:
-      cliPath: pi
-      args: []
-      agentDir: /root/.pi/agent
+      agentDir: /root/.pi/agent      # 只用于读取 v3.2.0 之前的 Pi 会话
   usage:
     currency: CNY
     prices:                    # 内置默认为空，以下为示例值
@@ -246,7 +252,7 @@ SIREN 不写日志文件也不轮转，Logs 页面缓冲重启即清空。按 [�
 
 | 键 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `air.provider` | string | `pi` | Coordinator 默认使用的 Provider：`claude` 或 `pi`。Project 或 Global settings 另选了模型时以所选为准，见 [选择模型](/air/sessions#选择模型) |
+| `air.provider` | string | `claude` | 会话使用的 Provider，只能是 `claude`；升级到 v3.2.0 时把旧配置中的 `pi` 改为 `claude`，见 [选择模型](/air/sessions#选择模型) |
 | `air.maxSessions` | int | `20` | 并发会话上限，跨所有 Project，Coordinator、Thread 和报告会话合计；达到上限时新会话会让空闲最久的会话自动停止，见 [名额已满时](/air/sessions#名额已满时)；`0` 或负数表示不限制 |
 | `air.idleTimeoutHours` | int（小时） | `48` | 会话没有活动达到该时长后自动停止，浏览器打开着也一样，见 [停止与结束](/air/sessions#停止与结束)；`0` 或负数表示不自动停止 |
 | `air.replayBufferBytes` | int（字节） | `4194304` | 每个会话的断线重连回放预算；`0` 或负数时使用默认的 4 MiB，不会关闭回放 |
@@ -254,13 +260,24 @@ SIREN 不写日志文件也不轮转，Logs 页面缓冲重启即清空。按 [�
 | `air.threadAskMinutes` | int（分钟） | `10` | Thread 的审批或提问等待操作员的时间，等待期间不计入回合时间。超过后 SIREN 拒绝审批，或让 Thread 不等回答继续；`0` 或负数表示不等待，立即这样处理，见 [回答 Thread 的审批和提问](/air/sessions#回答-thread-的审批和提问) |
 | `air.threadRecords` | int | `200` | 每个 Project 的列表中保留的已结束 Thread 数量，更早的从列表移除，对话记录保留；`0` 或负数时使用默认值 |
 | `air.customPromptPrefix` | string | `在 SIREN Client %d 上启动安全应急响应。` | 经 API 指定客户端启动会话时，加在 prompt 前的前缀，占位符为 Client ID。WebUI 不使用 |
-| `air.providers.<name>.cliPath` | string | `claude`、`pi` | CLI 命令名或绝对路径；空字符串使该 Provider 不可用 |
-| `air.providers.<name>.args` | list | `[]` | 附加 CLI 参数；SIREN 接管的参数见 [Provider 参数](/server/air-providers#provider-参数) |
-| `air.providers.pi.agentDir` | string | `/root/.pi/agent` | Pi 的配置、认证（`auth.json`）、Skills 与会话目录 |
+| `air.providers.claude.cliPath` | string | `claude` | Claude Code 的命令名或绝对路径；空字符串使 AIR 不可用 |
+| `air.providers.claude.args` | list | `[]` | 附加 CLI 参数；SIREN 接管的参数见 [Provider 参数](/server/air-providers#provider-参数) |
+| `air.providers.claude.defaultModel` | string | 空 | 没有选择模型时使用的模型，如 `bailian/deepseek-v4.1-flash-1214`；为空时用 Claude Code 的 `sonnet` |
+| `air.providers.claude.gateways.<gateway>` | map | — | 在 Claude Code 中运行的第三方模型网关，模型 ID 写作 `<gateway>/<model>`，字段见下表 |
+| `air.providers.pi.agentDir` | string | `/root/.pi/agent` | v3.2.0 之前 Pi 会话的目录，只用于在 History 和 Usage 中读取旧对话 |
 | `air.usage.currency` | string | `CNY` | [Usage](/usage) 页显示费用所用的货币，仅作标注，不做汇率换算 |
 | `air.usage.prices` | list | `[]` | 各模型每百万 token 的单价，单位为 `air.usage.currency`；未列出的模型只计 token，不计费用 |
 
-`<name>` 为 `claude` 或 `pi`。`air.prompt` 已删除，配置文件中留着也不再读取。
+`air.prompt` 和 `air.providers.pi.cliPath`、`air.providers.pi.args` 已删除，配置文件中留着也不再读取。
+
+`air.providers.claude.gateways.<gateway>` 的字段：
+
+| 字段 | 说明 |
+| --- | --- |
+| `baseUrl` | 网关的 Anthropic 兼容地址，如百炼的 `.../apps/anthropic` |
+| `authTokenFile` | 存放网关 key 的文件，权限应为 `0600`，如 `/opt/siren/secrets/bailian.key` |
+| `headers` | 每个请求附加的 HTTP 头；值中的 `${SIREN_ORDER_UID}` 换成 Project 的客户 UID，用于百炼计费 |
+| `models` | 网关的模型列表，每项有 `id`、`label` 和 `contextWindow`（token 数） |
 
 `air.usage.prices` 每项的字段：
 

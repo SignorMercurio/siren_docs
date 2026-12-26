@@ -1,8 +1,8 @@
 ---
-title: Provider 差异
-description: Claude Code 和 Pi 在 AIR GUI 中的审批、提问、命令、模型、额度和图片支持差异
+title: 会话能力
+description: AIR 会话在 Claude Code 中运行，Anthropic 模型和百炼模型在审批、命令、额度和图片上的表现
 icon: Boxes
-verifiedAgainst: v3.1.0
+verifiedAgainst: v3.2.0
 sources:
   - internal/server/air/provider.go
   - internal/server/air/gui_provider.go
@@ -11,33 +11,31 @@ sources:
   - internal/server/air/gui_claude_commands.go
   - internal/server/air/gui_claude_events.go
   - internal/server/air/gui_claude_models.go
-  - internal/server/air/gui_pi.go
-  - internal/server/air/gui_pi_models.go
+  - internal/server/air/claude_gateway.go
   - internal/server/air/settings.go
   - internal/server/air/project_models.go
   - internal/server/webui/frontend/src/features/air/AIRStatusline.tsx
 ---
 
-两个 Provider 共用同一套 [GUI 时间线](/air/gui)，但审批、提问、命令和额度等能力取决于各自的 CLI。Provider 实际能否使用取决于服务端的 [可用性检查](/server/air-providers#检查可用性)。
+v3.2.0 起所有 AIR 会话都在 Claude Code 中运行，共用同一套 [GUI 时间线](/air/gui)。Anthropic 的模型直接由 Claude Code 调用；Qwen、DeepSeek、Kimi、GLM 等百炼模型经网关在 Claude Code 中运行，见 [百炼模型](/server/air-providers#百炼模型)。v3.2.0 之前的 Pi 会话只能在 **History** 中查看。
 
 ## 对比总览
 
-| 能力 | Claude Code | Pi |
+| 能力 | Anthropic 模型 | 百炼模型 |
 | --- | --- | --- |
-| 操作审批 | 由 Claude Code 配置决定 | 无 |
-| 审批选项 | **Allow once**、**Allow for session**、**Decline** | — |
-| 提问卡 | 有 | 有（由 Pi 扩展发起） |
-| 运行中调整方向 | 中断当前轮次后作为新消息发送 | 追加到当前轮次 |
-| 提示建议 | 有，由 Claude Code 的 `promptSuggestionEnabled` 设置决定 | 无 |
+| 操作审批 | 由 Claude Code 配置决定 | 同左 |
+| 审批选项 | **Allow once**、**Allow for session**、**Decline** | 同左 |
+| 提问卡 | 有 | 有 |
+| 运行中调整方向 | 中断当前轮次后作为新消息发送 | 同左 |
+| 提示建议 | 有，由 Claude Code 的 `promptSuggestionEnabled` 设置决定 | 同左 |
+| 订阅额度 | 有 | 没有，费用记在 Project 的客户 UID 上 |
+| 谁能选 | `admin` 和 **Global settings** 中列出的用户 | 所有用户 |
 
 ## 审批
 
-GUI 只在 Provider 主动请求确认时显示审批卡。是否需要确认由 Provider 自身配置决定，SIREN 不预先放行任何工具，也不替 Provider 跳过确认。
+GUI 只在 Claude Code 主动请求确认时显示审批卡。是否需要确认由 Claude Code 自身配置决定，SIREN 不预先放行任何工具，也不替它跳过确认。
 
-- **Claude Code**：选择 **Allow for session** 后，同名工具在本会话剩余时间内自动放行。
-- **Pi**：文件、Shell 和 MCP 操作直接执行，不产生审批卡。
-
-**Allow for session** 只在当前会话内有效，不写入 Provider 配置；会话结束或继续历史会话后需重新确认。SIREN 启动 CLI 时注入的内容见 [准备 AIR Provider](/server/air-providers#边界)。
+选择 **Allow for session** 后，同名工具在本会话剩余时间内自动放行。这个选择只在当前会话内有效，不写入 Claude Code 配置；会话结束或继续历史会话后需重新确认。SIREN 启动 CLI 时注入的内容见 [准备 AIR Provider](/server/air-providers#边界)。
 
 ## 运行中调整方向
 
@@ -45,33 +43,25 @@ Claude Code 收到运行中的消息时，SIREN 先中断当前轮次再发送�
 
 ## 模型与推理强度
 
-Coordinator 和新 Thread 使用的模型在 **Project settings** 中指定，没有指定时用 **Global settings** 中的 AIR 默认值，再没有时用 SIREN 的内置默认值，见 [选择模型](/air/sessions#选择模型)。
+Coordinator 和新 Thread 使用的模型在 **Project settings** 中指定，没有指定时用 **Global settings** 中的 AIR 默认值，再没有时用 `air.providers.claude.defaultModel`，见 [选择模型](/air/sessions#选择模型)。
 
 对话中不能切换模型，没有 `/model` 命令。主对话、Thread 和报告会话的状态条都不显示模型名称，要查看当前模型，输入 `/status`。
 
 ## GUI 命令
 
-除 `/status`（见 [GUI 时间线](/air/gui#斜杠命令)）外：
-
-| Provider | 命令 | 可用时机 |
-| --- | --- | --- |
-| Claude Code | 当前会话公布的斜杠命令和 Skills | 空闲 |
-| Pi | `/compact`，以及 Pi 公布的扩展命令等 | 空闲 |
+除 `/status`（见 [GUI 时间线](/air/gui#斜杠命令)）外，会话空闲时可以使用 Claude Code 公布的斜杠命令和 Skills。
 
 - CLI 版本不支持某项命令时只有该命令报错，会话可以继续。
-- 菜单中没有的 `/xxx` 原样作为普通消息发给 Provider。
+- 菜单中没有的 `/xxx` 原样作为普通消息发给 Claude Code。
 
 ## 额度与上下文
 
-| Provider | 上下文占用 | 订阅额度 |
-| --- | --- | --- |
-| Claude Code | 不显示（Claude Code 不报告上下文上限） | 显示 |
-| Pi | 显示 | 不显示 |
+状态条不显示上下文占用，因为 Claude Code 不报告上下文上限。Anthropic 模型的订阅额度在主对话和 Thread 中只在剩余不超过 10% 时出现，见 [状态条](/air/gui#状态条)。百炼模型没有订阅额度。
 
-主对话和 Thread 中，这两项只在上下文占用达到 80% 或剩余额度不超过 10% 时出现，见 [状态条](/air/gui#状态条)。
+百炼模型按服务端配置的 `contextWindow` 自动压缩上下文，例如 DeepSeek V4.1 Flash 1214 为 40 万 token。
 
-Claude Code 的 Chat 会话上下文达到 20 万 token、且距最近一次模型请求约 53 分钟仍空闲时，SIREN 自动压缩一次上下文，降低下一条消息的费用。时间线不显示这次压缩；之后 Claude 根据摘要继续，不再看到之前对话的全部细节。
+Claude Code 的会话上下文达到 20 万 token、且距最近一次模型请求约 53 分钟仍空闲时，SIREN 自动压缩一次上下文，降低下一条消息的费用。时间线不显示这次压缩；之后模型根据摘要继续，不再看到之前对话的全部细节。
 
 ## 图片输入
 
-Claude Code 接受粘贴图片。Pi 以当前模型声明的输入能力为准，未声明图片输入时拒绝粘贴，切换到支持图片的模型即可。模型能否理解图片由 Provider 和模型决定。
+Claude Code 接受粘贴图片。模型能否理解图片由模型决定。

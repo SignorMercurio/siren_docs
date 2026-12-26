@@ -2,7 +2,7 @@
 title: 主对话与 Thread
 description: 在 Project 的主对话中开始排查，查看和回答 Thread，选择模型，并从 History 继续以前的会话
 icon: Workflow
-verifiedAgainst: v3.1.0
+verifiedAgainst: v3.2.0
 sources:
   - internal/server/webui/frontend/src/features/workspace/ProjectWorkspace.tsx
   - internal/server/webui/frontend/src/features/workspace/RailThreads.tsx
@@ -85,7 +85,7 @@ sources:
 右栏默认打开 **Threads**、**Case Board** 和 **Artifacts** 三个标签。点击标签栏的 **Open a panel** 打开其他面板：**Reports**、**History**、**Shells** 和 **Host Files**；有报告会话在运行时还有 **Report session**。标签栏右端的按钮可以把右栏最大化、把当前面板在整页中打开，或隐藏右栏。拖动右栏左边缘调整宽度。右栏是否最大化按 Project 记住。
 
 - **Artifacts**：右栏宽度达到 720 像素时，文件树和预览左右并排；达到 1100 像素时，Markdown 文件旁再显示 **Contents** 目录。
-- **Shells** 和 **Host Files**：Project 有多台在线主机时先选主机。主机按名称排列，旁边显示用来区分它们的地址；超过 8 台时列表上方有 **Search hosts** 搜索框。
+- **Shells** 和 **Host Files**：Project 有多台在线主机时先选主机。主机按名称排列，旁边显示用来区分它们的地址；超过 8 台时列表上方有 **Search hosts** 搜索框。右栏的 Shell 与 Shells 页是同一批，见 [打开 Shell](/shells#打开-shell)；Host Files 标签的上传见 [上传](/files#上传)。
 
 ### Threads
 
@@ -158,13 +158,15 @@ Thread 的审批或提问最多等 10 分钟（`air.threadAskMinutes`）。没�
 | **Coordinator model** | 主对话使用的模型 | Coordinator 空闲时立即切换，在回合中则等这一回合结束；没有运行时从下次启动起 |
 | **Model for new Threads** | 之后新开的 Thread 使用的模型和推理强度 | 下一个新开的 Thread；已有的 Thread 不变 |
 
-- 主对话开始后，Coordinator 只能换同一个 Provider 的模型，这一行显示为 **Coordinator model (Claude only)** 或 **Coordinator model (Pi only)**。
+- 所有会话都在 Claude Code 中运行。模型菜单分两组：**Claude** 组是 Anthropic 的模型，**百炼** 组是 Qwen、DeepSeek、Kimi、GLM 等百炼模型。
+- 所有用户都能选百炼模型。Anthropic 的模型只有 `admin` 账号和 **Global settings** 中列出的用户能选，其他用户的菜单不列出它们。已经在用 Anthropic 模型的 Project 照常运行，其他用户能把它换成百炼模型或点击 **Use default**。
 - 点击 **Use default** 回到服务端默认值。服务端默认值由 `admin` 账号在 **Global settings** 的 **AIR defaults** 中设置，分为 **Coordinator default model** 和 **Threads default model**，见 [Settings](/webui#settings)。
-- 都没有设置时用内置默认值：Coordinator 用 `air.provider` 指定的 Provider，Claude Code 为模型别名 `sonnet`，Pi 为百炼上的 DeepSeek V4.1 Flash 1214；Thread 用 Pi 的 DeepSeek V4.1 Flash 1214，推理强度 `high`。
-- Coordinator 的推理强度由 SIREN 固定：Claude Code 为 `medium`，Pi 为 `max`。
-- 报告会话沿用 Coordinator 当时的 Provider、模型和推理强度。
+- 都没有设置时用 `air.providers.claude.defaultModel`，安装包的配置为百炼上的 DeepSeek V4.1 Flash 1214；这个键为空时用 Claude Code 的模型别名 `sonnet`。Thread 的推理强度默认为 `high`。
+- Coordinator 的推理强度由 SIREN 固定为 `medium`。
+- 报告会话沿用 Coordinator 当时的模型和推理强度。
+- v3.2.0 之前用 Pi 的 Coordinator 在下次启动时开始新的对话；Pi 的 Thread 不能继续，它们的对话仍在 **History** 中。
 
-Pi 会话的模型费用记在 Project 的客户 UID 上，见 [客户 UID](/projects#客户-uid)。
+百炼模型的费用记在 Project 的客户 UID 上，见 [客户 UID](/projects#客户-uid)。
 
 ## 报告
 
@@ -205,7 +207,7 @@ Provider 进程因错误退出时，原因后面附带 Provider 给出的错误�
 | 报错 | 处理 |
 | --- | --- |
 | `all N session slots are in use` | 全服务端同时运行的会话数已达上限，而且没有会话可以自动停止，见 [名额已满时](#名额已满时)。等一个会话跑完回合后点击 **Retry**；页面列出空闲的会话时，点击 **Stop and retry** 停止其中一个并重新启动 |
-| `project ... has no order UID` | 当前 Project 没有客户 UID，Pi 不能启动，见 [客户 UID](/projects#客户-uid) |
+| `project ... has no order UID` | 当前 Project 没有客户 UID，百炼模型不能启动，见 [客户 UID](/projects#客户-uid) |
 | `webui.publicURL is required for AIR MCP` 或 CLI 自身的登录错误 | 服务端准备不完整，见 [准备 AIR Provider](/server/air-providers#常见问题) |
 
 ### 名额已满时

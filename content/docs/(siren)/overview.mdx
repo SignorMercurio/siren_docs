@@ -2,7 +2,7 @@
 title: SIREN 概述
 description: SIREN 是什么、由哪些部分组成、能做哪些事
 icon: BookOpen
-verifiedAgainst: v3.1.0
+verifiedAgainst: v3.2.0
 sources:
   - internal/server/webui/frontend/src/app/nav.ts
   - internal/server/webui/frontend/src/app/Sidebar.tsx
@@ -49,7 +49,7 @@ WebUI 侧栏在 Global 和 Project 中各有一组导航，见 [导航](/webui#�
 | --- | --- |
 | [Clients](/clients) | 在线客户端列表：编辑 Note、分配 Project，打开 Shell、Files；单独清理一台主机用 [Clean & terminate](/cleanup) |
 | Provisioning | 经 SOAR 操作阿里云 ECS：[Deploy SIREN](/onboard/provisioning)、**Allow access**、[Configure egress](/onboard/egress)，清理客户端后自动[恢复出站](/cleanup#出站恢复) |
-| [Agentic IR](/air) | 每个 Project 一个主对话：Coordinator 拆分案情，Thread 在服务端用 Claude Code 或 Pi 经 SIREN MCP 排查，操作员审批和控制 |
+| [Agentic IR](/air) | 每个 Project 一个主对话：Coordinator 拆分案情，Thread 在服务端用 Claude Code 经 SIREN MCP 排查，操作员审批和控制 |
 | [Case Board](/air/case-board) | 查看 AIR 写的案情、要你办的事、攻击时间线和报告是否落后 |
 | [Recon](/recon) | 由 AIR 或本地命令按 Profile 采集有上限的主机快照，产出 `.recon.jsonl` 和 Markdown 报告；只记录事实，不下结论。WebUI 没有手动入口 |
 
