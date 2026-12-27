@@ -44,12 +44,15 @@ import { Callout } from "fumadocs-ui/components/callout";
 
 ### Thread 的消息
 
-主对话中，不是你发出的轮次标明来源：
+主对话中，Coordinator 和 Thread 之间的往来各占一行，一个 Thread 一行，点击标题在右栏打开这个 Thread：
 
-| 标记 | 含义 |
+| 行 | 含义 |
 | --- | --- |
-| **Thread messages** | 一个或几个 Thread 的回合结束后，SIREN 发给 Coordinator 的回复。卡片按 Thread 列出标题、轮次和结束方式，点击一行打开这个 Thread，点击 **Full text** 查看 SIREN 发给 Coordinator 的全文 |
+| 向下的弯钩加 Thread 标题 | Coordinator 开了这个 Thread，或给它发了消息。标题后的图标是 Thread 现在的状态：在工作、等你处理或出错；空闲和已结束的不显示。调用失败时仍显示为普通工具行 |
+| 反向的弯钩加 Thread 标题 | Thread 的回合结束后，SIREN 发给 Coordinator 的回复。第二轮起标出 **Turn N**，没有正常结束的标出结束方式。最后一行的 **Full text** 展开 SIREN 发给 Coordinator 的全文 |
 | **Mid-turn notice** | Thread 在回合中发给 Coordinator 的通知 |
+
+回合的工作过程折叠后，这些行仍然显示。
 
 Thread 的对话中，Coordinator 发来的消息标为 **Coordinator**；在 Thread 回合中插入的标为 **Inserted mid-turn**。
 
