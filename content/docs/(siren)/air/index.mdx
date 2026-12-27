@@ -2,7 +2,7 @@
 title: Agentic 应急响应
 description: 在 Project 的主对话中让 Claude Code 通过 SIREN 排查在线主机和云账号
 icon: Brain
-verifiedAgainst: v3.2.0
+verifiedAgainst: v3.3.0
 sources:
   - internal/server/air/runtime.go
   - internal/server/air/coordinator.go
@@ -41,7 +41,7 @@ AIR 是交互式对话，不是无人值守的自动处置：操作员需要盯�
 
 - **一个 Project 一个主对话**：进入 Project 后，**Agentic IR** 页面中间就是主对话，Project 里的所有人看到的是同一份。Global 中没有对话。
 - **Coordinator 分工，Thread 调查**：和你对话的是 Coordinator。它把调查拆成几项任务，开 Thread 去查主机或云账号。Thread 查完向 Coordinator 回报，Coordinator 核对证据后把结论告诉你，并把案情写到 [Case Board](/air/case-board)，见 [Coordinator 与 Thread](/air/sessions#coordinator-与-thread)。
-- **Provider 跑在服务端**：SIREN 以 `siren_server` 进程的系统用户启动对应 CLI。刷新或离开页面不会中断对话。
+- **Provider 跑在服务端**：SIREN 以 `siren_server` 进程的系统用户启动对应 CLI，配置了 [`runAs`](/server/air-providers#以其他用户运行) 时改用该用户。刷新或离开页面不会中断对话。
 - **范围是 Project**：每个会话都注入名为 `siren` 的 MCP Server，只能访问本 Project 的客户端，工作目录是 Project 目录。
 - **界面**：按轮次组织的结构化时间线，见 [GUI 时间线](/air/gui)。
 
@@ -130,7 +130,7 @@ Project 配置了 [云访问](/consoles) 时，Agent 还可以用 `aliyun` 查�
   - **范围**：会话只能看到和操作本 Project 的客户端。
   - **命令黑名单**：`run` 和 `run_batch` 下发前检查 [命令黑名单](/reference/mcp#命令黑名单)，命中时不执行。
   - **`deploy`、`allow`、`egress`**：会修改安全组，`deploy` 还会在目标主机上安装软件。工具说明要求 Agent 只在你明确要求对某个 IP 或某台实例执行时调用，调查请求本身不构成授权。这是给模型的约束，不是 SIREN 的硬开关；调用前是否需要审批取决于 Provider 配置。Thread 没有这三个工具。
-  - **Provider 自带的工具**：Agent 自己的 Shell、文件读写等工具直接在 SIREN 服务端上、以 `siren_server` 的系统用户和会话工作目录执行，不经过命令黑名单；是否需要审批由各 CLI 的配置决定，见 [Provider 差异](/air/providers)。
+  - **Provider 自带的工具**：Agent 自己的 Shell、文件读写等工具直接在 SIREN 服务端上、以运行 CLI 的系统用户和会话工作目录执行，不经过命令黑名单；是否需要审批由各 CLI 的配置决定，见 [Provider 差异](/air/providers)。
   - **凭证**：会话只拿到本 Project、随会话结束失效的 MCP 凭证，长期 MCP 管理凭证不会交给 Provider。本 Project 的阿里云 AccessKey 可由会话中的 `aliyun` 使用。
 </Callout>
 

@@ -2,7 +2,7 @@
 title: 准备 AIR Provider
 description: 在服务端安装并登录 Claude Code，配置百炼网关，供 WebUI 启动 Agentic IR 会话
 icon: Bot
-verifiedAgainst: v3.2.0
+verifiedAgainst: v3.3.0
 sources:
   - config/server_config.yaml
   - cmd/server/root.go
@@ -22,13 +22,15 @@ sources:
   - internal/server/air/project_models.go
   - internal/server/air/case_roles.go
   - internal/server/air/thread_manager.go
+  - internal/server/air/claude_runas.go
+  - internal/server/core/agent_share.go
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
 import { Step, Steps } from "fumadocs-ui/components/steps";
 import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 
-Agentic IR（AIR）会话运行在服务端上：`siren_server` 以自身系统用户启动 Claude Code。Anthropic 的模型和百炼模型都在 Claude Code 中运行。响应人员使用 **Agentic IR** 页面前，运维人员需先完成本页准备；会话用法见 [Agentic 应急响应](/air)。
+Agentic IR（AIR）会话运行在服务端上：`siren_server` 默认以自身系统用户启动 Claude Code，也可以改用一个没有 root 权限的用户，见 [以其他用户运行](#以其他用户运行)。Anthropic 的模型和百炼模型都在 Claude Code 中运行。响应人员使用 **Agentic IR** 页面前，运维人员需先完成本页准备；会话用法见 [Agentic 应急响应](/air)。
 
 ## 前置条件
 
@@ -42,7 +44,7 @@ Agentic IR（AIR）会话运行在服务端上：`siren_server` 以自身系统�
 | Anthropic 的模型 | Claude Code 的模型名，如 `sonnet` | Claude Code 自身登录 | Claude Code 订阅 |
 | 百炼模型 | `bailian/<模型>`，如 `bailian/deepseek-v4.1-flash-1214` | `authTokenFile` 中的百炼 key | Project 的 [客户 UID](/projects#客户-uid) |
 
-历史会话目录：Claude Code 为 `~/.claude/projects`，v3.2.0 之前的 Pi 会话为 `air.providers.pi.agentDir` 下的 `sessions`。`~` 指 `siren_server` 进程用户的主目录。
+历史会话目录：Claude Code 为 `~/.claude/projects`，v3.2.0 之前的 Pi 会话为 `air.providers.pi.agentDir` 下的 `sessions`。`~` 指运行 Claude Code 的用户的主目录：设置了 `runAs` 时是该用户的，否则是 `siren_server` 进程用户的。
 
 ## 操作步骤
 
@@ -129,6 +131,30 @@ air:
   v3.2.0 不再启动 Pi。服务端上已安装的 Pi、`siren-summary-relay` 服务和 `/root/.pi/agent` 不影响 SIREN，可以保留用来查看旧会话的原始文件，也可以按需卸载；`air.providers.pi.agentDir` 只用于在 History 和 Usage 中读取旧会话。
 </Callout>
 
+## 以其他用户运行
+
+`siren_server` 以 root 运行时，Claude Code 也以 root 运行，不能跳过权限确认，也能读到服务端的密钥。设置 `air.providers.claude.runAs` 后，SIREN 以该用户启动 Claude Code：
+
+- 进程使用该用户的 uid、gid 和附加组，`HOME`、`USER`、`LOGNAME` 是该用户的。
+- 环境变量只保留 `LANG`、`LC_*`、`TZ` 和 `TERM`，服务端 `.env` 中的凭证不会传给会话。`PATH` 以该用户的 `~/.local/bin` 开头，去掉服务端用户主目录下的目录。
+- `cliPath` 在该用户的 `PATH` 中查找。
+- 登录状态、权限、技能、命令和历史会话都从该用户的主目录读取。
+- SIREN 新建的 Project 目录和其中的目录归该用户的主组，权限为 `2775`，会话写的文件留在该组中。
+- 当前 Project 的 `aliyun` 和 `opencli` 配置对该组只读，其他 Project 的配置该组不能列出。
+
+切换前，以 root 完成以下准备：
+
+1. 创建用户，例如 `useradd --system --create-home --shell /bin/bash air`，不要加入 sudo 或其他服务的组。
+2. 以该用户安装 Claude Code（`claude install`），写好它的 `~/.claude/settings.json` 并登录。
+3. 把已有的 Project 目录交给该用户的组，例如 `chgrp -R air <Project 目录>`、`chmod -R g+rwX <Project 目录>`，再给其中的目录加上 setgid。
+4. 让该用户能读会话要用的工具配置和凭证文件，并把技能放在它能读的位置。
+5. 把 `~/.claude/projects` 复制到该用户的主目录并改属主，否则旧会话不再出现在 History 和 Usage 中，Coordinator 也接不上原来的对话。
+6. 在 `server_config.yaml` 中设置 `runAs`，重启 SIREN。
+
+<Callout type="warn">
+  所有 Project 的会话共用这个用户，一个 Project 的会话能读到其他 Project 的目录。用户名不存在时，会话不能启动，SIREN 不会退回以自身用户运行。
+</Callout>
+
 ## 检查可用性
 
 Claude Code 的 `cliPath` 可执行时状态显示可用。检查不验证 CLI 是否兼容、是否已登录，也不验证百炼 key；这些问题在会话启动时报错。升级或安装 CLI 后重新检查即可，不需要重启 SIREN。
@@ -167,7 +193,7 @@ v3.0.0 起主对话直接发送操作员的消息，不再用模板生成开场�
 ## 边界
 
 <Callout title="SIREN 只做这些" type="info">
-  - 用 `cliPath` 和 `args` 启动 CLI，为每个会话注入所在 Project 的 SIREN MCP 和会话凭证，并加入要继续的会话 ID。
+  - 用 `cliPath` 和 `args` 启动 CLI，设置了 `runAs` 时以该用户启动，为每个会话注入所在 Project 的 SIREN MCP 和会话凭证，并加入要继续的会话 ID。
   - 加入 **Project settings** 或 **Global settings** 中为 Coordinator 和 Thread 指定的模型。
   - 服务端配置了控制台 Mac 或安装了 aliyun CLI 时，让会话中的 `opencli` 和 `aliyun` 只使用当前 Project 的 [云访问](/consoles) 配置。
   - 在 CLI 已配置的追加提示后，说明 `opencli` 和 `aliyun` 的用法，并告知会话启动时本 Project 的控制台浏览器名称、AccessKey 名称和在线客户端数量。

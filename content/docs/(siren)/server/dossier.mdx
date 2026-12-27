@@ -2,7 +2,7 @@
 title: 部署 Dossier
 description: 把 Dossier 报告编辑器部署到 SIREN 服务端，供 WebUI 打开和编辑报告
 icon: Upload
-verifiedAgainst: v3.2.0
+verifiedAgainst: v3.3.0
 dossierVerifiedAgainst: f3969b2
 sources:
   - cmd/server/root.go
@@ -141,9 +141,9 @@ webui:
 
 ## 交付检查
 
-Dossier 的 [交付检查](/reports#交付检查) 由 SIREN 运行服务端用户的 dossier Skill 中的检查脚本 `~/.agents/skills/dossier/scripts/check_report.py`，与 AIR 交付报告前运行的是同一个脚本。前提：
+Dossier 的 [交付检查](/reports#交付检查) 由 SIREN 运行 dossier Skill 中的检查脚本 `~/.agents/skills/dossier/scripts/check_report.py`，与 AIR 交付报告前运行的是同一个脚本。前提：
 
-- 服务端用户的 `~/.agents/skills/` 下装有 dossier Skill，[Global settings](/webui#settings) 的 **MCP & Skills** 标签中可以看到它。
+- 运行 Claude Code 的用户的 `~/.agents/skills/` 下装有 dossier Skill（设置了 [`runAs`](/server/air-providers#以其他用户运行) 时是该用户，否则是服务端用户），[Global settings](/webui#settings) 的 **MCP & Skills** 标签中可以看到它。
 - 控制主机上有 `python3`。
 
 SIREN 在临时目录中检查编辑器发来的文本，不读取也不改动报告文件。更新检查规则只需更新服务端的 dossier Skill，不需要重新发布 Dossier 或重启服务端。

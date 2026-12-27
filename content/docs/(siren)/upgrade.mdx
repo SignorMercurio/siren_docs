@@ -2,7 +2,7 @@
 title: 升级与数据
 description: 升级服务端和客户端、支持的平台、升级后要核对的配置，以及服务端数据的备份与迁移
 icon: CircleFadingArrowUp
-verifiedAgainst: v3.2.0
+verifiedAgainst: v3.3.0
 sources:
   - internal/server/air/settings.go
   - internal/server/air/threads.go
@@ -130,6 +130,10 @@ Global settings 中服务端的 **Version** 应与 Clients 页每台客户端的
 
 客户端会自动重连并恢复原 Client ID、Note 和 Project 归属，但连续 10 次重连失败（约 5 分钟）后退出，见 [重连行为](/onboard/manual#重连行为)，所以停机时间要尽量短。运行中的 AIR 会话在关闭时结束。服务端启动约 1 分钟后，自动接上被重启打断的排查；关闭时空闲的 Coordinator 和已完成的 Project 不启动，见 [服务端重启](/air/sessions#服务端重启)。
 
+### 升级到 v3.3.0
+
+v3.3.0 不需要修改配置，`air.providers.claude.runAs` 默认为空，Claude Code 仍以服务端用户运行。要改用没有 root 权限的用户，先完成 [以其他用户运行](/server/air-providers#以其他用户运行) 中的准备，再设置 `runAs` 并重启。
+
 ### 升级到 v3.2.0
 
 v3.2.0 删除了 Pi，所有会话都在 Claude Code 中运行，百炼模型经网关接入，见 [百炼模型](/server/air-providers#百炼模型)。升级时注意：
@@ -230,7 +234,7 @@ diff /opt/siren/server_config.yaml /tmp/server_config.new.yaml
 | `webui.projectsBaseDir` 下的子目录 | 各 Project 的 Artifacts 和报告；未设置时位于工作目录下 |
 | `webui.dossierDir` | Dossier 静态文件，以及 Blank template 中粘贴的图片 |
 
-Agentic IR 的会话记录由各 Provider CLI 保存在服务端用户自己的目录中（Pi 为 `air.providers.pi.agentDir`），见 [准备 AIR Provider](/server/air-providers)。控制台浏览器的凭据和登录状态保存在控制台 Mac 上，不在服务端。客户端主机上的文件见 [清理范围](/cleanup#清理范围)。
+Agentic IR 的会话记录由各 Provider CLI 保存在运行它的用户自己的目录中（Pi 为 `air.providers.pi.agentDir`），见 [准备 AIR Provider](/server/air-providers)。控制台浏览器的凭据和登录状态保存在控制台 Mac 上，不在服务端。客户端主机上的文件见 [清理范围](/cleanup#清理范围)。
 
 ## 备份
 

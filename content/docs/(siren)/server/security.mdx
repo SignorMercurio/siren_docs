@@ -2,7 +2,7 @@
 title: 账号与安全边界
 description: SIREN Server 的访问控制模型、各入口的鉴权方式和公网暴露建议
 icon: ShieldCheck
-verifiedAgainst: v3.2.0
+verifiedAgainst: v3.3.0
 sources:
   - internal/server/webui/frontend/src/lib/api.ts
   - internal/server/auth/store.go
@@ -130,6 +130,7 @@ Reports 页面的 **Blank template** 虽然只读，但在其中粘贴的图片�
   - 使用覆盖访问域名、且受浏览器信任的证书，见 [更换证书](/server#更换证书)。
   - 用安全组、防火墙或 VPN 把主 TLS 端口限制为必要来源（操作者和已放行的目标主机）。
   - `SIREN_MCP_ADMIN_TOKEN` 使用高强度随机值，保存在权限为 `600` 的 `.env` 或服务环境中。
+  - 用 [`runAs`](/server/air-providers#以其他用户运行) 让 Claude Code 以没有 root 权限的用户运行，会话读不到服务端的密钥。
   - 只把 WebUI 账号发给可信操作员；人员变动时删除账号。
   - 不要在 Dossier 目录中放置其他文件，也不要在 Blank template 中粘贴敏感截图。
 </Callout>

@@ -2,7 +2,7 @@
 title: 服务端配置
 description: server_config.yaml 的全部配置项、默认值、命令行覆盖和环境变量
 icon: FileCog
-verifiedAgainst: v3.2.0
+verifiedAgainst: v3.3.0
 sources:
   - config/server_config.yaml
   - cmd/server/root.go
@@ -131,6 +131,7 @@ air:
     claude:
       cliPath: claude
       args: []
+      runAs: ""                # 空表示以 siren_server 的用户运行
       defaultModel: bailian/deepseek-v4.1-flash-1214
       gateways:
         bailian:
@@ -261,6 +262,7 @@ SIREN 不写日志文件也不轮转，Logs 页面缓冲重启即清空。按 [�
 | `air.threadRecords` | int | `200` | 每个 Project 的列表中保留的已结束 Thread 数量，更早的从列表移除，对话记录保留；`0` 或负数时使用默认值 |
 | `air.customPromptPrefix` | string | `在 SIREN Client %d 上启动安全应急响应。` | 经 API 指定客户端启动会话时，加在 prompt 前的前缀，占位符为 Client ID。WebUI 不使用 |
 | `air.providers.claude.cliPath` | string | `claude` | Claude Code 的命令名或绝对路径；空字符串使 AIR 不可用 |
+| `air.providers.claude.runAs` | string | 空 | 运行 Claude Code 的系统用户；为空时以 `siren_server` 的用户运行。用户不存在时会话不能启动，见 [以其他用户运行](/server/air-providers#以其他用户运行) |
 | `air.providers.claude.args` | list | `[]` | 附加 CLI 参数；SIREN 接管的参数见 [Provider 参数](/server/air-providers#provider-参数) |
 | `air.providers.claude.defaultModel` | string | 空 | 没有选择模型时使用的模型，如 `bailian/deepseek-v4.1-flash-1214`；为空时用 Claude Code 的 `sonnet` |
 | `air.providers.claude.gateways.<gateway>` | map | — | 在 Claude Code 中运行的第三方模型网关，模型 ID 写作 `<gateway>/<model>`，字段见下表 |
