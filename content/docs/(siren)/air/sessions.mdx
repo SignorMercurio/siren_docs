@@ -93,12 +93,12 @@ sources:
 
 | 分组 | 内容 |
 | --- | --- |
-| **Needs you** | 等待审批或回答的 Thread，问题直接显示在这一行下面；在 [Case Board](/air/case-board) 上写了要你办的事、这件事还没关闭的 Thread 也在这里，标为 **Blocked** |
+| **Needs you** | 等待审批或回答的 Thread，问题直接显示在这一行下面 |
 | **Working** | 正在跑回合的 Thread |
 | **Idle** | 回合已结束、还没有了结的 Thread：回合没有正常完成，或结果还没交给 Coordinator |
 | **Resolved** | 回合正常完成、结果已交给 Coordinator 的 Thread，默认折叠 |
 
-每行在标题下面显示这个 Thread 最近写到 Case Board 的一条内容。回复或通知已经发出、Coordinator 还没处理时，行上显示 **Reported; the Coordinator has not handled it** 或 **Notified; the Coordinator has not handled it**。
+每行在标题下面显示这个 Thread 最近写到 Case Board 的一条内容。它在 [Case Board](/air/case-board) 上写的要办的事还没关闭时，行上显示 **Awaiting customer**。回复或通知已经发出、Coordinator 还没处理时，行上显示 **Reported; the Coordinator has not handled it** 或 **Notified; the Coordinator has not handled it**。
 
 点击一行打开这个 Thread 的完整对话，界面与主对话相同，见 [GUI 时间线](/air/gui)。Thread 有自己的输入框，可以直接对它说话。你在 Thread 中发起的回合，结果直接看这个 Thread，回合正常结束时不通知 Coordinator；这个 Thread 下一次给 Coordinator 发消息时，SIREN 附上你写的话。
 
@@ -118,7 +118,7 @@ sources:
 | Thread | 右栏 **Threads** 的 **Needs you** 分组，卡片在该行下面，不用打开 Thread |
 | 报告会话 | 右栏的 **Report session** 标签 |
 
-卡片的用法见 [审批与提问](/air/gui#审批与提问)。Thread 写在 Case Board 上、还没关闭的要你办的事也计入这个数量，点击 Case Board 的 **To do** 中这一行打开对应的 Thread；Coordinator 写的要办的事只在 Case Board 上显示。Global 的 [Projects](/projects) 页有 **Needs you** 一列，列出各 Project 等你处理的数量。
+卡片的用法见 [审批与提问](/air/gui#审批与提问)。Case Board 上的要办的事等的是客户，不计入这个数量。Global 的 [Projects](/projects) 页有 **Needs you** 一列，列出各 Project 等你处理的数量。
 
 ### 回答 Thread 的审批和提问
 
@@ -143,7 +143,6 @@ Thread 的审批或提问最多等 10 分钟（`air.threadAskMinutes`）。没�
 | Coordinator 的一轮失败 | `Failed: <失败原因>` |
 | Coordinator、Thread 或报告会话等待审批 | `Approve: <要执行的命令或路径>` |
 | Coordinator、Thread 或报告会话等待回答 | `Question: <问题>` |
-| Thread 在 Case Board 上写了要你办的事 | `Waits for you: <这件事的内容>` |
 
 - Thread 的一个回合结束不通知，它的回复由 Coordinator 阅读。
 - 引用的内容超过 120 个字符时截断。

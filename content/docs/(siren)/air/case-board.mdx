@@ -2,7 +2,7 @@
 title: Case Board
 description: 查看 AIR 写的案情、要你办的事、攻击时间线和实体，以及报告写完后案情是否有变化
 icon: ListChecks
-verifiedAgainst: v3.2.0
+verifiedAgainst: v3.3.0
 sources:
   - internal/server/casework/mcp.go
   - internal/server/casework/store.go
@@ -34,11 +34,11 @@ Thread 不写案情，它把查到的结论写在回复里，由 Coordinator 汇
 
 ## 在右栏看
 
-Project 的 **Agentic IR** 页面右栏默认打开 **Case Board** 标签。它先列出 **To do**（要办的事），再显示案情。
+Project 的 **Agentic IR** 页面右栏默认打开 **Case Board** 标签。它先列出 **Awaiting customer**（要办的事），再显示案情。
 
-- **To do** 按等待时间排列，等得最久的在前。每行写谁要做什么，下面一行写这件事能确定什么。默认显示 5 条，点击 **Show N more** 查看其余。
-- 点击一行，打开等这件事的 Thread，在那里回答。Coordinator 写的要办的事没有对应的 Thread，在主对话里回答。
-- 事情办完或不再需要时，AIR 把它关闭，它从列表中消失。
+- **Awaiting customer** 按等待时间排列，等得最久的在前。每行写谁要做什么，下面一行写这件事能确定什么。默认显示 5 条，点击 **Show N more** 查看其余。
+- 点击一行，打开写这件事的 Thread。客户答复后，在这个 Thread 或主对话中告诉 AIR。要办的事等的是客户，不计入 **Needs you**。
+- 事情办完或不再需要时，AIR 把它关闭，它从列表中消失。Coordinator 从你那里得到答复时，也关闭 Thread 写的条目。
 - 案情中带证据链接的句子，点击链接在右栏打开对应的证据文件并定位到引用的行。
 
 AIR 还没写案情时显示 **No note yet**。
@@ -49,7 +49,7 @@ AIR 还没写案情时显示 **No note yet**。
 
 | 标签页 | 内容 |
 | --- | --- |
-| **Case** | **To do** 和案情，与右栏相同。这里不能打开 Thread |
+| **Case** | **Awaiting customer** 和案情，与右栏相同。这里不能打开 Thread |
 | **Timeline** | 攻击时间线，标签上的数字是未撤回的事件数 |
 | **Entities** | 实体，标签上的数字是实体数 |
 
@@ -81,7 +81,7 @@ AIR 还没写案情时显示 **No note yet**。
 
 ## 交报告前：看报告是否落后
 
-写报告前先看 **To do** 是否还有没办的事，再决定继续排查，还是在报告中说明缺口。
+写报告前先看 **Awaiting customer** 是否还有没办的事，再决定继续排查，还是在报告中说明缺口。
 
 AIR 写完报告后会登记它。报告显示在整页的标签页上方。一份报告覆盖整个看板，之后案情或时间线事件有变化时，报告变成橙色提示：
 

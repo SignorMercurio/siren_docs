@@ -243,7 +243,7 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 | `done` | `true` 关闭这一条，`false` 重新打开 |
 | `result` | 关闭时写结果 |
 
-条目只关闭，不删除。Thread 写的条目记下这个 Thread：条目没关闭时，这个 Thread 在 **Threads** 列表的 **Needs you** 分组中。
+条目只关闭，不删除。Thread 写的条目记下这个 Thread：条目没关闭时，**Threads** 列表在这个 Thread 的行上标出 **Awaiting customer**，条目不计入等你处理的数量。Coordinator 从用户那里得到答复时，也关闭 Thread 写的条目。
 
 `events` 记录攻击时间线，每次最多 50 条，不传 `id` 时新建。除 `clock_note`、`reason`、`attack`、`entities`、`evidence` 外，新建时都要提供。事件不能删除；`entities`、`evidence` 追加到已有列表，`attack` 传入时整体替换：
 
