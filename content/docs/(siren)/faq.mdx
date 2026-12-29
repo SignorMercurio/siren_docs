@@ -68,7 +68,7 @@ import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 
 </Accordion>
 
-<Accordion title="WebUI 没有登录页，Global settings 显示 Disabled (local access)">
+<Accordion title="WebUI 没有登录页，账号菜单里没有退出登录">
 
 启动时账号库不存在或没有账号，本次运行不鉴权。用 `siren_server user add` 创建账号后重启，见 [WebUI 账号](/server/security#webui-账号)。
 
@@ -151,7 +151,7 @@ SIREN 在下发安装命令前先查询该实例的云助手状态。云助手�
 
 <Accordion title="Provider 显示不可用">
 
-**Global settings** 中 **Server** 标签的 **AIR runtime** 列出每个 Provider 是否可用和不可用的原因，处理见 [准备 AIR Provider](/server/air-providers#常见问题)。
+AIR 整体不可用时，Project 的 Agentic IR 页面显示 **AIR is not available** 和原因。单个 Provider 不可用时，**Project settings** 的模型菜单中它的模型不可选，并标出原因。处理见 [准备 AIR Provider](/server/air-providers#常见问题)。
 
 </Accordion>
 

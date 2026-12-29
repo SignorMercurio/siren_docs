@@ -45,7 +45,7 @@ import { Step, Steps } from "fumadocs-ui/components/steps";
 
 查看版本：
 
-- **服务端**：Global 侧栏底部的 **Global settings** → **Server** 标签的 **Version**。
+- **服务端**：点击侧栏左下角的账号，菜单底部的 **Version**。
 - **客户端**：[Clients](/clients#表格列) 页悬停 **Host** 单元格，主机卡片中的 **Version**。
 - **命令行**：`siren --version`、`siren_server --version`。
 
@@ -119,7 +119,7 @@ Dossier 运行时不随服务端升级。从 v2.40.0 之前的版本升级时，
 
 ### 核对版本
 
-Global settings 中服务端的 **Version** 应与 Clients 页每台客户端的 **Version** 一致。客户端启动失败时，先看 [升级后核对配置](#升级后核对配置)。
+账号菜单中服务端的 **Version** 应与 Clients 页每台客户端的 **Version** 一致。客户端启动失败时，先看 [升级后核对配置](#升级后核对配置)。
 
 </Step>
 </Steps>
@@ -158,7 +158,7 @@ v3.0.0 把 Agentic IR 改成每个 Project 一个主对话，见 [主对话与 T
 
 - **升级前的会话**：不再出现在主界面。它们在各 Project 的 **History** 中，可以作为 Thread 接着查，见 [继续以前的会话](/air/sessions#继续以前的会话)。
 - **已完成的 Project**：升级前已经是 **Done** 的 Project 不会自动回收客户端和云访问。要回收，把状态改回 **Responding** 再选一次 **Done**，见 [完成 Project](/projects#完成-project)。
-- **默认模型**：Claude 的内置默认模型从 `opus` 改为 `sonnet`。Coordinator 和 Thread 的默认模型在 **Global settings** 中分别设置，见 [选择模型](/air/sessions#选择模型)。升级后核对一次。
+- **默认模型**：Claude 的内置默认模型从 `opus` 改为 `sonnet`。Coordinator 和 Thread 的默认模型在 [AIR 默认值](/webui#air-默认值) 中分别设置，见 [选择模型](/air/sessions#选择模型)。升级后核对一次。
 - **配置**：`air.prompt` 已删除，留在 `server_config.yaml` 中不报错，也不起作用。新增的 `air.threadIdleMinutes`、`air.threadAskMinutes`、`air.threadRecords`、`webui.upload.maxFileBytes` 和 `webui.upload.stagingBytes` 都有默认值，见 [服务端配置](/reference/server-config)。
 - **钉钉群**：不再有手动改挂。群按 UID 自动挂到对应的 Project，见 [RAVEN 群](/projects#raven-群)。
 - **手动调查工具**：**Investigations** 页已删除，见 [原来的三个手动工具](#原来的三个手动工具)。
@@ -221,7 +221,7 @@ diff /opt/siren/server_config.yaml /tmp/server_config.new.yaml
 | `data/client_ids.json` | 客户端身份与 Client ID 的对应关系 |
 | `data/client_notes.json` | 客户端 Note |
 | `data/egress.json` | **Configure egress** 的恢复记录。丢失后清理客户端时无法再自动[恢复出站](/cleanup#出站恢复) |
-| `data/air_settings.json` | [Global settings](/webui#settings) 中的 AIR 全局默认值 |
+| `data/air_settings.json` | [AIR 默认值](/webui#air-默认值) |
 | `data/air_project_models.json` | 各 Project 在 **Project settings** 中选的模型 |
 | `data/air_coordinators.json`、`data/air_threads.json` | 各 Project 的主对话和 Thread 记录。丢失后主对话从头开始，Thread 列表清空 |
 | `data/reclaims.json` | 已完成 Project 的 [回收记录](/projects#完成-project) |
@@ -294,7 +294,7 @@ Agentic IR 的会话记录由各 Provider CLI 保存在运行它的用户自己�
 
 ### 启动并核对
 
-按 [用 systemd 启动](/server#用-systemd-启动) 写入 `siren.service` 并启动，在 **Global settings** 的 **Server** 标签中确认 **Authentication**、**Dossier** 和 **AIR runtime** 正常，在 Clients 页确认客户端以原 Client ID 重新上线。
+按 [用 systemd 启动](/server#用-systemd-启动) 写入 `siren.service` 并启动，确认 WebUI 要求登录、Reports 页能打开报告、Project 的 Agentic IR 页面能发送请求，在 Clients 页确认客户端以原 Client ID 重新上线。
 
 </Step>
 </Steps>

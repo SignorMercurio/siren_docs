@@ -54,7 +54,11 @@ import { Callout } from "fumadocs-ui/components/callout";
 
 回合的工作过程折叠后，这些行仍然显示。
 
-Thread 的对话中，Coordinator 发来的消息标为 **Coordinator**；在 Thread 回合中插入的标为 **Inserted mid-turn**。
+Thread 的对话中，和 Coordinator 的往来也显示为消息：
+
+- Coordinator 发来的消息标为 **Coordinator**；在 Thread 回合中插入的标为 **Inserted mid-turn**。
+- Thread 在回合中发给 Coordinator 的通知标为 **To Coordinator** 和 **Mid-turn notice**，带通知的种类（**Fact**、**For the user** 或 **Stuck**）、正文和 **Evidence**。发送失败的通知仍显示为普通工具行。
+- Coordinator 发起的回合结束后，回复下方有一行 **Sent to Coordinator**，表示这条回复已经发给 Coordinator；还没发出时显示 **Waiting for the Coordinator**。
 
 ## 发送请求与调整方向
 

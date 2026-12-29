@@ -43,7 +43,7 @@ Global 的导航：
 | **Tools** | [Shells](/shells)、[Host Files](/files)、[Cloud Access](/consoles) | 交互式终端；客户端文件浏览和上传下载；客户云控制台的独立浏览器和 AccessKey |
 | **Evidence** | [Artifacts](/artifacts)、[Reports](/reports) | 服务端证据目录；全部 Project 的 Dossier 应急报告 |
 | **System** | [Usage](/usage)、[Logs](/logs) | AI 用量与费用统计；操作记录与服务端运行日志 |
-| 底部 | [Global settings](#settings) | AIR 默认值、MCP 与 Skills、服务端状态 |
+| 底部 | [Personal settings](#settings) | 个人偏好、账号和常用请求；`admin` 账号还有 AIR 默认值 |
 
 Project 的导航：
 
@@ -52,7 +52,7 @@ Project 的导航：
 | **Respond** | [Agentic IR](/air)、[Clients](/clients) | 主对话、Thread 和 Case Board；本 Project 的客户端与 **Provisioning** |
 | **Tools** | [Shells](/shells)、[Host Files](/files)、[Cloud Access](/consoles) | 同上，只针对本 Project 的客户端和云访问；Shells 和 Host Files 也能在 Agentic IR 页面的右栏打开 |
 | **Evidence** | [Artifacts](/artifacts)、[Reports](/reports) | 本 Project 的文件和报告，在整页宽度下阅读；右栏也能打开它们 |
-| 底部 | [Project settings](#settings) | 本 Project 的模型和客户 UID |
+| 底部 | [Project settings](#settings)、[Personal settings](#settings) | 本 Project 的模型和客户 UID；个人设置同上 |
 
 Project 的 Threads 和 [Case Board](/air/case-board) 不在导航中，在 **Agentic IR** 页面的右栏打开，见 [右栏](/air/sessions#右栏)。
 
@@ -60,7 +60,7 @@ Project 的 Threads 和 [Case Board](/air/case-board) 不在导航中，在 **Ag
 
 - **Search**：侧栏顶部，按名称到达客户端、Project、页面和命令，见 [搜索与命令](#搜索与命令)。
 - **范围菜单**：侧栏顶部显示当前 Project 名称或 **Global**，点击后在 Global 和各 Project 之间切换，见 [范围菜单](#范围菜单)。
-- **账号菜单**：侧栏左下角，显示当前账号的显示名称（没有时显示用户名），提供主题切换、[Personal settings](#settings)、本文档（**Docs**）、问题反馈（**Feedback**）和退出登录。主题见 [浅色与深色主题](#浅色与深色主题)。
+- **账号菜单**：侧栏左下角，显示当前账号的显示名称（没有时显示用户名），提供主题切换、本文档（**Docs**）、问题反馈（**Feedback**）和退出登录，底部的 **Version** 是服务端版本。主题见 [浅色与深色主题](#浅色与深色主题)。
 
 每个页面、工具标签、Thread 和选中文件都有自己的 URL，可以刷新或分享。
 
@@ -120,15 +120,16 @@ Project 的 Threads 和 [Case Board](/air/case-board) 不在导航中，在 **Ag
 
 ## Settings
 
-设置按作用范围分在三处：
+设置按作用范围分在两处：
 
 | 页面 | 入口 | 内容 |
 | --- | --- | --- |
-| **Personal settings** | 左下角的账号菜单 | 只属于你的偏好、账号和常用请求 |
+| **Personal settings** | Global 和 Project 侧栏底部 | 只属于你的偏好、账号和常用请求；`admin` 账号还有全部用户共用的 AIR 默认值 |
 | **Project settings** | Project 侧栏底部 | 本 Project 的模型和客户 UID |
-| **Global settings** | Global 侧栏底部 | 全部用户共用的 AIR 默认值，MCP 与 Skills，服务端状态 |
 
 ### Personal settings
+
+`admin` 账号的页面分 **Personal** 和 **AIR** 两个标签，服务端未启用鉴权时任何人都能看到这两个标签。其他账号的页面没有标签，只有下面三区。
 
 - **Preferences**：只保存在当前浏览器，不跟随账号同步。
   - **Language**：界面语言，见 [界面语言](#界面语言)。
@@ -142,17 +143,16 @@ Project 的 Threads 和 [Case Board](/air/case-board) 不在导航中，在 **Ag
 - **Coordinator model** 和 **Model for new Threads**：本 Project 的主对话和新 Thread 使用的模型，点击 **Use default** 回到服务端默认值，见 [选择模型](/air/sessions#选择模型)。
 - **Billing UID**：本 Project 的 [客户 UID](/projects#客户-uid)，点击 **Change** 修改。
 
-### Global settings
+### AIR 默认值
 
-分三个标签：
+Personal settings 的 **AIR** 标签保存全部用户共用的 AIR 默认值，只有用户名为 `admin` 的账号能看到和修改；服务端未启用鉴权时任何人都能修改。点击 **Save** 后对之后启动的会话生效，已在运行的会话不受影响。
 
-- **AIR**：全部用户共用的 AIR 默认值，只有用户名为 `admin` 的账号能看到和修改；服务端未启用鉴权时任何人都能修改。点击 **Save** 后对之后启动的会话生效，已在运行的会话不受影响。
-  - **Coordinator default model** 和 **Threads default model**：没有在 Project settings 中另选模型的 Project 使用它们。都没有保存过时用 SIREN 的内置默认值，见 [选择模型](/air/sessions#选择模型)。
-  - **Users who can choose Claude**：能在 Project settings 中选 Claude Code 模型的用户，填显示名称，用空格分隔；`admin` 账号始终能选，不用填。保存后立即生效，见 [选择模型](/air/sessions#选择模型)。
-  - **Quick prompts**：全部用户共用的常用请求，每项有名称和文本，点击 **Add quick prompt** 添加。从没保存过时显示内置的五项：排查告警、同步给客户、写阶段简报、写正式报告、审校报告。保存后立即生效，其他已打开的页面刷新后更新；删除全部并保存后，不再显示常用请求。
-  - 保存前别人已经改过时，页面提示 **Reload**；重新加载会用对方的版本替换你未保存的修改。
-- **MCP & Skills**：只读列出 AIR 会话可用的 MCP 服务器和服务端 `~/.agents/skills` 下的 Skills。MCP 服务器标出来源 Provider，SIREN 自己的 MCP 排在最前；页面不显示 MCP 的请求头、令牌和命令参数。
-- **Server**：只读的版本号、鉴权状态与当前用户、Dossier 目录，以及每个 AIR Provider 是否可用；Provider 不可用时显示原因。
+- **Coordinator default model** 和 **Threads default model**：没有在 Project settings 中另选模型的 Project 使用它们。都没有保存过时用 SIREN 的内置默认值，见 [选择模型](/air/sessions#选择模型)。
+- **Users who can choose Claude**：能在 Project settings 中选 Claude Code 模型的用户，填显示名称，用空格分隔；`admin` 账号始终能选，不用填。保存后立即生效，见 [选择模型](/air/sessions#选择模型)。
+- **Quick prompts**：全部用户共用的常用请求，每项有名称和文本，点击 **Add quick prompt** 添加。从没保存过时显示内置的五项：排查告警、同步给客户、写阶段简报、写正式报告、审校报告。保存后立即生效，其他已打开的页面刷新后更新；删除全部并保存后，不再显示常用请求。
+- 保存前别人已经改过时，页面提示 **Reload**；重新加载会用对方的版本替换你未保存的修改。
+
+WebUI 不再列出 MCP 服务器、Skills、鉴权状态、Dossier 目录和各 Provider 的状态。服务端版本在账号菜单底部；AIR 不可用时，Project 的 Agentic IR 页面显示 **AIR is not available** 和原因。
 
 ## 浅色与深色主题
 
@@ -188,4 +188,4 @@ WebUI 提供简体中文和英文两种界面语言。首次打开时界面跟�
 | 搜索面板 | Search → 搜索、Open sessions → 打开的会话、Switch project → 切换项目、Go to → 前往、Commands → 命令、Undo → 撤销 |
 | 范围菜单 | Search projects → 搜索项目、Global → 全局、Recent → 最近、In progress → 进行中、No matching projects → 没有匹配的项目 |
 | 账号菜单 | Theme → 主题、Follow system → 跟随系统、Light → 浅色、Dark → 深色、Personal settings → 个人设置、Docs → 文档、Feedback → 反馈 |
-| 设置 | Project settings → 项目设置、Global settings → 全局设置、MCP & Skills → MCP 与技能、Server → 服务器 |
+| 设置 | Project settings → 项目设置、Personal settings → 个人设置 |

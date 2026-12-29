@@ -208,8 +208,8 @@ Shell 没有空闲超时。
 | Thread 的审批和提问等待操作员 | 10 分钟；`0` 或负数不等待 | `air.threadAskMinutes` | [回答 Thread 的审批和提问](/air/sessions#回答-thread-的审批和提问) |
 | Thread 回复转给 Coordinator | 一条消息中各 Thread 的回复合计 18,000 个字符，平均分配，每个至少 2,000 个字符，只有一个回复时全部给它，超出时截断 | | [Coordinator 与 Thread](/air/sessions#coordinator-与-thread) |
 | 列表中保留的已结束 Thread | 每个 Project 200 个；`0` 或负数时使用默认值 | `air.threadRecords` | [Coordinator 与 Thread](/air/sessions#coordinator-与-thread) |
-| Global settings 和 Project settings 中的模型 | 128 个字符 | | [Settings](/webui#settings) |
-| Global settings 和 Personal settings 中的常用请求 | 12 项；名称 24 个字符，文本 4 KiB | | [Settings](/webui#settings) |
+| AIR 默认值和 Project settings 中的模型 | 128 个字符 | | [Settings](/webui#settings) |
+| 共用的和个人的常用请求 | 12 项；名称 24 个字符，文本 4 KiB | | [Settings](/webui#settings) |
 | 每个会话的回放缓存 | 4 MiB；`0` 或负数时使用默认值 | `air.replayBufferBytes` | [会话管理](/air/sessions) |
 | 粘贴图片 | PNG、JPEG、WebP、GIF；每条消息 4 张，单张 8 MiB | | [GUI](/air/gui) |
 | 每个 GUI 会话排队的消息 | 20 条 | | [排队消息](/air/gui#排队消息) |

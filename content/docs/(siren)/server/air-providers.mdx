@@ -65,12 +65,14 @@ Agentic IR（AIR）会话运行在服务端上：`siren_server` 默认以自身�
 把百炼的 API Key 写入一个只有服务端用户能读的文件：
 
 ```bash title="服务端（root）"
-install -d -m 700 /opt/siren/secrets
-install -m 600 /dev/null /opt/siren/secrets/bailian.key
-printf '%s' '<百炼 API Key>' > /opt/siren/secrets/bailian.key
+install -d -m 700 /etc/siren/secrets
+install -m 600 /dev/null /etc/siren/secrets/bailian.key
+printf '%s' '<百炼 API Key>' > /etc/siren/secrets/bailian.key
 ```
 
 文件权限不是 `0600` 时，百炼模型的会话不能启动。
+
+SIREN 默认把 key 作为 `Authorization: Bearer <key>` 发给网关。网关从别的 HTTP 头读 key 时，在网关配置中用 `authHeader` 写出头的名称，如 `authHeader: x-api-key`，见 [服务端配置](/reference/server-config)。
 
 </Step>
 <Step>
@@ -92,7 +94,7 @@ air:
       gateways:
         bailian:
           baseUrl: https://<百炼应用地址>/apps/anthropic
-          authTokenFile: /opt/siren/secrets/bailian.key
+          authTokenFile: /etc/siren/secrets/bailian.key
           headers:
             x-dashscope-euid: '{"bizType":"B2B","moduleType":"Third-partyproducts","moduleCode":"sos_aimss_public_cn","accountType":"Aliyun","accountId":"${SIREN_ORDER_UID}"}'
           models:
@@ -159,13 +161,13 @@ air:
 
 Claude Code 的 `cliPath` 可执行时状态显示可用。检查不验证 CLI 是否兼容、是否已登录，也不验证百炼 key；这些问题在会话启动时报错。升级或安装 CLI 后重新检查即可，不需要重启 SIREN。
 
-**Global settings** 页 **Server** 标签中的 **AIR runtime** 显示 AIR 不可用的原因；每次打开这个页面都会重新检查。
+AIR 不可用时，Project 的 Agentic IR 页面显示 **AIR is not available** 和原因，点击重试会重新检查。单个 Provider 不可用时，**Project settings** 的模型菜单在它的名称旁标出原因。
 
 | 显示内容 | 处理 |
 | --- | --- |
 | `Claude CLI was not found` | 安装 Claude Code，或把 `cliPath` 改为绝对路径后重启 |
 | `Claude gateway bailian has no authTokenFile` | 在网关配置中写 `authTokenFile` 后重启 |
-| `Claude gateway bailian key file ... has mode ...; expected 0600` | `chmod 600 /opt/siren/secrets/bailian.key` |
+| `Claude gateway bailian key file ... has mode ...; expected 0600` | `chmod 600 /etc/siren/secrets/bailian.key` |
 | `Claude gateway bailian key file ... is empty` | 按上文写入 key |
 | `the project has no order UID; ...` | 在 Projects 页填写客户 UID，见 [客户 UID](/projects#客户-uid) |
 
@@ -184,7 +186,7 @@ Claude Code 的 `cliPath` 可执行时状态显示可用。检查不验证 CLI �
 
 SIREN MCP 配置、会话 ID、GUI 传输参数和百炼模型的 `--settings` 由 SIREN 加入，不要写进 `args`。百炼模型的会话中，`args` 里的 `--settings` 会被 SIREN 的设置替换。
 
-权限、沙箱、Shell 审批和工具限制写进 Claude Code 的用户配置或 `args`，SIREN 不配置。模型在 WebUI 的 **Project settings** 和 **Global settings** 中指定，都没有指定时用 SIREN 的内置默认值，不沿用 CLI 配置，见 [选择模型](/air/sessions#选择模型)。
+权限、沙箱、Shell 审批和工具限制写进 Claude Code 的用户配置或 `args`，SIREN 不配置。模型在 WebUI 的 **Project settings** 和 [AIR 默认值](/webui#air-默认值) 中指定，都没有指定时用 SIREN 的内置默认值，不沿用 CLI 配置，见 [选择模型](/air/sessions#选择模型)。
 
 ### 已删除的 Prompt 模板
 
@@ -194,7 +196,7 @@ v3.0.0 起主对话直接发送操作员的消息，不再用模板生成开场�
 
 <Callout title="SIREN 只做这些" type="info">
   - 用 `cliPath` 和 `args` 启动 CLI，设置了 `runAs` 时以该用户启动，为每个会话注入所在 Project 的 SIREN MCP 和会话凭证，并加入要继续的会话 ID。
-  - 加入 **Project settings** 或 **Global settings** 中为 Coordinator 和 Thread 指定的模型。
+  - 加入 **Project settings** 或 AIR 默认值中为 Coordinator 和 Thread 指定的模型。
   - 服务端配置了控制台 Mac 或安装了 aliyun CLI 时，让会话中的 `opencli` 和 `aliyun` 只使用当前 Project 的 [云访问](/consoles) 配置。
   - 在 CLI 已配置的追加提示后，说明 `opencli` 和 `aliyun` 的用法，并告知会话启动时本 Project 的控制台浏览器名称、AccessKey 名称和在线客户端数量。
   - 启动百炼模型的会话时，传入网关地址、key 和带客户 UID 的计费请求头。

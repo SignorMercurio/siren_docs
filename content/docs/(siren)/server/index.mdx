@@ -130,10 +130,11 @@ journalctl -u siren -f
 
 ### 打开 Web 控制台
 
-浏览器访问 `https://<控制主机域名或 IP>`，用刚创建的账号登录，打开侧栏底部的 **Global settings**，在 **Server** 标签中核对：
+浏览器访问 `https://<控制主机域名或 IP>`，用刚创建的账号登录，然后核对：
 
-- **Authentication** 显示 `Signed in as <用户名>`。显示 **Disabled (local access)** 说明本次启动未启用鉴权，按上一步处理。
-- **Dossier** 和 **AIR runtime** 显示可用；否则按提示处理，或见 [部署 Dossier](/server/dossier)、[准备 AIR Provider](/server/air-providers)。
+- 页面要求登录，侧栏左下角的账号菜单中有退出登录。没有登录页说明本次启动未启用鉴权，按上一步处理。
+- **Reports** 页的 **Blank template** 能打开；否则见 [部署 Dossier](/server/dossier#验证)。
+- 新建一个 Project，它的 Agentic IR 页面能发送请求。显示 **AIR is not available** 时按页面上的原因处理，或见 [准备 AIR Provider](/server/air-providers)。
 
 接下来按 [选择接入方式](/onboard) 部署第一个客户端。
 

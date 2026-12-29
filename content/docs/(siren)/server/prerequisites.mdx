@@ -132,13 +132,13 @@ egress:
 ## Dossier 目录
 
 - **配置**：`webui.dossierDir`，安装包配置为 `/opt/siren/dossier`。需要单独部署 Dossier 静态文件，见 [部署 Dossier](/server/dossier)。
-- **缺失时**：Reports 仍列出报告，但无法在 Dossier 中打开；Global settings 的 **Dossier** 一栏显示原因。
+- **缺失时**：Reports 仍列出报告，但无法在 Dossier 中打开，原因见 [部署 Dossier](/server/dossier#验证)。
 
 该目录通过 `/dossier/` 不鉴权对外提供，不要存放其他文件，见 [`/dossier/` 不鉴权](/server/security#dossier-不鉴权)。
 
 ## AIR Provider CLI
 
-在控制主机上安装并登录 Claude Code，由 `air.providers.claude` 指定路径、参数和百炼网关，见 [准备 AIR Provider](/server/air-providers)。缺失时 Global settings 的 **AIR runtime** 下显示不可用及原因。
+在控制主机上安装并登录 Claude Code，由 `air.providers.claude` 指定路径、参数和百炼网关，见 [准备 AIR Provider](/server/air-providers)。缺失时 Project 的 Agentic IR 页面显示 **AIR is not available** 及原因。
 
 AIR 会话只能在 Project 中启动，Global 视图中不能启动。百炼模型的会话还要求 Project 填写 [客户 UID](/projects#客户-uid)。
 

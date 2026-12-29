@@ -68,7 +68,7 @@ cd /opt/siren
 `user add` 和 `user reset-password` 生成 16 个字符的随机密码，只打印一次。把它交给账号的使用者，由对方登录后自己修改。
 
 <Callout title="没有账号时不鉴权" type="error">
-  服务端只在启动时检查账号库。账号库不存在或没有任何账号时，本次运行期间 Web 控制台和所有 `/api/*` 都不需要登录，日志提示 `WebUI auth disabled; run 'siren_server user add'`，Global settings 的 **Authentication** 显示 **Disabled (local access)**。创建第一个账号后必须重启服务端才会启用鉴权。
+  服务端只在启动时检查账号库。账号库不存在或没有任何账号时，本次运行期间 Web 控制台和所有 `/api/*` 都不需要登录，日志提示 `WebUI auth disabled; run 'siren_server user add'`，账号菜单中没有退出登录，Personal settings 中没有 **Account** 一区。创建第一个账号后必须重启服务端才会启用鉴权。
 </Callout>
 
 启用鉴权后：
@@ -81,14 +81,14 @@ cd /opt/siren
 
 ### 账号的权限范围
 
-除了只有 `admin` 账号能修改 AIR 共用默认值，以及只有 `admin` 账号和它在 **Global settings** 中列出的用户能选 Claude Code 模型，所有账号权限相同。其他账号不能把用户名改成 `admin`。Project 是工作区划分，Project 负责人只是标注，二者都不是权限边界，任何账号都能切换到任意 Project 或 Global 视图。一个 WebUI 账号可以：
+除了只有 `admin` 账号能修改 AIR 共用默认值，以及只有 `admin` 账号和它在 [AIR 默认值](/webui#air-默认值) 中列出的用户能选 Claude Code 模型，所有账号权限相同。其他账号不能把用户名改成 `admin`。Project 是工作区划分，Project 负责人只是标注，二者都不是权限边界，任何账号都能切换到任意 Project 或 Global 视图。一个 WebUI 账号可以：
 
 - 操作所有在线客户端：Shell、Host Files 上传覆盖、Recon、清理，以及部署和出站放行等云端写操作。
 - 在 Global 视图的 Artifacts 中浏览、下载、上传、重命名、移动和删除服务端工作目录下的文件。状态目录、账号库、配置、证书、二进制和 `.env` 等点号开头的文件受保护，见 [服务端自身文件](/artifacts#服务端自身文件)。
 - 查看全部操作记录和服务端日志，见 [Logs 包含敏感信息](#logs-包含敏感信息)。
 - 在 [Cloud Access](/consoles) 中打开任意 Project 的控制台浏览器，以其中登录的客户账号操作，并添加和删除任意 Project 的 AccessKey（页面不显示 Secret）。
 - 在 [Usage](/usage) 页面查看所有 Project 的 AI 用量和估算费用。
-- 在 [Personal settings](/webui#settings) 中维护自己的常用请求，在任意 Project 的 **Project settings** 中修改它的模型和客户 UID。`admin` 账号还能在 **Global settings** 中修改全部用户共用的 AIR 默认模型和常用请求，以及能选 Claude Code 模型的用户，见 [选择模型](/air/sessions#选择模型)。
+- 在 [Personal settings](/webui#settings) 中维护自己的常用请求，在任意 Project 的 **Project settings** 中修改它的模型和客户 UID。`admin` 账号还能在 Personal settings 的 **AIR** 标签中修改全部用户共用的 AIR 默认模型和常用请求，以及能选 Claude Code 模型的用户，见 [选择模型](/air/sessions#选择模型)。
 - 把任意 Project 改为 **Done**，这会卸载它的客户端并删除它的云访问，见 [完成 Project](/projects#完成-project)。
 - 使用任意 Project 的 Agentic IR 主对话和 Thread。Provider CLI 以服务端进程身份运行在控制主机上，其自带的 Shell 和文件工具直接作用于控制主机；审批和沙箱由 Provider 自身配置决定。
 
@@ -126,7 +126,7 @@ Reports 页面的 **Blank template** 虽然只读，但在其中粘贴的图片�
 ## 公网暴露建议
 
 <Callout title="上线前核对" type="warn">
-  - 启动前用 `siren_server user add` 创建至少一个账号，启动后在 Global settings 中确认 **Authentication** 显示已登录用户。
+  - 启动前用 `siren_server user add` 创建至少一个账号，启动后确认 WebUI 要求登录，账号菜单中有退出登录。
   - 使用覆盖访问域名、且受浏览器信任的证书，见 [更换证书](/server#更换证书)。
   - 用安全组、防火墙或 VPN 把主 TLS 端口限制为必要来源（操作者和已放行的目标主机）。
   - `SIREN_MCP_ADMIN_TOKEN` 使用高强度随机值，保存在权限为 `600` 的 `.env` 或服务环境中。
