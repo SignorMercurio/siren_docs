@@ -96,8 +96,8 @@ air:
           headers:
             x-dashscope-euid: '{"bizType":"B2B","moduleType":"Third-partyproducts","moduleCode":"sos_aimss_public_cn","accountType":"Aliyun","accountId":"${SIREN_ORDER_UID}"}'
           models:
-            - {id: deepseek-v4.1-flash-1214, label: DeepSeek V4.1 Flash 1214, contextWindow: 400000}
-            - {id: qwen4-max, label: Qwen4 Max, contextWindow: 1000000}
+            - {id: deepseek-v4.1-flash-1214, label: DeepSeek V4.1 Flash 1214, contextWindow: 400000, maxOutputTokens: 128000}
+            - {id: qwen4-max, label: Qwen4 Max, contextWindow: 400000, maxOutputTokens: 128000}
     pi:
       agentDir: /root/.pi/agent
 ```
@@ -120,7 +120,7 @@ air:
 
 - 把 `baseUrl`、`authTokenFile` 中的 key 和 `headers` 传给 Claude Code，key 不写入命令行参数。
 - 用 `--settings` 覆盖服务端用户 Claude Code 配置中的模型和认证设置，使会话只用所选的百炼模型，子 Agent 和后台请求也一样。
-- 把 `contextWindow` 设为 Claude Code 自动压缩上下文的窗口。
+- 把 `contextWindow` 设为 Claude Code 自动压缩上下文的窗口，把 `maxOutputTokens` 设为单次回复的输出上限。模型只支持部分推理强度时用 `efforts` 列出，字段见 [服务端配置](/reference/server-config#air)。
 - 把 `headers` 中的 `${SIREN_ORDER_UID}` 换成当前 Project 的客户 UID。百炼按 `x-dashscope-euid` 中的 `accountId` 计费；不要改成固定 UID，否则所有 Project 都记到同一个账号。Project 没有客户 UID 时，百炼模型的会话不能启动。
 
 会话标题也由百炼模型生成：`defaultModel` 是百炼模型时用它，否则用网关中的第一个模型。
@@ -175,7 +175,7 @@ Claude Code 的 `cliPath` 可执行时状态显示可用。检查不验证 CLI �
 
 - **`air.provider`**：只能是 `claude`。升级到 v3.2.0 时把旧配置中的 `pi` 改为 `claude`。
 - **`air.providers.claude.defaultModel`**：Coordinator 和 Thread 都没有选择模型时使用的模型，见 [选择模型](/air/sessions#选择模型)。
-- **`air.maxSessions`**（默认 `20`）：全服务端 AIR 会话上限，所有 Project 的 Coordinator、有进程的 Thread 和报告会话合计；达到上限时，新会话启动前服务端自动停止空闲最久的会话，见 [名额已满时](/air/sessions#名额已满时)；没有会话可停时页面提示 `all N session slots are in use`。`0` 或负数表示不限制。
+- **`air.maxSessions`**（默认 `20`）：全服务端 AIR 会话上限，所有 Project 的 Coordinator 和有进程的 Thread 合计；达到上限时，新会话启动前服务端自动停止空闲最久的会话，见 [名额已满时](/air/sessions#名额已满时)；没有会话可停时页面提示 `all N session slots are in use`。`0` 或负数表示不限制。
 - **`air.idleTimeoutHours`**（默认 `48`）：会话没有活动的时间达到该小时数后，服务端自动停止它，浏览器打开着也一样，原因显示为 `session stopped after a long idle period`。Coordinator 被停止后，在主对话中再发一条消息即接着原来的对话。`0` 或负数表示不自动停止。
 - **`air.threadIdleMinutes`**（默认 `15`）、**`air.threadAskMinutes`**（默认 `10`）、**`air.threadRecords`**（默认 `200`）：Thread 的进程保留时间、审批和提问的等待时间、列表中保留的已结束 Thread 数量，见 [Coordinator 与 Thread](/air/sessions#coordinator-与-thread)。
 - **`air.replayBufferBytes`**（默认 4 MiB）：每个会话的断线重连回放预算，按结构化事件计算。`0` 或负数时使用默认值，不会关闭回放。

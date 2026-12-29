@@ -44,7 +44,7 @@ Clients 页（`#/clients`）列出当前范围内的在线客户端，Shell、�
 
 筛选框不区分大小写，按子串匹配 Client ID、OS、连接地址、Note、Project 名、主机名、Instance ID 和全部内网 IP。
 
-列表每 10 秒刷新一次。连续 3 次失败时表格上方显示 `Unable to reach server`。
+列表每页 25 台，页码记在地址里。列表每 10 秒刷新一次。连续 3 次失败时表格上方显示 `Unable to reach server`。
 
 ## 编辑 Note
 
@@ -64,7 +64,7 @@ Note 按客户端稳定身份保存，重连或服务端重启后仍在。客户
 
 ## 批量操作
 
-勾选客户端后，工具栏变为批量操作栏：
+勾选客户端后，工具栏变为批量操作栏。表头的复选框只选中当前页；当前页全选后，批量操作栏出现 **Select all N**，点击选中全部符合筛选条件的客户端：
 
 - **Assign project**：仅 Global 范围显示，选 Project 或 **Unassigned** 后立即生效，不再确认。规则见 [Project 范围](/projects)。
 - **Clean N**：输入选中数量后点 **Send N requests**。

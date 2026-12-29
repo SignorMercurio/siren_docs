@@ -17,6 +17,8 @@ sources:
   - internal/server/webui/frontend/src/features/case/CaseReportCoverage.tsx
   - internal/server/webui/frontend/src/features/case/caseBoard.ts
   - internal/server/webui/frontend/src/features/case/caseTimeline.ts
+  - internal/server/webui/frontend/src/features/case/CasePath.tsx
+  - internal/server/webui/frontend/src/features/case/casePathGraph.ts
 ---
 
 **Case Board** 是一个 Project 的案情看板。Coordinator 和 Thread 在排查时写入，你在这里查看，页面本身不能修改。Global 中没有看板。
@@ -45,13 +47,14 @@ AIR 还没写案情时显示 **No note yet**。
 
 ## 在整页看
 
-点击右栏标签栏的 **Open the full page**，在整页中查看。页面顶部显示看板的最后更新时间，下方分为三个标签页：
+点击右栏标签栏的 **Open the full page**，在整页中查看。页面顶部显示看板的最后更新时间，下方分为几个标签页：
 
 | 标签页 | 内容 |
 | --- | --- |
 | **Case** | **Awaiting customer** 和案情，与右栏相同。这里不能打开 Thread |
 | **Timeline** | 攻击时间线，标签上的数字是未撤回的事件数 |
 | **Entities** | 实体，标签上的数字是实体数 |
+| **Attack path** | 攻击路径图，只在有事件记录了来源和目标时出现 |
 
 登记过报告时，标签页上方显示报告是否落后，见 [交报告前：看报告是否落后](#交报告前看报告是否落后)。
 
@@ -67,11 +70,25 @@ AIR 还没写案情时显示 **No note yet**。
 | 实心点 | 已确认 |
 | 空心点加 **Inferred** | 推断，只有文件时间或由其他事件推出 |
 
-**Time** 视图按时间排列，相隔一天以上时显示间隔。**Tactic** 视图按 ATT&CK 战术分组，一个行为涉及多个战术时会出现在每一组，没有标注战术的攻击者动作归入 **No tactic**，发现和处置不显示。
+事件按时间排列，相隔一天以上时显示间隔。每页 25 条，页码记在地址里，刷新或把链接发给别人时看到的是同一页。
+
+时间线上方是战术条：按攻击顺序列出 ATT&CK 的 14 个战术和各自的攻击者动作数，没有记录的战术数字为 0，不能点击，可以看出攻击走到了哪一步、哪一步没有记录。点击一个战术只看它的事件，再点一次取消。一个动作涉及多个战术时计入每一个；发现和处置不计入。
 
 时间按浏览器时区显示，只精确到来源给出的程度。只知道边界时显示 `Not before` 或 `Not after`。点击事件可以看到来源原文时间、时间依据、时钟说明、ATT&CK 技术、涉及的实体和证据摘录。证据显示为原文摘录，点击 **Open file** 在 [Artifacts](/artifacts) 中打开完整文件。
 
 被推翻、重复或误写的事件不会删除，AIR 把它们标为撤回。点击 **Show N withdrawn** 可以查看。
+
+### 攻击路径
+
+攻击事件记录了从哪里来、落到哪里时（`case_update` 的 [`source` 和 `target`](/reference/mcp#case_update)），**Attack path** 标签页把它们画成图：主机、IP 和域名是节点，按攻击到达的先后从左到右排列，每条线是两个节点之间的一步，标出 ATT&CK 技术（没有标注时是动作描述）和时间。
+
+| 线 | 含义 |
+| --- | --- |
+| 实线 | 已确认并且成功的一步 |
+| 虚线 | 尚未确认 |
+| 灰色点线 | 失败的尝试 |
+
+点击一步，跳到 **Timeline** 上对应的事件。撤回的事件不画。
 
 ### 实体
 

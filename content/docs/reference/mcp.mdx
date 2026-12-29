@@ -24,7 +24,7 @@ sources:
   - internal/server/air/mcp_thread.go
   - internal/server/air/thread_manager.go
   - internal/server/air/case_roles.go
-  - internal/server/air/mcp_report.go
+  - internal/server/air/coordinator_quiet.go
   - internal/server/casework/store.go
   - internal/server/casework/events.go
   - internal/server/recon/mcp.go
@@ -38,7 +38,7 @@ sources:
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-SIREN Server 内置 [MCP](https://modelcontextprotocol.io/) 服务，提供 14 个工具（`save_evidence`、`case_read`、`case_update` 只在 Project 端点提供，`open_thread`、`message_thread`、`notify_coordinator`、`start_report` 只在 AIR 会话中提供）：列出客户端、执行命令、保存证据、维护排查清单、开 Thread 和给 Thread 发消息、通知 Coordinator、新开会话写报告、触发 Recon、部署 SIREN、放行客户端 IP 和配置出站规则。[Agentic IR](/air) 自动接入它；本页供外部 MCP 客户端接入和排查时查阅。
+SIREN Server 内置 [MCP](https://modelcontextprotocol.io/) 服务，提供 14 个工具（`save_evidence`、`case_read`、`case_update` 只在 Project 端点提供，`open_thread`、`message_thread`、`notify_coordinator`、`no_reply_needed` 只在 AIR 会话中提供）：列出客户端、执行命令、保存证据、维护排查清单、开 Thread 和给 Thread 发消息、通知 Coordinator、不回复用户就结束回合、触发 Recon、部署 SIREN、放行客户端 IP 和配置出站规则。[Agentic IR](/air) 自动接入它；本页供外部 MCP 客户端接入和排查时查阅。
 
 ## 端点
 
@@ -125,7 +125,7 @@ tool_timeout_sec = 330
 | `open_thread` | **`title`**、**`message`**、`session` | 仅 Coordinator：开一个 Thread，立即返回，见 [Coordinator 与 Thread](/air/sessions#coordinator-与-thread) |
 | `message_thread` | **`thread`**、**`message`** | 仅 Coordinator：给本 Project 的一个 Thread 发消息，立即返回 |
 | `notify_coordinator` | **`kind`**、**`message`**、`evidence` | 仅 Thread：在回合中把一件事立即告诉 Coordinator |
-| `start_report` | **`findings`**、`request` | 仅 Coordinator：新开一个报告会话按 findings 文件写正式报告，立即返回 |
+| `no_reply_needed` | **`reason`** | 仅 Coordinator：不回复用户就结束这个回合，并说明原因 |
 | `recon` | **`client_id`**、`profile` | 触发一次 Recon 并等待结果 |
 | `deploy` | **`uid`**、**`instance_id`**、`public_ip` | 通过 SOAR 向一台阿里云 ECS 部署 SIREN，等待客户端连接 |
 | `allow` | **`ip`** | 在 SIREN 服务端安全组放行一个客户端公网 IPv4 访问回连端口 |
@@ -138,10 +138,9 @@ AIR 会话按角色少拿几个工具：
 | 会话 | 没有的工具 |
 | --- | --- |
 | Coordinator | `run_batch`、`recon`、`notify_coordinator`。批量取证交给 Thread，Coordinator 只保留一次一条命令的 `run` |
-| Thread | `deploy`、`allow`、`egress`、`open_thread`、`message_thread`、`start_report`。改动客户环境的操作只由 Coordinator 执行 |
-| 报告会话 | `open_thread`、`message_thread`、`notify_coordinator`、`start_report` |
+| Thread | `deploy`、`allow`、`egress`、`open_thread`、`message_thread`、`no_reply_needed`。改动客户环境的操作只由 Coordinator 执行 |
 
-外部 MCP 客户端没有 `open_thread`、`message_thread`、`notify_coordinator` 和 `start_report`。
+外部 MCP 客户端没有 `open_thread`、`message_thread`、`notify_coordinator` 和 `no_reply_needed`。
 
 ### 指定客户端
 
@@ -245,7 +244,7 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 
 条目只关闭，不删除。Thread 写的条目记下这个 Thread：条目没关闭时，**Threads** 列表在这个 Thread 的行上标出 **Awaiting customer**，条目不计入等你处理的数量。Coordinator 从用户那里得到答复时，也关闭 Thread 写的条目。
 
-`events` 记录攻击时间线，每次最多 50 条，不传 `id` 时新建。除 `clock_note`、`reason`、`attack`、`entities`、`evidence` 外，新建时都要提供。事件不能删除；`entities`、`evidence` 追加到已有列表，`attack` 传入时整体替换：
+`events` 记录攻击时间线，每次最多 50 条，不传 `id` 时新建。除 `clock_note`、`reason`、`attack`、`source`、`target`、`entities`、`evidence` 外，新建时都要提供。事件不能删除；`entities`、`evidence` 追加到已有列表，`attack`、`source`、`target` 传入时整体替换：
 
 | 字段 | 说明 |
 | --- | --- |
@@ -261,6 +260,7 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 | `outcome` | 攻击动作的结果，只用于 `kind` 为 `attack` 的事件，必填：`succeeded`（取得访问或产生了效果）、`failed`（被拦截或返回错误）、`unknown`（证据看不出结果）。它与 `status` 不同，`status` 表示事件本身是否成立 |
 | `reason` | 推断依据或撤回原因 |
 | `attack` | `tactic` 和 `technique` 的列表，只用于 `kind` 为 `attack` 的事件。`tactic` 是 ATT&CK v18 战术，如 `initial_access`；`technique` 形如 `T1059.004` |
+| `source`、`target` | 攻击动作从哪里来、落到哪里，只用于 `kind` 为 `attack` 的事件，例如发起登录的 IP 和被登录的主机。各是一个实体：已有实体的 `id`，或新实体的 `kind` 和 `value`，`kind` 只能是 `host`、`ip`、`domain`；文件、账号和资源写它所在的主机。两者不能是同一个实体，证据能看出两端时一起传。它们同时计入事件的实体；传空对象清除。[攻击路径](/air/case-board#攻击路径) 按它们绘制 |
 | `entities` | 已有实体的 `id`，或新实体的 `kind` 和 `value`。`kind` 为 `host`、`ip`、`domain`、`identity`、`file`、`resource`；`host` 的 `value` 是一台主机：本 Project 的在线客户端，写法同 `run` 的 `client_id`（Client ID、Instance ID、主机名或内网 IP）；没有接入 SIREN 的主机写一个实例 ID、IP 或主机名。文件路径、本机账号、本机资源可以加 `host`，值是它所在主机，写法相同：同一路径或账号在两台主机上是两个实体，Case Board 显示为 `主机名:路径`。文件哈希、IP 和域名加了 `host` 时忽略它 |
 | `evidence` | 证据列表，见下文 |
 | `remove_entities`、`remove_evidence` | 先从列表移除的实体、证据编号 |
@@ -333,16 +333,15 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 
 同一条通知不能重复发。
 
-### `start_report`
+### `no_reply_needed`
 
-只提供给 Project 的 Coordinator，用户要求写报告时由模型调用，见 [报告](/air/sessions#报告)。Thread、报告会话本身和外部 MCP 客户端没有这个工具。
+只提供给 Project 的 Coordinator。Thread 的消息开启的回合里，Coordinator 没有用户需要知道的新结论，也没有要用户决定的事时，用它结束回合，之后不再输出文字，见 [Coordinator 什么时候不回复](/air/sessions#coordinator-什么时候不回复)。
 
 | 参数 | 说明 |
 | --- | --- |
-| **`findings`** | findings 文件的路径，绝对路径或相对于 Project 目录，必须是 Project 目录内的普通文件 |
-| `request` | 用户对报告的要求，最多 1,000 个字符 |
+| **`reason`** | `nothing_new`：这批消息没有带来用户还不知道的结论；`waiting_for_threads`：其他 Thread 还在回合中，等它们回复后一起说；`user_saw_it`：用户直接在 Thread 里发了消息，已经在那里看到回答 |
 
-调用立即返回新会话编号。新会话沿用调用方的 Provider、模型和推理强度，首条消息要求用 dossier skill 把该文件写成正式报告。全服务端会话数达到 `air.maxSessions` 时，服务端先停止空闲最久的会话让出名额；没有会话可停时直接报错，见 [名额已满时](/air/sessions#名额已满时)。
+调用不改变服务端的任何状态。WebUI 在对话里把它显示成一行，并且不为这个回合发完成通知。
 
 ### `recon`
 

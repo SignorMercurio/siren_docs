@@ -30,7 +30,7 @@ sources:
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-主对话、Thread 的对话、报告会话和只读的历史记录都用同一种时间线：SIREN 把 Provider 的事件按轮次整理成调查时间线，操作员在同一处查看回复和操作、回答审批与提问、补充指令。主对话和 Thread 的关系见 [主对话与 Thread](/air/sessions)，各 Provider 的差异见 [会话能力](/air/providers)。
+主对话、Thread 的对话和只读的历史记录都用同一种时间线：SIREN 把 Provider 的事件按轮次整理成调查时间线，操作员在同一处查看回复和操作、回答审批与提问、补充指令。主对话和 Thread 的关系见 [主对话与 Thread](/air/sessions)，各 Provider 的差异见 [会话能力](/air/providers)。
 
 ## 时间线结构
 
@@ -66,7 +66,7 @@ Provider 给出提示建议时（见 [会话能力](/air/providers#对比总览)
 - **运行中**：内容作为方向调整交给当前轮次，带 **Steered** 标签。各 Provider 的处理方式见 [会话能力](/air/providers#运行中调整方向)。要等这一轮结束后再发送，改用 [排队](#排队消息)。
 - **停止当前轮次**：点击输入框右侧的停止按钮，只停止这一轮，会话保持连接。Claude 中等待处理的审批与提问随之取消，记录为 `Cancelled`。会话何时结束见 [停止与结束](/air/sessions#停止与结束)。
 
-输入框中的 **Quick prompts** 按钮列出常用请求。选中一项，它的文字追加到输入框末尾，不直接发送；内置的“写正式报告”在 findings 已是最新时直接新开报告会话，见 [报告](/air/sessions#报告)。列表在 [Settings](/webui#settings) 中维护，没有常用请求时不显示这个按钮。
+输入框中的 **Quick prompts** 按钮列出常用请求。选中一项，它的文字追加到输入框末尾，不直接发送。列表在 [Settings](/webui#settings) 中维护，没有常用请求时不显示这个按钮。
 
 输入框为空时按 ↑ 取回上一条发送过的请求，继续按 ↑ 或 ↓ 在历史请求之间切换，修改后再发送。
 

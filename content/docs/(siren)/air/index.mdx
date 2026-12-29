@@ -24,7 +24,6 @@ sources:
   - internal/server/casework/mcp.go
   - internal/server/run/mcp_command_policy.go
   - internal/server/air/mcp_thread.go
-  - internal/server/air/mcp_report.go
   - internal/server/deploy/mcp_provisioning.go
 ---
 
@@ -96,7 +95,7 @@ Coordinator 把调查拆成几项任务，交给 Thread 去查。右栏 **Thread
 
 ### 生成报告并在 Dossier 中编辑
 
-在主对话中要求写报告时，Coordinator 调用 [`start_report`](/reference/mcp#start_report) 新开一个报告会话，只凭 findings 文件写正式报告。右栏自动出现 **Report session** 标签，写好的报告在右栏的 **Reports** 中。findings 已是最新时，**Quick prompts** 中的“写正式报告”直接新开报告会话，见 [报告](/air/sessions#报告)。
+在主对话中要求写报告时，Coordinator 开一个 Thread，只凭 findings 文件写正式报告。写好的报告在右栏的 **Reports** 中；要修改时仍在主对话里提出，由同一个 Thread 在原文件上改，见 [报告](/air/sessions#报告)。
 
 写入报告前，请逐条核对 Agent 引用的证据，见 [证据与报告](/air/evidence)。
 
@@ -116,7 +115,7 @@ Agent 通过 SIREN MCP 操作客户端，参数和限制见 [MCP 集成](/refere
 | `case_read`、`case_update` | 读写 [Case Board](/air/case-board) 上的案情、要人办的事、攻击时间线和实体 |
 | `open_thread`、`message_thread` | 仅 Coordinator：开 Thread，给 Thread 发后续要求 |
 | `notify_coordinator` | 仅 Thread：在回合中把一件事立即告诉 Coordinator |
-| `start_report` | 仅 Coordinator：新开报告会话写正式报告 |
+| `no_reply_needed` | 仅 Coordinator：不回复用户就结束回合 |
 | `recon` | 在客户端上触发一次 [Recon](/recon)，结果保存到 Artifacts；Coordinator 没有 |
 | `deploy` | 通过 SOAR 向一台阿里云 ECS 部署 SIREN，并等待客户端连接 |
 | `allow` | 在 SIREN 服务端安全组放行一个客户端公网 IP 访问回连端口 |

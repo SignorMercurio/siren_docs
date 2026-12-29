@@ -79,7 +79,6 @@ import conceptsLight from "../../img/concepts-light.webp";
 
 - **Coordinator**：主对话中和你对话的代理。它把调查拆成任务交给 Thread，跟进和汇总，不亲自批量取证。
 - **Thread**：Coordinator 为一项任务开的独立对话，在主机和云上取证，把查到的内容写到 [Case Board](/air/case-board)，查完向 Coordinator 回报。你可以查看每个 Thread，也可以直接对它说话。
-- **报告会话**：你要求出报告时另开的会话，只凭 findings 文件写正式报告。
 
 代理通过 SIREN MCP 操作客户端，需要审批或提问时停下等操作员回应。界面是按轮次组织的结构化时间线，见 [GUI 时间线](/air/gui)。
 
