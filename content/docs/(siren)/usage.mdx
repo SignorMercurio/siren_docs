@@ -56,7 +56,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 - **Daily**：每日柱状图，可切换 **Cost** / **Tokens**，左上角标出峰值；鼠标悬停在某天上，旁边浮出当天的日期、费用和 token 数。图下方按输入（Input）、缓存读取（Cache read）、缓存写入（Cache write）和输出（Output）分列 token 构成。
 - **By hour**：按星期和小时排列的热力图，颜色越深调用越多；悬停在格子上显示该小时的调用次数、token 数和费用。时间按服务端时区计算，时区标在右上角。
 - **Top sessions**：列出 5 个会话，点击 **Show more** 显示前 10 个，可按 **Tokens**、**Cost** 或 **Active**（活跃时长）排序，默认按费用。每行显示会话标题、所属 Project、最后一次调用时间和主要模型。标题取 SIREN 生成的标题，没有时显示 `No prompt recorded`。点击标题，切换到它所属的 Project，在 [Agentic IR](/air/sessions#history) 的右栏打开该会话的对话；Project 已删除的会话和 v3.0.0 之前在 Global 中运行的会话不能打开。
-- **By project**、**By model**：按 Project 或按模型汇总；同一个模型无论由 Claude Code 还是 v3.2.0 之前的 Pi 运行，都合为一行。点击 **Cost** 或 **Tokens** 列头按该列从大到小排序，再点一次改为从小到大；默认按费用从大到小。**Share** 列显示该行在当前排序指标中的占比。范围内没有任何调用有单价时，按 **Cost** 排序和占比都改用 token 数。点击 **Export CSV** 按当前排序导出该表，包含费用、未计价调用数、各类 token 数和调用次数。
+- **By project**、**By model**：按 Project 或按模型汇总；**By project** 先列出前 10 行，点击 **Show more** 显示全部，排序和导出仍按全部 Project 计算；同一个模型无论由 Claude Code 还是 v3.2.0 之前的 Pi 运行，都合为一行。点击 **Cost** 或 **Tokens** 列头按该列从大到小排序，再点一次改为从小到大；默认按费用从大到小。**Share** 列显示该行在当前排序指标中的占比。范围内没有任何调用有单价时，按 **Cost** 排序和占比都改用 token 数。点击 **Export CSV** 按当前排序导出该表，包含费用、未计价调用数、各类 token 数和调用次数。
 
 ## 费用估算
 

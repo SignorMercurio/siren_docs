@@ -11,6 +11,42 @@ export const DateTag = ({ children }) => (
   </span>
 );
 
+## v3.5.0 <DateTag>2026-12-30</DateTag>
+
+### Breaking Change
+
+- **Global settings** 页面已删除，`admin` 账号的 AIR 默认值移到 **Personal settings** 的 **AIR** 标签，见 [AIR 默认值](/webui#air-默认值)
+- 正式报告改由 Thread 写，修改时由同一个 Thread 在原文件上改，报告会话和 MCP 的 `start_report` 已删除，见 [报告](/air/sessions#报告)
+
+### New Features
+
+- Case Board 新增 **Attack path** 标签页，把记录了来源和目标的攻击事件画成路径图，可以和时间线互相跳转，见 [攻击路径](/air/case-board#攻击路径)
+- 攻击时间线上方新增战术条，按攻击顺序列出 ATT&CK 战术和各自的事件数，点击一个战术只看它的事件，见 [攻击时间线](/air/case-board#攻击时间线)
+- Thread 的消息没有你需要知道的新结论时，Coordinator 不回复，主对话显示 **No reply** 和原因，不发完成通知，见 [Coordinator 什么时候不回复](/air/sessions#coordinator-什么时候不回复)
+- Thread 可以部署 Client 和放行网络，只在 Coordinator 引用了你的明确要求时才做，见 [Coordinator 与 Thread](/air/sessions#coordinator-与-thread)
+- Thread 的回合因模型服务限流失败时，SIREN 等 2 分钟后自动重发一次
+- Thread 的对话显示它和 Coordinator 的往来：回合中的通知显示为消息，回复下方标出是否已发给 Coordinator，见 [Thread 的消息](/air/gui#thread-的消息)
+- 服务端配置的网关模型新增 `maxOutputTokens` 和 `efforts`，分别设置单次回复的输出上限和模型支持的推理强度，见 [air](/reference/server-config#air)
+- Project 侧栏新增 **Evidence** 分组，在整页中打开本 Project 的 **Artifacts** 和 **Reports**
+- 范围菜单底部新增 **New project**，在任何页面都能新建 Project，见 [范围菜单](/webui#范围菜单)
+
+### Improvement
+
+- Coordinator 把所有要动手的活都交给 Thread，小任务也一样，任务只写目标并原样引用你的话，不写命令和步骤
+- Coordinator 在 Thread 回合中发出的消息插入当前回合，不打断 Thread 正在运行的工具调用
+- 案情超过 6 KiB 后不能再变长，Coordinator 改为重写现状，不再逐次追加，见 [case_update](/reference/mcp#case_update)
+- Clients、操作记录和攻击时间线改为分页，每页 20 条，页码记在地址里，翻页后页码栏留在原位置
+- Usage 的 **Top sessions** 先列 5 个会话，**By project** 先列 10 行，点击 **Show more** 显示其余，见 [查看与筛选](/usage#查看与筛选)
+- 范围菜单中进行中的 Project 按状态分组，组名和 Projects 页一致
+- Projects 页中正在跑回合的 Thread 数量一列改名为 **Running**
+- 网关 key 文件无论放在哪里，都不出现在 Project 的文件中，示例配置改放 `/etc/siren/secrets`，见 [准备 AIR Provider](/server/air-providers)
+
+### Bug Fixes
+
+- 请求指向已删除的 Project 时，Project 列表自动重新加载
+- 回答中单个 `~` 按原样显示，不再被渲染成删除线
+- 对话框的按钮一行放不下时换行显示，不再超出对话框
+
 ## v3.4.0 <DateTag>2026-12-28</DateTag>
 
 ### New Features
