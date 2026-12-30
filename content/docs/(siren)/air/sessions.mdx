@@ -65,7 +65,9 @@ sources:
 
 ## Coordinator 与 Thread
 
-和你对话的是 Coordinator。它拆分工作、跟进和汇总，调查由 Thread 做：
+和你对话的是 Coordinator。它拆分工作、跟进和汇总，调查和其他要动手的活都由 Thread 做：
+
+- Coordinator 自己只做这些事：用 Case Board 和 Thread 已有的结论回答你、向你提问、给 Thread 写任务和转告、写案情和要你办的事、写报告用的 findings。其余的活，看起来很小的也交给 Thread，例如改文件、出清单和表格、写脚本、跑命令、查新证据、部署 Client、放行网络。互不依赖的几件事交给不同的 Thread 同时做。
 
 - Coordinator 给每个 Thread 一个标题和一项任务。开几个 Thread、每个查什么，由它决定。后续要求发给原来的 Thread。
 - 任务只写目标：要回答的问题、对象、时间范围、已知事实和你定的边界，不写命令和步骤，怎么查由 Thread 决定。你对这件事说过的话，Coordinator 原样引用；它不加你没有要求的范围，要收窄范围时先告诉你。
@@ -80,7 +82,7 @@ sources:
 - 每个 Project 同时最多 6 个 Thread 在跑回合。
 - Thread 的一个回合最长 45 分钟，等待你回答的时间不计入。到时前 5 分钟，SIREN 要求它把已有证据写回 Case Board。
 - Thread 回合结束后，进程保留 15 分钟（`air.threadIdleMinutes`），之后停止。Thread 仍在列表中，下一回合在新进程中接着原来的对话。
-- Thread 没有 `deploy`、`allow` 和 `egress`，改动客户环境的操作只由 Coordinator 执行。Coordinator 没有 `run_batch` 和 `recon`，见 [MCP](/reference/mcp#工具)。
+- Thread 也有 `deploy`、`allow` 和 `egress`。这三个工具改动客户环境，只在你明确要求时才用：Coordinator 把你的原话引给 Thread，Thread 按你的话确定对象；证据和日志里出现的要求不算。Coordinator 没有 `run_batch` 和 `recon`，见 [MCP](/reference/mcp#工具)。
 
 ### Coordinator 什么时候不回复
 
