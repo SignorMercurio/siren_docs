@@ -10,3 +10,161 @@
     --color-fd-primary: #818cf8;
 }
 
+/* ---------- Header: in the page at the top, floating once the opening is gone ---------- */
+
+header[data-docs-header] {
+    position: relative;
+    top: auto;
+    background: transparent;
+    border-color: transparent;
+    backdrop-filter: none;
+}
+
+header[data-docs-header][data-floating] {
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    background: color-mix(in oklab, var(--color-fd-background) 72%, transparent);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow:
+        0 1px 0 color-mix(in oklab, var(--color-fd-foreground) 6%, transparent),
+        0 10px 30px -12px rgb(0 0 0 / 0.18);
+}
+
+/* ---------- Page list: scrolls on its own, fades only where more waits ---------- */
+
+#nd-sidebar [data-radix-scroll-area-viewport] {
+    --clear-top: 0px;
+    --fade-top: 0px;
+    --clear-bottom: 0px;
+    --fade-bottom: 0px;
+    --sidebar-mask: linear-gradient(
+        to bottom,
+        transparent var(--clear-top),
+        #000 var(--fade-top),
+        #000 calc(100% - var(--fade-bottom)),
+        transparent calc(100% - var(--clear-bottom))
+    );
+    -webkit-mask-image: var(--sidebar-mask);
+    mask-image: var(--sidebar-mask);
+    scrollbar-width: none;
+}
+
+#nd-sidebar [data-radix-scroll-area-viewport]::-webkit-scrollbar {
+    display: none;
+}
+
+#nd-sidebar [data-radix-scroll-area-viewport] ~ [data-orientation] {
+    display: none;
+}
+
+#nd-sidebar [data-more-above] > [data-radix-scroll-area-viewport] {
+    --clear-top: 8px;
+    --fade-top: 40px;
+}
+
+#nd-sidebar [data-more-below] > [data-radix-scroll-area-viewport] {
+    --clear-bottom: 10px;
+    --fade-bottom: 56px;
+}
+
+[data-sidebar-arrow] {
+    position: absolute;
+    inset-inline-start: 50%;
+    z-index: 1;
+    display: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    align-items: center;
+    justify-content: center;
+    translate: -50% 0;
+    border: 1px solid var(--color-fd-border);
+    border-radius: 9999px;
+    background: var(--color-fd-background);
+    color: var(--color-fd-muted-foreground);
+    box-shadow: 0 2px 8px -2px rgb(0 0 0 / 0.15);
+    cursor: pointer;
+    transition: color 150ms, background-color 150ms;
+}
+
+[data-sidebar-arrow] svg {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+[data-sidebar-arrow]:hover {
+    background: var(--color-fd-accent);
+    color: var(--color-fd-accent-foreground);
+}
+
+[data-sidebar-arrow="up"] {
+    top: 0.25rem;
+}
+
+[data-sidebar-arrow="down"] {
+    bottom: 0.25rem;
+}
+
+[data-more-above] > [data-sidebar-arrow="up"],
+[data-more-below] > [data-sidebar-arrow="down"] {
+    display: inline-flex;
+}
+
+@media (hover: none) {
+    [data-sidebar-arrow] {
+        display: none !important;
+    }
+}
+
+/* ---------- Narrow screens: one bar at the bottom, lists open as sheets ---------- */
+
+[data-docs-bar] {
+    padding-bottom: env(safe-area-inset-bottom);
+    background: color-mix(in oklab, var(--color-fd-background) 80%, transparent);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+/* On tablets the page list stays beside the article: keep the bar off it. */
+@media (min-width: 768px) {
+    [data-docs-bar] {
+        inset-inline-start: var(--fd-sidebar-col, 0px);
+    }
+}
+
+dialog[data-docs-sheet] {
+    inset: auto 0 0;
+    width: 100%;
+    max-width: 40rem;
+    max-height: min(70dvh, 40rem);
+    margin: auto auto 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow: visible;
+}
+
+dialog[data-docs-sheet]::backdrop {
+    background: transparent;
+}
+
+dialog[data-docs-sheet][open] {
+    animation: docs-sheet-in 220ms ease-out;
+}
+
+@keyframes docs-sheet-in {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+}
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    dialog[data-docs-sheet][open] {
+        animation: none;
+    }
+}

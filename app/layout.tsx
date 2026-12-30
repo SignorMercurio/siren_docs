@@ -5,6 +5,8 @@ import { baseOptions } from "@/lib/layout.shared";
 import "./global.css";
 import { Inter } from "next/font/google";
 import type { Metadata } from "next";
+import { FloatingHeader } from "@/components/docs/floating-header";
+import { LayoutEffects } from "@/components/docs/layout-effects";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -22,6 +24,7 @@ export default function Layout({ children }: LayoutProps<"/">) {
           <DocsLayout
             tree={source.pageTree}
             {...baseOptions()}
+            slots={{ header: FloatingHeader }}
             sidebar={{
               tabs: {
                 transform(option, node) {
@@ -47,6 +50,7 @@ export default function Layout({ children }: LayoutProps<"/">) {
               },
             }}
           >
+            <LayoutEffects />
             {children}
           </DocsLayout>
         </RootProvider>
