@@ -106,7 +106,7 @@ SIREN 在下发安装命令前先查询该实例的云助手状态。云助手�
 先看部署模式安装脚本的三行结果，见 [安装并在后台启动](/onboard/manual#安装并在后台启动)：
 
 - **`Connect: FAILED`**：客户端已启动，但 15 秒内没有连上服务端。下一行 `Client error` 是客户端最近一次连接失败的原因。依次确认：提示中的地址是 SIREN 服务端；服务端已放行该主机的出口 IP（[Allow access](/onboard/egress#allow-access)）；主机能访问服务端 TLS 端口；两端版本一致。客户端还在运行时会继续重试，修正后不用重新安装。
-- **`Start: FAILED`**：客户端启动后立即退出，安装脚本已打印客户端的输出。Windows 上提示 `siren.exe was removed after installation` 时，是杀毒软件或 EDR 删除了程序，把 `C:\Windows\Temp\siren` 加入其信任列表后重新运行安装脚本。
+- **`Start: FAILED`**：客户端启动后立即退出，安装脚本已打印客户端的输出。Windows 上提示 `siren.exe was removed after installation` 时，是杀毒软件或 EDR 删除了程序，把 `C:\Windows\Temp\siren` 加入其信任列表后重新运行安装脚本。Windows 安装脚本最多等 15 秒让客户端进程出现；提示 `SIREN client process did not appear within 15 seconds` 时，同样是安全软件拦住或拖慢了启动，处理办法相同。
 - **`Install: FAILED`**：按提示的原因处理，常见的是主机下载不到安装包。
 
 客户端日志在安装目录的 `siren.log`（Windows 为 `siren.stdout.log`）。自己用 `siren client` 启动的客户端，确认 `-s`、`-p` 或 `config.yaml` 的 `server`、`port` 正确。接入失败记录可在 [Logs](/logs#常用事件) 中搜索 `client.handshake_failed`。

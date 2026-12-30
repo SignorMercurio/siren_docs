@@ -315,7 +315,7 @@ Client ID | Client OS | Instance ID | Private IP | Hostname | Client Address | N
 
 | 结果 | 含义 |
 | --- | --- |
-| `Inserted` | Thread 正在回合中，消息已插入这个回合，并标明来自 Coordinator |
+| `Inserted` | Thread 正在回合中，消息已插入这个回合，并标明来自 Coordinator。Thread 在正在运行的工具调用结束后读到它，工具调用不被打断 |
 | `Queued` | 消息在排队，SIREN 在用户回答 Thread 的提问之后，或在下一回合交给 Thread |
 | `Continued` | Thread 空闲，消息开启了新的一回合；进程已停止的 Thread 在新进程中接着原来的对话 |
 

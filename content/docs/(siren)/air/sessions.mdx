@@ -72,7 +72,8 @@ sources:
 - Thread 是一个独立的对话。它自己读取需要的证据，把查到的内容写回 [Case Board](/air/case-board)。Thread 之间不直接对话，只通过 Coordinator。
 - Thread 的一个回合结束后，SIREN 把它的回复作为一条消息发给 Coordinator。几个 Thread 在 8 秒内先后结束时合成一条。主对话中这类消息显示为 **Thread messages** 卡片。
 - Thread 在回合中确认了会改变其他 Thread 或 Coordinator 结论的事实、遇到你需要马上知道的事或卡住时，不等回合结束，立即通知 Coordinator。这类通知在主对话和 Thread 的对话中都标为 **Mid-turn notice**。
-- Coordinator 核对 Thread 引用的证据，再把结论告诉你。需要新证据时，它把要求发回原来的 Thread。Coordinator 在 Thread 回合中发出的消息插入当前回合，在 Thread 的对话中标为 **Inserted mid-turn**。
+- Coordinator 核对 Thread 引用的证据，再把结论告诉你。需要新证据时，它把要求发回原来的 Thread。Coordinator 在 Thread 回合中发出的消息插入当前回合，在 Thread 的对话中标为 **Inserted mid-turn**。插入不打断 Thread 正在运行的工具调用，Thread 在这次调用结束后读到消息。
+- Thread 的回合因模型服务限流而失败时，SIREN 等 2 分钟后让它接着做，Thread 的对话中显示提示。每个回合只自动重发一次；额度用尽不属于限流，不重发。等待期间你或 Coordinator 发来的消息会代替这次重发，点击停止则取消。
 
 限制：
 
