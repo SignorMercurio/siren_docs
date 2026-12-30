@@ -115,7 +115,6 @@ Agent 通过 SIREN MCP 操作客户端，参数和限制见 [MCP 集成](/refere
 | `case_read`、`case_update` | 读写 [Case Board](/air/case-board) 上的案情、要人办的事、攻击时间线和实体 |
 | `open_thread`、`message_thread` | 仅 Coordinator：开 Thread，给 Thread 发后续要求 |
 | `notify_coordinator` | 仅 Thread：在回合中把一件事立即告诉 Coordinator |
-| `no_reply_needed` | 仅 Coordinator：不回复用户就结束回合 |
 | `recon` | 在客户端上触发一次 [Recon](/recon)，结果保存到 Artifacts；Coordinator 没有 |
 | `deploy` | 通过 SOAR 向一台阿里云 ECS 部署 SIREN，并等待客户端连接 |
 | `allow` | 在 SIREN 服务端安全组放行一个客户端公网 IP 访问回连端口 |

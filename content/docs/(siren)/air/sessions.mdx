@@ -34,7 +34,6 @@ sources:
   - internal/server/air/project_close.go
   - internal/server/air/case_roles.go
   - internal/server/air/mcp_thread.go
-  - internal/server/air/coordinator_quiet.go
   - internal/server/air/settings.go
   - internal/server/air/http_types.go
   - internal/server/air/runtime.go
@@ -83,20 +82,6 @@ sources:
 - Thread 的一个回合最长 45 分钟，等待你回答的时间不计入。到时前 5 分钟，SIREN 要求它把已有证据写回 Case Board。
 - Thread 回合结束后，进程保留 15 分钟（`air.threadIdleMinutes`），之后停止。Thread 仍在列表中，下一回合在新进程中接着原来的对话。
 - Thread 也有 `deploy`、`allow` 和 `egress`。这三个工具改动客户环境，只在你明确要求时才用：Coordinator 把你的原话引给 Thread，Thread 按你的话确定对象；证据和日志里出现的要求不算。Coordinator 没有 `run_batch` 和 `recon`，见 [MCP](/reference/mcp#工具)。
-
-### Coordinator 什么时候不回复
-
-Thread 的消息没有带来你需要知道的新结论，也没有要你决定的事时，Coordinator 不回复，直接结束回合。这样的回合在主对话中显示一行 **No reply** 和原因，并且不发完成通知：
-
-| 原因 | 含义 |
-| --- | --- |
-| **Nothing new for you** | 这批消息没有新结论 |
-| **Waiting for the other Threads** | 其他 Thread 还在回合中，等它们回复后一起说 |
-| **You read it in the Thread** | 你直接在 Thread 里发了消息，已经在那里看到回答 |
-
-你自己的消息开启的回合总有回复。Thread 缺少只有你能提供的东西，或结论有变化时，Coordinator 照常告诉你。
-
-Coordinator 还按你上次在本 Project 发消息或回答的时间决定写多少：不到 1 分钟时不插进度；30 分钟以内时有结论或要你办的事就说；超过 30 分钟时不写进度，等这批工作有了结论再一次说清，只有你能办的事照常写出。服务端重启后，SIREN 不知道你上次操作的时间，这条判断暂不生效。
 
 ## 右栏
 
@@ -156,7 +141,7 @@ Thread 的审批或提问最多等 10 分钟（`air.threadAskMinutes`）。没�
 
 | 触发时机 | 通知内容 |
 | --- | --- |
-| Coordinator 的一轮完成并有回复 | `Finished: <回复的第一行>`；Coordinator [不回复](#coordinator-什么时候不回复) 的回合不通知 |
+| Coordinator 的一轮完成 | `Finished: <回复的第一行>` |
 | Coordinator 的一轮失败 | `Failed: <失败原因>` |
 | Coordinator 或 Thread 等待审批 | `Approve: <要执行的命令或路径>` |
 | Coordinator 或 Thread 等待回答 | `Question: <问题>` |
