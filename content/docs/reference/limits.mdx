@@ -239,7 +239,7 @@ Shell 没有空闲超时。
 | `case_read` 内联的看板全文 | 16 KiB，更大时只返回概要，全文写入文件 | | [MCP](/reference/mcp#case_read) |
 | `save_evidence` 每次保存的结果 | 20 条 | | [MCP](/reference/mcp#save_evidence) |
 | `save_evidence` 的 `label` | 48 个字符，超出部分截掉 | | [MCP](/reference/mcp#save_evidence) |
-| `case_update` | 每次 50 条要人办的事、50 条事件、50 个实体、50 条报告；每个列表 50 条；案情 12 KiB；其他文本 4,000 字节 | | [MCP](/reference/mcp#case_update) |
+| `case_update` | 每次 50 条要人办的事、50 条事件、50 个实体、50 条报告；每个列表 50 条；案情 12 KiB，超过 6 KiB 后不能再变长；其他文本 4,000 字节 | | [MCP](/reference/mcp#case_update) |
 | `open_thread`、`message_thread` 的 `message` | 20,000 个字符 | | [MCP](/reference/mcp#open_thread) |
 | `notify_coordinator` 的 `message` | 20,000 个字符 | | [MCP](/reference/mcp#notify_coordinator) |
 | 同时有效的 MCP 访问凭证 | 10,000 个，含所有 AIR 会话凭证；满时拒绝签发 | | [MCP](/reference/mcp#鉴权) |
