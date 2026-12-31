@@ -2,7 +2,7 @@
 title: 服务端配置
 description: server_config.yaml 的全部配置项、默认值、命令行覆盖和环境变量
 icon: FileCog
-verifiedAgainst: v3.3.0
+verifiedAgainst: v3.5.0
 sources:
   - config/server_config.yaml
   - cmd/server/root.go
@@ -77,7 +77,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 
 ## 完整示例
 
-列出全部键，取值为内置默认值；没有内置默认值的键标注为必填或示例值。安装包自带配置的差异见 [示例配置与内置默认值](#示例配置与内置默认值)。
+列出主要的键，取值为内置默认值，其余键见下文各表；没有内置默认值的键标注为必填或示例值。安装包自带配置的差异见 [示例配置与内置默认值](#示例配置与内置默认值)。
 
 ```yaml title="server_config.yaml"
 listen: 0.0.0.0
@@ -132,7 +132,7 @@ air:
       cliPath: claude
       args: []
       runAs: ""                # 空表示以 siren_server 的用户运行
-      defaultModel: bailian/deepseek-v4.1-flash-1214
+      defaultModel: bailian/deepseek-v4.1-flash-1214  # 内置默认为空，以下 gateways 也是示例值
       gateways:
         bailian:
           baseUrl: https://<百炼应用地址>/apps/anthropic
@@ -330,6 +330,8 @@ Agentic IR 启动 Provider CLI 时会剔除 MCP 凭证变量，其余环境变�
 | 键 | 安装包示例 | 内置默认值 | 影响 |
 | --- | --- | --- | --- |
 | `air.usage.prices` | 按公开标价填好的常用模型 | `[]` | 删除该键后 [Usage](/usage) 只计 token，不计费用 |
+| `air.providers.claude.defaultModel` | `bailian/deepseek-v4.1-flash-1214` | 空 | 删除该键后，没有选择模型的会话使用 Claude Code 的 `sonnet` |
+| `air.providers.claude.gateways` | `bailian` 和 `qwen-aegis` 两个网关 | 无 | 删除后不能使用第三方模型；自建服务端须改成自己的网关地址和 key 文件 |
 | `consoleBrowser.sshPort` | `2222` | `0` | 删除该键后使用 SSH 默认端口 |
 | `egress.discovery.*` | 官方服务端的云防火墙日志位置 | 无 | 自建服务端须改成自己的账号和 Logstore；删除后不做出口发现 |
 | `egress.rules` | 三条规则，`siren_server_callback` 指向官方服务端 `47.111.170.208` | 无（必填） | 自建服务端部署前须改成自己的公网 IP 和端口；一键部署的客户端也连这个地址 |

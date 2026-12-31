@@ -2,7 +2,7 @@
 title: 客户端文件
 description: 在 Host Files 页面浏览在线客户端的文件系统，预览、下载文件或目录，并向客户端上传文件
 icon: FolderOpen
-verifiedAgainst: v3.2.0
+verifiedAgainst: v3.5.0
 sources:
   - internal/server/webui/frontend/src/features/files/ClientFilesPage.tsx
   - internal/server/webui/frontend/src/features/files/FileBrowser.tsx
@@ -54,7 +54,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 | --- | --- |
 | 文本文件，不超过 5 MiB | 原样显示 |
 | `.md`、`.markdown` | 渲染为 Markdown |
-| 二进制文件（含图片） | 显示 `Preview not supported for binary files`，请下载查看 |
+| 二进制文件（含图片） | 显示 `No preview for this file`，请下载查看 |
 | 超过 5 MiB 的文本 | 报错 `file too large for preview`，请下载查看 |
 
 ![Host Files 页：左侧为目标主机的目录树，右侧预览选中的脚本](../../img/files-preview.png)

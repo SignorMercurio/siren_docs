@@ -2,7 +2,7 @@
 title: 会话能力
 description: AIR 会话在 Claude Code 中运行，Anthropic 模型和百炼模型在审批、命令、额度和图片上的表现
 icon: Boxes
-verifiedAgainst: v3.3.0
+verifiedAgainst: v3.5.0
 sources:
   - internal/server/air/provider.go
   - internal/server/air/gui_provider.go
@@ -43,9 +43,9 @@ Claude Code 收到运行中的消息时，SIREN 先中断当前轮次再发送�
 
 ## 模型与推理强度
 
-Coordinator 和新 Thread 使用的模型在 **Project settings** 中指定，没有指定时用 `admin` 账号设置的 [AIR 默认值](/webui#air-默认值)，再没有时用 `air.providers.claude.defaultModel`，见 [选择模型](/air/sessions#选择模型)。
+Coordinator 和新 Thread 使用的模型在 **Project settings** 或主对话输入框下方的模型菜单中指定，没有指定时用 `admin` 账号设置的 [AIR 默认值](/webui#air-默认值)，再没有时用 `air.providers.claude.defaultModel`，见 [选择模型](/air/sessions#选择模型)。
 
-对话中不能切换模型，没有 `/model` 命令。主对话和 Thread 的状态条都不显示模型名称，要查看当前模型，输入 `/status`。
+没有 `/model` 命令。主对话输入框下方的模型菜单显示 Coordinator 的模型，可以在这里切换；Thread 的对话中不能切换模型。主对话和 Thread 的状态条都不显示模型名称，要查看 Thread 当前的模型，输入 `/status`。
 
 ## GUI 命令
 

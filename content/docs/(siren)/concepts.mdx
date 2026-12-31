@@ -2,7 +2,7 @@
 title: 核心概念
 description: SIREN 的几个基本名词，以及它们在 WebUI 中的对应关系
 icon: Lightbulb
-verifiedAgainst: v3.3.0
+verifiedAgainst: v3.5.0
 sources:
   - internal/client/identity.go
   - internal/server/core/client_ids.go
@@ -67,8 +67,8 @@ import conceptsLight from "../../img/concepts-light.webp";
 | Clients | 全部客户端，可分配 Project | 只列本 Project 的客户端，可加入未归属的客户端 |
 | Shells、Host Files | 可选任意在线客户端 | 只能选本 Project 的客户端 |
 | Agentic IR | 没有 | 本 Project 的主对话、Thread 和 Case Board |
-| Artifacts | 根目录是服务端工作目录 | 在 Agentic IR 页面的右栏，根目录是 Project 目录 |
-| Reports | 汇总服务端工作目录和所有 Project | 在 Agentic IR 页面的右栏，只扫描 Project 目录 |
+| Artifacts | 根目录是服务端工作目录 | 根目录是 Project 目录，也能在 Agentic IR 页面的右栏打开 |
+| Reports | 汇总服务端工作目录和所有 Project | 只扫描 Project 目录，也能在 Agentic IR 页面的右栏打开 |
 | Usage、Logs | 全服务端的统计和日志 | 没有，回到 Global 查看 |
 
 完整规则和例外见 [Project 范围](/projects)。
@@ -77,7 +77,7 @@ import conceptsLight from "../../img/concepts-light.webp";
 
 **Agentic IR**（AIR）是在服务端运行的 AI 代理，在 Claude Code 中运行 Anthropic 模型或百炼模型。每个 Project 有一个主对话，Global 中没有对话：
 
-- **Coordinator**：主对话中和你对话的代理。它把调查拆成任务交给 Thread，跟进和汇总，不亲自批量取证。
+- **Coordinator**：主对话中和你对话的代理。它把调查和其他要动手的工作（改文件、跑命令、部署客户端、写正式报告等）拆成任务交给 Thread，自己负责跟进、汇总和回答你。
 - **Thread**：Coordinator 为一项任务开的独立对话，在主机和云上取证，把查到的内容写到 [Case Board](/air/case-board)，查完向 Coordinator 回报。你可以查看每个 Thread，也可以直接对它说话。
 
 代理通过 SIREN MCP 操作客户端，需要审批或提问时停下等操作员回应。界面是按轮次组织的结构化时间线，见 [GUI 时间线](/air/gui)。

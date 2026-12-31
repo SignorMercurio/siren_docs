@@ -2,7 +2,7 @@
 title: 主对话与 Thread
 description: 在 Project 的主对话中开始排查，查看和回答 Thread，选择模型，并从 History 继续以前的会话
 icon: Workflow
-verifiedAgainst: v3.3.0
+verifiedAgainst: v3.5.0
 sources:
   - internal/server/webui/frontend/src/features/workspace/ProjectWorkspace.tsx
   - internal/server/webui/frontend/src/features/workspace/RailThreads.tsx
@@ -71,7 +71,7 @@ sources:
 - Coordinator 给每个 Thread 一个标题和一项任务。开几个 Thread、每个查什么，由它决定。后续要求发给原来的 Thread。
 - 任务只写目标：要回答的问题、对象、时间范围、已知事实和你定的边界，不写命令和步骤，怎么查由 Thread 决定。你对这件事说过的话，Coordinator 原样引用；它不加你没有要求的范围，要收窄范围时先告诉你。
 - Thread 是一个独立的对话。它自己读取需要的证据，把查到的内容写回 [Case Board](/air/case-board)。Thread 之间不直接对话，只通过 Coordinator。
-- Thread 的一个回合结束后，SIREN 把它的回复作为一条消息发给 Coordinator。几个 Thread 在 8 秒内先后结束时合成一条。主对话中这类消息显示为 **Thread messages** 卡片。
+- Thread 的一个回合结束后，SIREN 把它的回复作为一条消息发给 Coordinator。几个 Thread 在 8 秒内先后结束时合成一条。主对话中这类消息按 Thread 各显示一行，见 [Thread 的消息](/air/gui#thread-的消息)。
 - Thread 在回合中确认了会改变其他 Thread 或 Coordinator 结论的事实、遇到你需要马上知道的事或卡住时，不等回合结束，立即通知 Coordinator。这类通知在主对话和 Thread 的对话中都标为 **Mid-turn notice**。
 - Coordinator 核对 Thread 引用的证据，再把结论告诉你。需要新证据时，它把要求发回原来的 Thread。Coordinator 在 Thread 回合中发出的消息插入当前回合，在 Thread 的对话中标为 **Inserted mid-turn**。插入不打断 Thread 正在运行的工具调用，Thread 在这次调用结束后读到消息。
 - Thread 的回合因模型服务限流而失败时，SIREN 等 2 分钟后让它接着做，Thread 的对话中显示提示。每个回合只自动重发一次；额度用尽不属于限流，不重发。等待期间你或 Coordinator 发来的消息会代替这次重发，点击停止则取消。
@@ -133,18 +133,19 @@ Thread 的审批或提问最多等 10 分钟（`air.threadAskMinutes`）。没�
 
 ### 待处理提示
 
-本 Project 有审批或提问在等待、浏览器停留在 Agentic IR 页面时，标签页标题加上 `● Approval` 或 `● Needs input` 前缀。
+本 Project 有审批或提问在等待、浏览器停留在 Agentic IR 页面时，标签页标题加上 `● Approval` 或 `● Needs input` 前缀；等待的不止一项时，前缀是 `● N waiting`。
 
 ### 系统通知
 
-**Personal settings** 中的 **AIR notifications** 默认为 **On**。第一次发送消息时，浏览器会询问是否允许通知，之后不再询问。你没在看这个 Project 的 Agentic IR 页面时（窗口不在前台、标签页被隐藏或在别的页面），下列情况弹出标题为 `SIREN · <Project 名称>` 的通知：
+**Personal settings** 中的 **AIR notifications** 开关默认打开。第一次发送消息时，浏览器会询问是否允许通知，之后不再询问。你没在看这个 Project 的 Agentic IR 页面时（窗口不在前台、标签页被隐藏或在别的页面），下列情况弹出标题为 `SIREN · <Project 名称>` 的通知：
 
 | 触发时机 | 通知内容 |
 | --- | --- |
 | Coordinator 的一轮完成 | `Finished: <回复的第一行>` |
 | Coordinator 的一轮失败 | `Failed: <失败原因>` |
-| Coordinator 或 Thread 等待审批 | `Approve: <要执行的命令或路径>` |
-| Coordinator 或 Thread 等待回答 | `Question: <问题>` |
+| Coordinator 等待审批或回答 | `Approve: <要执行的命令或路径>` 或 `Question: <问题>` |
+| Thread 等待审批或回答 | `Waiting for your approval.` 或 `Waiting for your answer.` |
+| Thread 的请求超时，由 SIREN 代答 | `<Thread 标题>: no user answered a request in time, so SIREN answered it.` |
 
 - Thread 的一个回合结束不通知，它的回复由 Coordinator 阅读。
 - 引用的内容超过 120 个字符时截断。
@@ -152,18 +153,18 @@ Thread 的审批或提问最多等 10 分钟（`air.threadAskMinutes`）。没�
 
 ## 选择模型
 
-模型不在开始时选择。侧栏底部的 **Project settings** 为本 Project 指定：
+模型不在开始时选择。在侧栏底部的 **Project settings** 中，或在主对话输入框下方的模型菜单中（用 **Coordinator** 和 **New Threads** 切换），为本 Project 指定：
 
 | 设置 | 作用 | 何时生效 |
 | --- | --- | --- |
-| **Coordinator model** | 主对话使用的模型 | Coordinator 空闲时立即切换，在回合中则等这一回合结束；没有运行时从下次启动起 |
+| **Coordinator model** | 主对话使用的模型 | Coordinator 空闲时立即切换，在回合中则等这一回合结束；没有运行时从下次启动起。对话已经开始时，先弹出 **Switch the model mid-conversation** 要求确认：换模型后下一回合按全价重新发送整个对话 |
 | **Model for new Threads** | 之后新开的 Thread 使用的模型和推理强度 | 下一个新开的 Thread；已有的 Thread 不变 |
 
-- 所有会话都在 Claude Code 中运行。模型菜单分两组：**Claude** 组是 Anthropic 的模型，**百炼** 组是 Qwen、DeepSeek、Kimi、GLM 等百炼模型。
+- 所有会话都在 Claude Code 中运行。模型菜单按来源分组：**Claude** 组是 Anthropic 的模型，**百炼** 组是 Qwen、DeepSeek、Kimi、GLM 等百炼模型；服务端配置了其他网关时各成一组，例如 **Qwen Aegis**。
 - 所有用户都能选百炼模型。Anthropic 的模型只有 `admin` 账号和它在 AIR 默认值中列出的用户能选，其他用户的菜单不列出它们。已经在用 Anthropic 模型的 Project 照常运行，其他用户能把它换成百炼模型或点击 **Use default**。
 - 点击 **Use default** 回到服务端默认值。服务端默认值由 `admin` 账号在 **Personal settings** 的 **AIR** 标签中设置，分为 **Coordinator default model** 和 **Threads default model**，见 [Settings](/webui#settings)。
 - 都没有设置时用 `air.providers.claude.defaultModel`，安装包的配置为百炼上的 DeepSeek V4.1 Flash 1214；这个键为空时用 Claude Code 的模型别名 `sonnet`。Thread 的推理强度默认为 `high`。
-- Coordinator 的推理强度由 SIREN 固定为 `medium`。
+- Coordinator 的推理强度由 SIREN 固定为 `medium`；模型不支持 `medium` 时用最接近的一档，例如 GLM 5.3 Prime 用 `high`。
 - v3.2.0 之前用 Pi 的 Coordinator 在下次启动时开始新的对话；Pi 的 Thread 不能继续，它们的对话仍在 **History** 中。
 
 百炼模型的费用记在 Project 的客户 UID 上，见 [客户 UID](/projects#客户-uid)。
@@ -184,7 +185,7 @@ Thread 的审批或提问最多等 10 分钟（`air.threadAskMinutes`）。没�
 
 连接中断后页面自动重连，仍未恢复时显示 `Stream disconnected. The session may still be running on the server.` 和 **Reconnect** 按钮。
 
-回放缓存有容量上限（`air.replayBufferBytes`，默认 4 MiB）。更早的内容已被挤出缓存时，时间线顶部显示 `Earlier activity is no longer in the replay buffer (N events dropped).`，点击 **Open full transcript** 只读打开 Provider 保存的完整记录。
+回放缓存有容量上限（`air.replayBufferBytes`，默认 4 MiB）。更早的内容已被挤出缓存时，时间线顶部显示 `Only the recent part of this long conversation is shown here.`。
 
 ## 停止与结束
 

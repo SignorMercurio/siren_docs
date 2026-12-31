@@ -2,7 +2,7 @@
 title: Project 范围
 description: 按事件隔离客户端、AIR 会话和证据目录
 icon: FolderKanban
-verifiedAgainst: v3.3.0
+verifiedAgainst: v3.5.0
 sources:
   - internal/server/core/projects.go
   - internal/server/core/project_names.go
@@ -158,7 +158,7 @@ Projects 页是一个按状态分组的列表，每组标题带 Project 数量�
 
 阿里云百炼按 Project 的客户 UID 为百炼模型的会话计费，界面上叫 **Billing UID**。SIREN 在启动这类会话时读取当前 Project 的客户 UID。Anthropic 模型的会话不使用客户 UID。
 
-- **修改**：在该 Project 侧栏底部的 **Project settings** 中点击 **Billing UID** 一行的 **Change**，不能清空。
+- **修改**：在该 Project 侧栏底部的 **Project settings** 中点击 **Billing UID** 一行的 UID（带铅笔图标），不能清空。
 - **只用于计费**：要排查另一个账号，在主对话里写明它的 UID，不用改这里。
 - **没有客户 UID 时不能启动百炼模型**：报 `the project has no order UID; set it on the Projects page before starting bailian models`。Raven 为钉钉群自动创建的 Project 没有客户 UID，在 **RAVEN** 分组中点击 **No billing UID** 补填后即可启动。
 - **修改只影响之后启动的会话**：运行中的百炼模型会话继续按启动时的 UID 计费。
@@ -223,8 +223,8 @@ Projects 页是一个按状态分组的列表，每组标题带 Project 数量�
 | Agentic IR | 只在 Project 中有，Global 侧栏没有这一页。中间是本 Project 的主对话，右栏是 Threads、Case Board、文件和报告，见 [主对话与 Thread](/air/sessions)。会话的工作目录是 Project 目录，MCP 端点是 `/mcp/project/<id>`。切换到其他 Project 不影响这里的 Coordinator 和 Thread，它们继续运行。链接带 `?project=<id>`，打开时自动切换到该 Project |
 | Case Board | 在 Agentic IR 页面的右栏，显示本 Project 的案情和要你办的事；Global 中没有看板 |
 | Host Files | 只能选本 Project 的客户端 |
-| Artifacts | 在 Agentic IR 页面的右栏打开，可以在整页中查看；根目录是 Project 目录，链接形如 `#/artifacts/<路径>?project=<id>`，打开时自动切换到该 Project。Global 侧栏的 Artifacts 以服务端工作目录为根 |
-| Reports | 在 Agentic IR 页面的右栏打开，只扫描 Project 目录；Global 侧栏的 Reports 汇总服务端工作目录和所有 Project |
+| Artifacts | 在侧栏 **Evidence** 分组中整页打开，也可以在 Agentic IR 页面的右栏打开；根目录是 Project 目录，链接形如 `#/artifacts/<路径>?project=<id>`，打开时自动切换到该 Project。Global 侧栏的 Artifacts 以服务端工作目录为根 |
+| Reports | 在侧栏 **Evidence** 分组中整页打开，也可以在 Agentic IR 页面的右栏打开，只扫描 Project 目录；Global 侧栏的 Reports 汇总服务端工作目录和所有 Project |
 | Cloud Access | 只列本 Project 的控制台浏览器和 AccessKey，可以添加；Global 下列出全部，不能添加，见 [云访问](/consoles) |
 | Project settings | 本 Project 的模型和客户 UID，见 [Settings](/webui#settings) |
 | Usage、Logs | 只在 Global 侧栏，不按 Project 区分 |

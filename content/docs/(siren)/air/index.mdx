@@ -2,7 +2,7 @@
 title: Agentic 应急响应
 description: 在 Project 的主对话中让 Claude Code 通过 SIREN 排查在线主机和云账号
 icon: Brain
-verifiedAgainst: v3.3.0
+verifiedAgainst: v3.5.0
 sources:
   - internal/server/air/runtime.go
   - internal/server/air/coordinator.go
@@ -127,7 +127,7 @@ Project 配置了 [云访问](/consoles) 时，Agent 还可以用 `aliyun` 查�
 <Callout title="边界" type="warn">
   - **范围**：会话只能看到和操作本 Project 的客户端。
   - **命令黑名单**：`run` 和 `run_batch` 下发前检查 [命令黑名单](/reference/mcp#命令黑名单)，命中时不执行。
-  - **`deploy`、`allow`、`egress`**：会修改安全组，`deploy` 还会在目标主机上安装软件。工具说明要求 Agent 只在你明确要求对某个 IP 或某台实例执行时调用，调查请求本身不构成授权。这是给模型的约束，不是 SIREN 的硬开关；调用前是否需要审批取决于 Provider 配置。Thread 没有这三个工具。
+  - **`deploy`、`allow`、`egress`**：会修改安全组，`deploy` 还会在目标主机上安装软件。工具说明要求 Agent 只在你明确要求对某个 IP 或某台实例执行时调用，调查请求本身不构成授权。这是给模型的约束，不是 SIREN 的硬开关；调用前是否需要审批取决于 Provider 配置。Coordinator 把这类工作连同你的原话交给 Thread，Thread 只在消息引用了你的明确要求时才调用。
   - **Provider 自带的工具**：Agent 自己的 Shell、文件读写等工具直接在 SIREN 服务端上、以运行 CLI 的系统用户和会话工作目录执行，不经过命令黑名单；是否需要审批由各 CLI 的配置决定，见 [Provider 差异](/air/providers)。
   - **凭证**：会话只拿到本 Project、随会话结束失效的 MCP 凭证，长期 MCP 管理凭证不会交给 Provider。本 Project 的阿里云 AccessKey 可由会话中的 `aliyun` 使用。
 </Callout>

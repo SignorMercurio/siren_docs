@@ -2,7 +2,7 @@
 title: Artifacts
 description: 浏览、预览、上传和整理服务端上的调查产出与证据文件
 icon: Archive
-verifiedAgainst: v3.3.0
+verifiedAgainst: v3.5.0
 sources:
   - internal/server/webui/frontend/src/features/artifacts/ArtifactsPage.tsx
   - internal/server/webui/frontend/src/features/files/FileBrowser.tsx
@@ -65,7 +65,7 @@ Artifacts 页管理服务端上的证据目录：Recon 快照、AIR 产出和手
 
 从其他页面切回 Artifacts、或把浏览器标签页切回前台时，文件树自动刷新，正在预览的文件也重新读取。点击文件树中的文件在右侧预览：
 
-- **文本**：5 MiB 以内直接显示。超过 5 MiB 时只显示开头和结尾各约 256 KiB 的整行，中间显示 `Omitted <大小> from the middle`，完整内容下载后查看。终端颜色等转义码只在显示时去掉，文件内容和行号不变。二进制文件显示 `Preview not supported for binary files`，下载后查看。
+- **文本**：5 MiB 以内直接显示。超过 5 MiB 时只显示开头和结尾各约 256 KiB 的整行，中间显示 `Omitted <大小> from the middle`，完整内容下载后查看。终端颜色等转义码只在显示时去掉，文件内容和行号不变。二进制文件显示 `No preview for this file`，下载后查看。
 - **Markdown**：`.md`、`.markdown` 渲染显示。报告中的相对链接在 Artifacts 中打开目标文件，见 [链接如何打开](/air/evidence#链接如何打开)。
 - **图片**：PNG、JPEG、GIF、WebP 可直接预览，单个不超过 100 MiB。
 - **HTML**：不在页面中渲染，下载后用浏览器打开。
@@ -114,6 +114,7 @@ Artifacts 页管理服务端上的证据目录：Recon 快照、AIR 产出和手
 | TLS 证书和私钥 | `cert`、`key` 配置项指向的文件 |
 | 服务端配置文件 | 实际加载的 `server_config.yaml` |
 | 服务端程序 | 正在运行的 `siren_server` 可执行文件 |
+| 模型网关的 key 文件 | `air.providers.claude.gateways` 中各网关的 `authTokenFile`，示例配置为 `/etc/siren/secrets/` 下的文件 |
 
 包含这些路径的目录（如存放证书的 `certs/`）仍会列出，其中其他文件可正常访问，但整个目录不能打包下载、重命名或删除。
 
@@ -126,10 +127,10 @@ Artifacts 页管理服务端上的证据目录：Recon 快照、AIR 产出和手
 选中文件后，地址栏会更新为指向该文件的链接：
 
 ```text
-https://siren.example.com/#/artifacts/evidence/20261008-1430-ps-a1b2.txt?project=<Project ID>
+https://siren.example.com/#/p/<Project ID>/artifacts/evidence/20261008-1430-ps-a1b2.txt
 ```
 
-Global 范围的文件没有 `?project=`。其他操作员登录后打开链接，WebUI 会切换到对应范围并选中该文件。
+Global 范围的文件没有 `p/<Project ID>/` 这一段。其他操作员登录后打开链接，WebUI 会切换到对应范围并选中该文件。
 
 ## 常见问题
 

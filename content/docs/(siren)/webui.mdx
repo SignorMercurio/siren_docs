@@ -2,7 +2,7 @@
 title: WebUI 导览
 description: Web 控制台的导航、范围切换和各页面用途
 icon: LayoutDashboard
-verifiedAgainst: v3.3.0
+verifiedAgainst: v3.5.0
 sources:
   - internal/server/webui/frontend/src/app/nav.ts
   - internal/server/webui/frontend/src/app/Sidebar.tsx
@@ -89,7 +89,7 @@ Project 的 Threads 和 [Case Board](/air/case-board) 不在导航中，在 **Ag
 以下操作完成后，页面顶部的通知带 **Undo** 按钮，8 秒内可以撤销：
 
 - 关闭 Shell 标签，见 [会话何时保持、何时结束](/shells#会话何时保持何时结束)。
-- 在 Artifacts 中移动文件或目录。
+- 在 Artifacts 中重命名或移动文件、目录。
 - 修改客户端所属的 Project。
 - 在 Projects 页把 Project 移到另一个状态；移到 **Done** 或从 **Done** 移出不能撤销，见 [完成 Project](/projects#完成-project)。
 
@@ -143,14 +143,14 @@ Project 的 Threads 和 [Case Board](/air/case-board) 不在导航中，在 **Ag
 ### Project settings
 
 - **Coordinator model** 和 **Model for new Threads**：本 Project 的主对话和新 Thread 使用的模型，点击 **Use default** 回到服务端默认值，见 [选择模型](/air/sessions#选择模型)。
-- **Billing UID**：本 Project 的 [客户 UID](/projects#客户-uid)，点击 **Change** 修改。
+- **Billing UID**：本 Project 的 [客户 UID](/projects#客户-uid)，点击显示的 UID（没有时为 **No billing UID**）修改。
 
 ### AIR 默认值
 
 Personal settings 的 **AIR** 标签保存全部用户共用的 AIR 默认值，只有用户名为 `admin` 的账号能看到和修改；服务端未启用鉴权时任何人都能修改。点击 **Save** 后对之后启动的会话生效，已在运行的会话不受影响。
 
 - **Coordinator default model** 和 **Threads default model**：没有在 Project settings 中另选模型的 Project 使用它们。都没有保存过时用 SIREN 的内置默认值，见 [选择模型](/air/sessions#选择模型)。
-- **Users who can choose Claude**：能在 Project settings 中选 Claude Code 模型的用户，填显示名称，用空格分隔；`admin` 账号始终能选，不用填。保存后立即生效，见 [选择模型](/air/sessions#选择模型)。
+- **Users who can choose Anthropic models**：能在 Project settings 中选 Anthropic 模型的用户，填显示名称，用空格分隔；`admin` 账号始终能选，不用填。保存后立即生效，见 [选择模型](/air/sessions#选择模型)。
 - **Quick prompts**：全部用户共用的常用请求，每项有名称和文本，点击 **Add quick prompt** 添加。从没保存过时显示内置的五项：排查告警、同步给客户、写阶段简报、写正式报告、审校报告。保存后立即生效，其他已打开的页面刷新后更新；删除全部并保存后，不再显示常用请求。
 - 保存前别人已经改过时，页面提示 **Reload**；重新加载会用对方的版本替换你未保存的修改。
 
@@ -188,6 +188,6 @@ WebUI 提供简体中文和英文两种界面语言。首次打开时界面跟�
 | Clients 页 | Provisioning → 部署与放行 |
 | Projects 页 | Responding → 响应中、Wrapping up → 收尾中、On hold → 暂停、Done → 已完成、Billing UID → 计费 UID |
 | 搜索面板 | Search → 搜索、Open sessions → 打开的会话、Switch project → 切换项目、Go to → 前往、Commands → 命令、Undo → 撤销 |
-| 范围菜单 | Search projects → 搜索项目、Global → 全局、Recent → 最近、No matching projects → 没有匹配的项目 |
+| 范围菜单 | Search projects → 搜索项目、Global → 全局、Recent → 最近、No projects match “…” → 没有匹配“…”的项目 |
 | 账号菜单 | Theme → 主题、Follow system → 跟随系统、Light → 浅色、Dark → 深色、Docs → 文档、Feedback → 反馈 |
 | 设置 | Project settings → 项目设置、Personal settings → 个人设置 |

@@ -2,7 +2,7 @@
 title: 常见问题
 description: 按使用流程整理的常见问题，每条指向负责说明的页面
 icon: BadgeQuestionMark
-verifiedAgainst: v3.3.0
+verifiedAgainst: v3.5.0
 sources:
   - cmd/server/root.go
   - cmd/server/upgrade.go
@@ -76,7 +76,7 @@ import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
 
 <Accordion title="忘记密码，或登录一直提示 Invalid username or password">
 
-在服务端工作目录中执行 `siren_server user reset-password <username>`，把打印的新密码交给对方，登录后在账号菜单 → **Personal settings** → **Account** 中自己修改。在工作目录中执行才能操作同一个账号库。同一来源 IP 15 分钟内失败 5 次会被锁定，锁定期间密码正确也不能登录，页面提示 `Too many failed sign-ins from this network. Try again in 15 minutes.`。见 [WebUI 账号](/server/security#webui-账号)。
+在服务端工作目录中执行 `siren_server user reset-password <username>`，把打印的新密码交给对方，登录后在侧栏底部的 **Personal settings** → **Account** 中自己修改。在工作目录中执行才能操作同一个账号库。同一来源 IP 15 分钟内失败 5 次会被锁定，锁定期间密码正确也不能登录，页面提示 `Too many failed sign-ins from this network. Try again in 15 minutes.`。见 [WebUI 账号](/server/security#webui-账号)。
 
 </Accordion>
 
@@ -133,7 +133,7 @@ SIREN 在下发安装命令前先查询该实例的云助手状态。云助手�
 
 <Accordion title="客户端在运行，列表里却没有它">
 
-先确认当前范围和筛选，未归属的客户端只在 Global 显示。其余见 [Clients 常见问题](/clients#常见问题)。
+先确认当前范围和筛选，未归属的客户端在 Global 的列表中，或在 Project 视图的 **Unassigned clients** 中。其余见 [Clients 常见问题](/clients#常见问题)。
 
 </Accordion>
 

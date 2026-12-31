@@ -2,8 +2,8 @@
 title: 部署 Dossier
 description: 把 Dossier 报告编辑器部署到 SIREN 服务端，供 WebUI 打开和编辑报告
 icon: Upload
-verifiedAgainst: v3.3.0
-dossierVerifiedAgainst: f3969b2
+verifiedAgainst: v3.5.0
+dossierVerifiedAgainst: a43db89
 sources:
   - cmd/server/root.go
   - config/server_config.yaml
@@ -130,7 +130,7 @@ webui:
 ## 验证
 
 1. 刷新 WebUI 页面。Dossier 状态在登录后只检查一次。
-2. 在 **Reports** 页打开一份报告。Dossier 不可用时页面提示 `Dossier is not deployed on this server`，此时直接访问 `/dossier/` 返回具体原因：
+2. 在 **Reports** 页打开一份报告。Dossier 不可用时页面顶部提示 `Dossier is not set up on this server, so reports cannot be opened yet.`，此时直接访问 `/dossier/` 返回具体原因：
 
    | 返回内容 | 含义 |
    | --- | --- |

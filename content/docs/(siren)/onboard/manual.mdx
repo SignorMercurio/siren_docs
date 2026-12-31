@@ -2,7 +2,7 @@
 title: 手动安装客户端
 description: 在能访问服务端的主机上安装并启动 SIREN 客户端
 icon: SquareTerminal
-verifiedAgainst: v3.2.0
+verifiedAgainst: v3.5.0
 sources:
   - scripts/install/get_siren.sh
   - scripts/install/get_siren.ps1
@@ -49,7 +49,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\get_siren.ps1" -D
 | 步骤 | 成功时 | 失败时 |
 | --- | --- | --- |
 | `Install` | `Install: OK - SIREN <版本> in <安装目录>` | `Install: FAILED - <原因>`，脚本退出 |
-| `Start` | `Start: OK - SIREN client runs with PID <进程号>` | `Start: FAILED - SIREN client exited during startup`，并打印客户端这次写出的输出。脚本重装一次再试；仍失败则恢复原有安装并报错 |
+| `Start` | `Start: OK - SIREN client runs with PID <进程号>` | Linux 为 `Start: FAILED - SIREN client exited during startup`，Windows 为 `Start: FAILED - SIREN client did not start`，并打印客户端这次写出的输出。Windows 上客户端进程 15 秒内没有出现时也算失败，脚本提示把安装目录加入安全软件的信任列表。脚本重装一次再试；仍失败则恢复原有安装并报错 |
 | `Connect` | `Connect: OK - server <地址>` | `Connect: FAILED - the SIREN client has not connected to server <地址>`，见下文 |
 
 在终端中运行时，脚本最多等 15 秒，等客户端连上服务端。15 秒内没有连上时报 `Connect: FAILED`，并给出：
