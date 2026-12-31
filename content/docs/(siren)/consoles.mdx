@@ -131,9 +131,7 @@ AIR 会话中的 opencli 用浏览器名称标出当前 Project 的浏览器。`
 - **有多个浏览器**：AIR 在每条命令中紧跟 `opencli` 写 `--profile <名称>` 指定浏览器，如 `opencli --profile <名称> aliyun-sls query ...`。
 - **会话启动后才添加或删除**：不需要重启会话，下一条 opencli 命令就会使用新的浏览器列表。
 
-<Callout type="warn">
-没有默认浏览器（Project 没有浏览器或有多个）时，如果控制台 Mac 上恰好只连着一个浏览器，opencli 会直接使用它，它可能属于其他 Project。控制台 Mac 上同时连着多个浏览器时，这种命令会报错，要求指定浏览器。不要在控制台 Mac 的其他浏览器中启用 opencli 扩展。
-</Callout>
+Project 没有浏览器或有多个时，不指定浏览器的 opencli 命令会报错，不会使用其他 Project 的浏览器。
 
 ## Global 视图
 
