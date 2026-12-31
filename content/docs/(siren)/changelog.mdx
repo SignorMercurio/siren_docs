@@ -11,6 +11,24 @@ export const DateTag = ({ children }) => (
   </span>
 );
 
+## v3.6.0 <DateTag>2026-12-31</DateTag>
+
+### New Features
+
+- 安装包自带的命令黑名单新增一条规则，拦截重定向到 bash `/dev/tcp`、`/dev/udp` 的命令，拒绝信息提示改用 `nc` 测端口，已有服务端需手动加入，见 [命令黑名单](/reference/mcp#命令黑名单)
+
+### Improvement
+
+- 一键部署遇到没有 STS 授权的 UID 时，在改动云资源前停止，失败信息写明请客户创建安全管家服务关联角色，见 [常见问题](/faq#接入主机)
+- Agent 连续调用工具时在回复中写出简短进展，不再只写在折叠的推理中
+- 回合运行中最后一项是一组操作时，进度提示显示在这组操作的摘要行上，见 [时间线结构](/air/gui#时间线结构)
+- 删除 Project 的对话框在标题中写出 Project 名称
+
+### Bug Fixes
+
+- 在 Safari 中翻页后，页码栏留在原位置
+- Claude Code 写给宿主程序的信号行不再作为警告出现在对话中
+
 ## v3.5.0 <DateTag>2026-12-30</DateTag>
 
 ### Breaking Change

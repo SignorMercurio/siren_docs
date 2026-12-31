@@ -2,7 +2,7 @@
 title: MCP
 description: SIREN MCP 的端点、鉴权、工具参数、结果文件、命令黑名单与审计
 icon: Plug
-verifiedAgainst: v3.5.0
+verifiedAgainst: v3.6.0
 sources:
   - internal/server/mcpkit/session.go
   - internal/server/mcpkit/tooling.go
@@ -484,6 +484,7 @@ SIREN run audit_id=<id>; outcome=success; exit_code=0; file=runs/<id>.txt from l
 | 防火墙 | `iptables` / `ip6tables` 的 `-F`、`-X`、`-Z`、`--flush`、`--delete-chain`、`--zero`，`nft flush ruleset` |
 | 账号与权限 | `chmod 000`、`chown`、`useradd` / `usermod` / `userdel`、`groupadd` / `groupmod` / `groupdel`、`passwd`、`chpasswd` |
 | 痕迹 | `crontab -r`、`history -c` |
+| 网络重定向 | 重定向到 bash 的 `/dev/tcp/…` 或 `/dev/udp/…`，例如 `echo > /dev/tcp/10.0.0.1/22` |
 | Windows 删除与清空 | `Remove-Item`（`ri`）、`Clear-Content`、`del`、`erase`、`rd` |
 | Windows 进程与电源 | `Stop-Process`（`spps`）、`taskkill`、`Stop-Computer`、`Restart-Computer`、`shutdown` |
 | Windows 服务 | `Stop-Service`、`Restart-Service`、`Suspend-Service`、`Remove-Service`、`Set-Service`，`sc stop/delete/config/pause`，`net stop` |
@@ -496,6 +497,7 @@ SIREN run audit_id=<id>; outcome=success; exit_code=0; file=runs/<id>.txt from l
 - 命令名前面的这些写法先去掉再匹配：`/bin`、`/usr/bin`、`/usr/local/bin` 及对应 `sbin` 目录的路径，`if`、`then`、`do` 等关键字，变量赋值，以及 `sudo`、`env`、`nohup`、`nice`、`timeout`、`command`、`exec`、`time`、`xargs` 连同它们的选项。因此 `/bin/rm`、`then rm`、`timeout 5 rm`、`xargs rm` 都会被拦截。
 - `$(…)`、反引号、函数体，以及 `find` 的 `-exec`、`-execdir`、`-ok`、`-okdir` 中的命令同样检查。
 - `reboot; …`、`crontab -r|…` 这类命令后直接跟 `;`、`|`、`&`、`)` 的写法同样命中，`passwd` 除外。
+- 网络重定向规则匹配命令中任何位置的 `<`、`>` 加 `/dev/tcp/` 或 `/dev/udp/`。主机上的安全软件会把这种写法当作反弹 Shell 拦截并告警，拒绝信息提示改用 `nc -z -w 2 <host> <port>` 测端口。v3.6.0 之前安装的服务端没有这条规则，需把安装包配置中的这一条加入 `mcp.cmdBlacklist` 并重启服务端。
 - Windows 规则不区分大小写，也匹配 `{`、`(` 之后和 `cmd /c`、`cmd /k` 之后的命令名。
 - 单引号和双引号中的文本先遮盖再匹配，因此 `echo "rm -rf /tmp/x"` 不会被拦截。POSIX shell 和 PowerShell 对引号结束位置的判断不同，SIREN 按两种方式各检查一次，任一种命中即拦截。
 - `sh`、`bash`、`dash`、`zsh`、`ksh` 的 `-c`，`cmd` 的 `/c`、`/k`，以及 `powershell`、`pwsh` 的 `-Command`、`-c` 后跟引号包裹的命令时（POSIX shell 允许前置 `sudo`、`env`），取出这段命令递归检查，因此 `bash -c 'rm -rf /tmp/x'` 和 `powershell -Command "Remove-Item C:\x"` 都会被拦截。

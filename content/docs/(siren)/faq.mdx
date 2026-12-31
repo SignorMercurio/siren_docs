@@ -2,7 +2,7 @@
 title: 常见问题
 description: 按使用流程整理的常见问题，每条指向负责说明的页面
 icon: BadgeQuestionMark
-verifiedAgainst: v3.5.0
+verifiedAgainst: v3.6.0
 sources:
   - cmd/server/root.go
   - cmd/server/upgrade.go
@@ -94,6 +94,8 @@ SIREN 在下发安装命令前先查询该实例的云助手状态。云助手�
 
 - 云助手离线：失败信息会给出最后心跳时间。请客户让云助手恢复在线，再重新部署。
 - 云助手从未上报：主机可能没有安装云助手。请客户安装云助手，再重新部署。
+
+UID 没有 STS 授权时部署同样不开始，云上没有任何改动。请客户创建安全管家服务关联角色，再重新部署。
 
 失败信息含 `the target cannot reach the client download` 时，主机连不上客户端下载地址，先 Configure egress 再部署。
 
